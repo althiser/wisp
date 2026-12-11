@@ -1,0 +1,68 @@
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory.
+npm error code 1
+npm error path C:\NextServer\sites\demo\releases\7\node_modules\gl
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c prebuild-install || node-gyp rebuild
+npm error prebuild-install warn install No prebuilt binaries found (target=26.13.1 runtime=node arch=x64 libc= platform=win32)
+npm error gyp info it worked if it ends with ok
+npm error gyp info using node-gyp@11.2.0
+npm error gyp info using node@26.13.1 | win32 | x64
+npm error gyp ERR! find Python
+npm error gyp ERR! find Python Python is not set from command line or npm configuration
+npm error gyp ERR! find Python Python is not set from environment variable PYTHON
+npm error gyp ERR! find Python checking if the py launcher can be used to find Python 3
+npm error gyp ERR! find Python - executable path is ""
+npm error gyp ERR! find Python - "" could not be run
+npm error gyp ERR! find Python checking if "python3" can be used
+npm error gyp ERR! find Python - executable path is ""
+npm error gyp ERR! find Python - "" could not be run
+npm error gyp ERR! find Python checking if "python" can be used
+npm error gyp ERR! find Python - executable path is ""
+npm error gyp ERR! find Python - "" could not be run
+npm error gyp ERR! find Python checking if Python is C:\Users\Admin\AppData\Local\Programs\Python\Python312\python.exe
+npm error gyp ERR! find Python - version is ""
+npm error gyp ERR! find Python - "C:\Users\Admin\AppData\Local\Programs\Python\Python312\python.exe" could not be run
+npm error gyp ERR! find Python checking if Python is C:\Program Files\Python312\python.exe
+npm error gyp ERR! find Python - version is ""
+npm error gyp ERR! find Python - "C:\Program Files\Python312\python.exe" could not be run
+npm error gyp ERR! find Python
+npm error gyp ERR! find Python **********************************************************
+npm error gyp ERR! find Python You need to install the latest version of Python.
+npm error gyp ERR! find Python Node-gyp should be able to find and use Python. If not,
+npm error gyp ERR! find Python you can try one of the following options:
+npm error gyp ERR! find Python - Use the switch --python="C:\Path\To\python.exe"
+npm error gyp ERR! find Python   (accepted by both node-gyp and npm)
+npm error gyp ERR! find Python - Set the environment variable PYTHON
+npm error gyp ERR! find Python - Set the npm configuration variable python:
+npm error gyp ERR! find Python   npm config set python "C:\Path\To\python.exe"
+npm error gyp ERR! find Python For more information consult the documentation at:
+npm error gyp ERR! find Python https://github.com/nodejs/node-gyp#installation
+npm error gyp ERR! find Python **********************************************************
+npm error gyp ERR! find Python
+npm error gyp ERR! configure error
+npm error gyp ERR! stack Error: Could not find any Python installation to use
+npm error gyp ERR! stack     at PythonFinder.fail (C:\NextServer\tools\node\26.13.1\node_modules\npm\node_modules\node-gyp\lib\find-python.js:306:11)
+npm error gyp ERR! System Windows_NT 10.0.26100
+npm error gyp ERR! command "C:\\NextServer\\tools\\node\\26.13.1\\node.exe" "C:\\NextServer\\tools\\node\\26.13.1\\node_modules\\npm\\node_modules\\node-gyp\\bin\\node-gyp.js" "rebuild"
+npm error gyp ERR! cwd C:\NextServer\sites\demo\releases\7\node_modules\gl
+npm error gyp ERR! node -v v26.13.1
+npm error gyp ERR! node-gyp -v v11.2.0
+npm error gyp ERR! not ok
+npm error code 1
+npm error path C:\NextServer\sites\demo\releases\7\node_modules\canvas
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c node-pre-gyp install --fallback-to-build --update-binary
+npm error node-pre-gyp info it worked if it ends with ok
+npm error node-pre-gyp info using node-pre-gyp@1.0.11
+npm error node-pre-gyp info using node@26.13.1 | win32 | x64
+npm error node-pre-gyp http 404 https://github.com/Automattic/node-canvas/releases/download/v2.11.2/canvas-v2.11.2-node-v147-win32-unknown-x64.tar.gz
+npm error gyp ERR! find Python
+npm error gyp ERR! find Python checking if "python3" can be used
+npm error gyp ERR! find Python - "python3" is not in PATH or produced an error
+npm error gyp ERR! find Python checking if "python" can be used
+npm error gyp ERR! find Python - "python" is not in PATH or produced an error
+npm error gyp ERR! configure error
+npm error gyp ERR! stack Error: Could not find any Python installation to use
+npm error gyp ERR! cwd C:\NextServer\sites\demo\releases\7\node_modules\canvas
+npm error gyp ERR! not ok
+npm error A complete log of this run can be found in: C:\NextServer\sites\demo\npm-cache\_logs\2026-11-17T10_02_11_123Z-debug-0.log

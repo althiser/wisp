@@ -1,0 +1,1 @@
+{ "name": "@demo/shared", "private": true, "scripts": { "build": "tsc" } }

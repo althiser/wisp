@@ -1,0 +1,5 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  # Not part of the workspace (a negated glob):
+  - "!packages/scratch"

@@ -1,0 +1,1 @@
+{ "name": "@demo/db", "private": true, "scripts": { "build": "tsc", "db:migrate": "drizzle-kit migrate" }, "dependencies": { "drizzle-orm": "0.38.0" } }

@@ -1,0 +1,19 @@
+x-nextserver:
+  needs: [imagemagick]
+  ignore: [mail]
+services:
+  app:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/media
+      SMTP_HOST: mail
+      SMTP_PORT: "1025"
+  mongo:
+    image: mongo:7
+  mail:
+    image: mailhog/mailhog:latest
+  proxy:
+    image: nginx:1.27
+  search:
+    image: getmeili/meilisearch:v1.11

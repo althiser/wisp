@@ -1,0 +1,6 @@
+{
+  "name": "media-worker",
+  "private": true,
+  "scripts": { "start": "node src/server.js", "postinstall": "python3 setup/fonts.py" },
+  "dependencies": { "express": "4.21.0", "playwright": "1.49.0", "mongodb": "6.10.0" }
+}

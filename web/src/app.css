@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. One accent, a neutral ramp, and two status colours
+ * (ok, bad). "Busy" states reuse the accent. Every pair used for text
+ * meets WCAG AA (4.5:1) against the surfaces it sits on.
+ */
+:root {
+  color-scheme: light;
+  --ns-bg: #f5f5f7;
+  --ns-surface: #ffffff;
+  --ns-subtle: #efeff2;
+  --ns-line: #e2e2e7;
+  --ns-line-strong: #c8c8d0;
+  --ns-text: #16161b;
+  --ns-muted: #5b5b67;
+  --ns-faint: #70707c;
+
+  --ns-accent: #3b5bdb;
+  --ns-accent-hover: #3350c4;
+  --ns-accent-text: #3350c4;
+  --ns-accent-soft: #edf1fd;
+  --ns-on-accent: #ffffff;
+
+  --ns-ok: #1c7c3a;
+  --ns-ok-dot: #2f9e50;
+  --ns-ok-soft: #e8f5ec;
+  --ns-bad: #c4282a;
+  --ns-bad-hover: #a92022;
+  --ns-bad-soft: #fdeeee;
+  --ns-bad-line: #f1c3c3;
+  --ns-on-bad: #ffffff;
+  --ns-idle-dot: #9a9aa6;
+
+  --ns-shadow: 0 1px 2px rgb(16 16 24 / 0.04), 0 1px 3px rgb(16 16 24 / 0.04);
+  --ns-shadow-lg: 0 12px 32px rgb(16 16 24 / 0.14), 0 2px 6px rgb(16 16 24 / 0.06);
+  --ns-backdrop: rgb(16 16 24 / 0.36);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ns-bg: #0e0f12;
+  --ns-surface: #16171b;
+  --ns-subtle: #1e1f24;
+  --ns-line: #292a31;
+  --ns-line-strong: #3b3c45;
+  --ns-text: #ececf1;
+  --ns-muted: #a3a4ae;
+  --ns-faint: #8c8d97;
+
+  --ns-accent: #8ea4ff;
+  --ns-accent-hover: #a3b5ff;
+  --ns-accent-text: #a3b5ff;
+  --ns-accent-soft: #1b2142;
+  --ns-on-accent: #0b1030;
+
+  --ns-ok: #5fd07f;
+  --ns-ok-dot: #48c06c;
+  --ns-ok-soft: #12261a;
+  --ns-bad: #ff8b8b;
+  --ns-bad-hover: #ffa3a3;
+  --ns-bad-soft: #2a1416;
+  --ns-bad-line: #5b2529;
+  --ns-on-bad: #2a0607;
+  --ns-idle-dot: #6e6f7a;
+
+  --ns-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  --ns-shadow-lg: 0 16px 40px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.3);
+  --ns-backdrop: rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--ns-bg);
+  --color-surface: var(--ns-surface);
+  --color-subtle: var(--ns-subtle);
+  --color-line: var(--ns-line);
+  --color-line-strong: var(--ns-line-strong);
+  --color-text: var(--ns-text);
+  --color-muted: var(--ns-muted);
+  --color-faint: var(--ns-faint);
+  --color-accent: var(--ns-accent);
+  --color-accent-hover: var(--ns-accent-hover);
+  --color-accent-text: var(--ns-accent-text);
+  --color-accent-soft: var(--ns-accent-soft);
+  --color-on-accent: var(--ns-on-accent);
+  --color-ok: var(--ns-ok);
+  --color-ok-dot: var(--ns-ok-dot);
+  --color-ok-soft: var(--ns-ok-soft);
+  --color-bad: var(--ns-bad);
+  --color-bad-hover: var(--ns-bad-hover);
+  --color-bad-soft: var(--ns-bad-soft);
+  --color-bad-line: var(--ns-bad-line);
+  --color-on-bad: var(--ns-on-bad);
+  --color-idle-dot: var(--ns-idle-dot);
+
+  --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+
+  --shadow-card: var(--ns-shadow);
+  --shadow-pop: var(--ns-shadow-lg);
+  --radius-card: 12px;
+  --radius-control: 8px;
+}
+
+html {
+  background: var(--ns-bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ns-bg);
+  color: var(--ns-text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 {
+  font-family: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--ns-accent-soft);
+  color: var(--ns-text);
+}
+
+/* One focus style for everything, visible only for keyboard use. */
+:focus-visible {
+  outline: 2px solid var(--ns-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-offset: 0;
+}
+
+/* Spinner and progress motion explain a state change; drop it if asked. */
+@keyframes ns-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes ns-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+/* Scale only: an icon must never be invisible, even if the animation is
+   paused (background tabs, screenshots) on its first frame. */
+@keyframes ns-pop {
+  from { transform: scale(0.7); }
+  to { transform: scale(1); }
+}
+@keyframes ns-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ns-shimmer {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.ns-spin { animation: ns-spin 0.9s linear infinite; }
+.ns-pulse { animation: ns-pulse 1.6s ease-in-out infinite; }
+.ns-pop { animation: ns-pop 0.22s ease-out; }
+.ns-fade-in { animation: ns-fade-in 0.2s ease-out; }
+.ns-skeleton { animation: ns-shimmer 1.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *:not(.ns-spin), *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Thin scrollbars inside log panes. */
+.ns-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ns-line-strong) transparent;
+}

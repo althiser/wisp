@@ -1,0 +1,28 @@
+[
+  {
+    "name": "api",
+    "pm_id": 0,
+    "pm_cwd": "{{APPS}}\\api",
+    "pm_exec_path": "{{APPS}}\\api\\node_modules\\next\\dist\\bin\\next",
+    "exec_interpreter": "node",
+    "exec_mode": "fork_mode",
+    "instances": 1,
+    "args": ["start", "-p", "4000"],
+    "status": "online",
+    "env": {
+      "API_KEY": "key-from-pm2",
+      "LOG_LEVEL": "info",
+      "PM2_HOME": "{{PM2HOME}}"
+    }
+  },
+  {
+    "name": "reports",
+    "pm_id": 1,
+    "pm_cwd": "{{APPS}}\\reports",
+    "pm_exec_path": "{{APPS}}\\reports\\server.js",
+    "exec_interpreter": "node",
+    "args": [],
+    "status": "online",
+    "env": {}
+  }
+]

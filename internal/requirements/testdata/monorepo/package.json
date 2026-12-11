@@ -1,0 +1,10 @@
+{
+  "name": "demo-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.5.3",
+  "scripts": {
+    "build": "pnpm --filter @demo/shared build && pnpm --filter @demo/db build && pnpm --filter @demo/server build && pnpm --filter @demo/client build",
+    "start": "pnpm --filter @demo/server start"
+  }
+}

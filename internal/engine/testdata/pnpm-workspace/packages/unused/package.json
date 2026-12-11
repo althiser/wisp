@@ -1,0 +1,7 @@
+{
+  "name": "@app/unused",
+  "private": true,
+  "scripts": {
+    "build": "node -e \"console.error('@app/unused must not be built'); process.exit(1)\""
+  }
+}

@@ -1,0 +1,5 @@
+# Only the placeholder is tracked; build.ps1 -Web copies the real bundle in
+# temporarily and restores this folder afterwards.
+*
+!.gitignore
+!index.html

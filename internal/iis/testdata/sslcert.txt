@@ -1,0 +1,33 @@
+
+SSL Certificate bindings:
+-------------------------
+
+    IP:port                      : 0.0.0.0:443
+    Certificate Hash             : 3a5f0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b
+    Application ID               : {4dc3e181-e14b-4a21-b022-59fc669b0914}
+    Certificate Store Name       : My
+    Verify Client Certificate Revocation : Enabled
+    Verify Revocation Using Cached Client Certificate Only : Disabled
+    Usage Check                  : Enabled
+    Revocation Freshness Time    : 0
+    URL Retrieval Timeout        : 0
+    Ctl Identifier               : (null)
+    Ctl Store Name               : (null)
+    DS Mapper Usage              : Disabled
+    Negotiate Client Certificate : Disabled
+
+    Hostname:port                : shop.example.com:443
+    Certificate Hash             : aabbccddeeff00112233445566778899aabbccdd
+    Application ID               : {4dc3e181-e14b-4a21-b022-59fc669b0914}
+    Certificate Store Name       : WebHosting
+
+    IP:port                      : [::]:5986
+    Certificate Hash             : 0011223344556677889900112233445566778899
+    Application ID               : {afebb9ad-9b97-4a91-9ab5-daf4d59122f6}
+    Certificate Store Name       : MY
+
+    Central Certificate Store    : 8443
+    Certificate Hash             : (null)
+    Application ID               : {4dc3e181-e14b-4a21-b022-59fc669b0914}
+    Certificate Store Name       : (null)
+

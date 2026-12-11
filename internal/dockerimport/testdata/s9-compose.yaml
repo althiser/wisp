@@ -1,0 +1,58 @@
+# S9 fixture: brought up by fixture-up.ps1 (project name nextserver-s9).
+# Everything here carries the label nextserver.s9.fixture=true; s9.exe only
+# ever stops/starts containers with BOTH that label and this project name.
+name: nextserver-s9
+
+services:
+  app:
+    build: ./app            # a copy of app-src made into a Git clone by fixture-up.ps1
+    ports:
+      - "18089:3000"
+    environment:
+      NODE_ENV: production          # same as the image's value -> dropped by env subtraction
+      PORT: "3000"                  # same as the image's value -> dropped
+      GREETING: from-compose        # overrides the image's default
+      PUBLIC_SITE_NAME: S9 fixture
+      DATABASE_URL: postgres://app:fixture-db-password@db:5432/s9app
+      SESSION_SECRET: fixture-not-a-real-secret
+      VIRTUAL_HOST: s9-nginxproxy.example.test
+    labels:
+      nextserver.s9.fixture: "true"
+      traefik.enable: "true"
+      traefik.http.routers.s9.rule: Host(`s9.example.test`) || Host(`www.s9.example.test`)
+      traefik.http.services.s9.loadbalancer.server.port: "3000"
+      traefik.http.middlewares.s9auth.basicauth.users: "admin:$$apr1$$fixture$$notreal"
+      caddy: s9-caddy.example.test
+      caddy.reverse_proxy: "{{upstreams 3000}}"
+    volumes:
+      - s9-uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: fixture-db-password
+      POSTGRES_DB: s9app
+    labels:
+      nextserver.s9.fixture: "true"
+    volumes:
+      - s9-pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d s9app"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+    restart: unless-stopped
+
+volumes:
+  s9-pgdata:
+    labels:
+      nextserver.s9.fixture: "true"
+  s9-uploads:
+    labels:
+      nextserver.s9.fixture: "true"

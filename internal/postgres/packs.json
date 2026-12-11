@@ -1,0 +1,51 @@
+[
+  {
+    "id": "postgis-3.7.0-pg18",
+    "name": "PostGIS",
+    "extension": "postgis",
+    "provides": ["postgis", "postgis_raster", "postgis_topology", "postgis_sfcgal", "postgis_tiger_geocoder", "address_standardizer", "address_standardizer_data_us"],
+    "version": "3.7.0",
+    "pgMajor": 18,
+    "url": "https://download.osgeo.org/postgis/windows/pg18/postgis-bundle-pg18-3.7.0x64.zip",
+    "sha256": "ac9e9486b3f9161ad86aea948c99b34ca67438f59263f91d2bcb961b51c7a419",
+    "size": 83739256,
+    "strip": "postgis-bundle-pg18-3.7.0x64/",
+    "files": [
+      {"from": "bin/", "to": "bin", "include": ["*.dll"], "exclude": ["libcrypto-3-x64.dll", "libssl-3-x64.dll"], "flat": true},
+      {"from": "lib/", "to": "lib", "include": ["*.dll"], "flat": true},
+      {"from": "share/extension/", "to": "share/extension"},
+      {"from": "share/contrib/postgis-3.7/", "to": "share/contrib/postgis-3.7"}
+    ],
+    "license": {
+      "name": "GNU GPL 2.0 or later",
+      "url": "https://git.osgeo.org/gitea/postgis/postgis/src/branch/master/LICENSE.TXT",
+      "summary": "PostGIS is free software under the GNU General Public License, version 2 or later. The bundled libraries keep their own licences: GEOS and SFCGAL (LGPL), PROJ and GDAL (MIT)."
+    },
+    "spike": "spikes/s11-extension-packs/RESULT.md"
+  },
+  {
+    "id": "timescaledb-2.32.1-pg18",
+    "name": "TimescaleDB",
+    "extension": "timescaledb",
+    "provides": ["timescaledb"],
+    "version": "2.32.1",
+    "pgMajor": 18,
+    "url": "https://github.com/timescale/timescaledb/releases/download/2.32.1/timescaledb-postgresql-18-windows-amd64.zip",
+    "sha256": "fd0387a77c11080b865e2f584287604ae6ef34c5698721e1202cf0c3d0a0a49c",
+    "size": 9874412,
+    "strip": "timescaledb/",
+    "files": [
+      {"from": "", "to": "lib", "include": ["*.dll"], "flat": true},
+      {"from": "", "to": "share/extension", "include": ["*.control", "*.sql"], "flat": true}
+    ],
+    "preload": "timescaledb",
+    "preRestore": ["CREATE EXTENSION IF NOT EXISTS timescaledb;", "SELECT timescaledb_pre_restore();"],
+    "postRestore": ["SELECT timescaledb_post_restore();"],
+    "license": {
+      "name": "Apache 2.0 and the Timescale License",
+      "url": "https://github.com/timescale/timescaledb/blob/main/tsl/LICENSE-TIMESCALE",
+      "summary": "The core of TimescaleDB is under the Apache License 2.0. Its community features (compression, continuous aggregates and others, in timescaledb-tsl) are under the Timescale License, not PostgreSQL's: free to use, but you may not offer TimescaleDB itself as a hosted database service."
+    },
+    "spike": "spikes/s11-extension-packs/RESULT.md"
+  }
+]

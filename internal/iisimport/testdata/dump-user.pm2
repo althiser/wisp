@@ -1,0 +1,49 @@
+[
+  {
+    "name": "shop",
+    "pm_id": 0,
+    "namespace": "default",
+    "pm_cwd": "{{APPS}}\\shop",
+    "pm_exec_path": "{{APPS}}\\shop\\node_modules\\next\\dist\\bin\\next",
+    "exec_interpreter": "node",
+    "exec_mode": "fork_mode",
+    "instances": 1,
+    "node_args": [],
+    "args": ["start"],
+    "status": "online",
+    "autorestart": true,
+    "unique_id": "2c1a7f1e-5b8e-4f0a-9b0e-1d6f2b3c4d5e",
+    "NODE_APP_INSTANCE": 0,
+    "PORT": 3000,
+    "NODE_ENV": "production",
+    "env": {
+      "PORT": "3000",
+      "NODE_ENV": "production",
+      "DATABASE_URL": "postgres://shop:hunter2-db@db01.contoso.local:5432/shop",
+      "SESSION_SECRET": "s3cr3t-session-value",
+      "NEXT_PUBLIC_SITE_URL": "https://shop.example.com",
+      "TZ": "UTC",
+      "PM2_HOME": "{{USERS}}\\svc-web\\.pm2",
+      "PM2_USAGE": "CLI",
+      "APPDATA": "{{USERS}}\\svc-web\\AppData\\Roaming",
+      "USERPROFILE": "{{USERS}}\\svc-web",
+      "Path": "C:\\Program Files\\nodejs\\;{{USERS}}\\svc-web\\AppData\\Roaming\\npm",
+      "COMPUTERNAME": "WEB01",
+      "npm_config_prefix": "{{USERS}}\\svc-web\\AppData\\Roaming\\npm",
+      "unique_id": "2c1a7f1e-5b8e-4f0a-9b0e-1d6f2b3c4d5e",
+      "shop": "{}"
+    }
+  },
+  {
+    "name": "shop-worker",
+    "pm_id": 1,
+    "pm_cwd": "{{APPS}}\\shop",
+    "pm_exec_path": "{{APPS}}\\shop\\worker.js",
+    "exec_interpreter": "node",
+    "exec_mode": "cluster_mode",
+    "instances": 2,
+    "args": "--queue emails",
+    "status": "stopped",
+    "env": { "QUEUE": "emails" }
+  }
+]

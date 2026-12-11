@@ -1,0 +1,17 @@
+{
+  "name": "metrics-app",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "start": "next start",
+    "db:migrate": "drizzle-kit migrate"
+  },
+  "dependencies": {
+    "next": "15.1.0",
+    "drizzle-orm": "0.38.0",
+    "postgres": "3.4.5",
+    "ioredis": "5.4.1"
+  },
+  "devDependencies": { "drizzle-kit": "0.30.0" },
+  "engines": { "node": ">=22" }
+}

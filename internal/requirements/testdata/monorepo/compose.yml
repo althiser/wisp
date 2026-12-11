@@ -1,0 +1,15 @@
+services:
+  demo:
+    build:
+      context: .
+    image: ${DEMO_IMAGE:-demo-monorepo:latest}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-3003}:${DEMO_PORT:-3003}"
+    environment:
+      NODE_ENV: production
+      HOST: "0.0.0.0"
+    volumes:
+      - sim-artifacts:/app/.sim
+volumes:
+  sim-artifacts:

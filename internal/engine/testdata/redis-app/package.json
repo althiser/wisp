@@ -1,0 +1,13 @@
+{
+  "name": "redis-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Live test fixture: a Node app and a BullMQ worker that use the site's Redis through REDIS_URL.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bullmq": "6.7.6",
+    "ioredis": "6.0.0"
+  }
+}

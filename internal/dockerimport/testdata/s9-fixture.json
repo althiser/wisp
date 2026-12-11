@@ -1,0 +1,219 @@
+{
+  "comment": "Shaped like S9's fixture project (spikes/s9-docker/fixture) as Docker Desktop 4.75 (API 1.54) reports it: GET /containers/json?all=1 entries, GET /containers/{id}/json, GET /images/{id}/json and /system/df?type=volume. Trimmed to the fields NextServer reads plus a few it ignores.",
+  "list": [
+    {
+      "Id": "8f1d2c3b4a5968778695a4b3c2d1e0f9e8d7c6b5a4938271605f4e3d2c1b0a99",
+      "Names": ["/nextserver-s9-app-1"],
+      "Image": "nextserver-s9-app",
+      "ImageID": "sha256:4a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
+      "Command": "docker-entrypoint.sh node server.js",
+      "Created": 1794822000,
+      "State": "running",
+      "Status": "Up 2 hours",
+      "Ports": [
+        {"IP": "0.0.0.0", "PrivatePort": 3000, "PublicPort": 18089, "Type": "tcp"},
+        {"IP": "::", "PrivatePort": 3000, "PublicPort": 18089, "Type": "tcp"}
+      ],
+      "Labels": {
+        "com.docker.compose.project": "nextserver-s9",
+        "com.docker.compose.service": "app",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.container-number": "1",
+        "com.docker.compose.project.working_dir": "C:\\Users\\Admin\\Desktop\\kit\\fixture",
+        "com.docker.compose.project.config_files": "C:\\Users\\Admin\\Desktop\\kit\\fixture\\compose.yaml",
+        "nextserver.s9.fixture": "true",
+        "traefik.enable": "true",
+        "traefik.http.routers.s9.rule": "Host(`s9.example.test`) || Host(`www.s9.example.test`)",
+        "traefik.http.services.s9.loadbalancer.server.port": "3000",
+        "traefik.http.middlewares.s9auth.basicauth.users": "admin:$apr1$fixture$notreal",
+        "caddy": "s9-caddy.example.test",
+        "caddy.reverse_proxy": "{{upstreams 3000}}"
+      }
+    },
+    {
+      "Id": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+      "Names": ["/nextserver-s9-db-1"],
+      "Image": "postgres:16",
+      "ImageID": "sha256:9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0",
+      "Command": "docker-entrypoint.sh postgres",
+      "Created": 1794821990,
+      "State": "running",
+      "Status": "Up 2 hours (healthy)",
+      "Ports": [{"PrivatePort": 5432, "Type": "tcp"}],
+      "Labels": {
+        "com.docker.compose.project": "nextserver-s9",
+        "com.docker.compose.service": "db",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.container-number": "1",
+        "com.docker.compose.project.working_dir": "C:\\Users\\Admin\\Desktop\\kit\\fixture",
+        "com.docker.compose.project.config_files": "C:\\Users\\Admin\\Desktop\\kit\\fixture\\compose.yaml",
+        "nextserver.s9.fixture": "true"
+      }
+    }
+  ],
+  "containers": [
+    {
+      "Id": "8f1d2c3b4a5968778695a4b3c2d1e0f9e8d7c6b5a4938271605f4e3d2c1b0a99",
+      "Created": "2026-11-16T09:00:00.123456789Z",
+      "Path": "docker-entrypoint.sh",
+      "Args": ["node", "server.js"],
+      "Name": "/nextserver-s9-app-1",
+      "Image": "sha256:4a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
+      "Platform": "linux",
+      "State": {"Status": "running", "Running": true, "Paused": false, "Restarting": false, "Dead": false, "ExitCode": 0, "Error": "", "StartedAt": "2026-11-16T09:00:01Z", "FinishedAt": "0001-01-01T00:00:00Z"},
+      "Config": {
+        "Hostname": "8f1d2c3b4a59",
+        "User": "",
+        "Env": [
+          "DATABASE_URL=postgres://app:fixture-db-password@db:5432/s9app",
+          "SESSION_SECRET=fixture-not-a-real-secret",
+          "VIRTUAL_HOST=s9-nginxproxy.example.test",
+          "NODE_ENV=production",
+          "PORT=3000",
+          "GREETING=from-compose",
+          "PUBLIC_SITE_NAME=S9 fixture",
+          "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "NODE_VERSION=22.11.0",
+          "YARN_VERSION=1.22.22",
+          "APP_IMAGE_DEFAULT=only-in-image"
+        ],
+        "Cmd": ["node", "server.js"],
+        "Image": "nextserver-s9-app",
+        "WorkingDir": "/app",
+        "Entrypoint": ["docker-entrypoint.sh"],
+        "ExposedPorts": {"3000/tcp": {}},
+        "Labels": {
+          "com.docker.compose.project": "nextserver-s9",
+          "com.docker.compose.service": "app",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.project.working_dir": "C:\\Users\\Admin\\Desktop\\kit\\fixture",
+          "com.docker.compose.project.config_files": "C:\\Users\\Admin\\Desktop\\kit\\fixture\\compose.yaml",
+          "nextserver.s9.fixture": "true",
+          "traefik.enable": "true",
+          "traefik.http.routers.s9.rule": "Host(`s9.example.test`) || Host(`www.s9.example.test`)",
+          "traefik.http.services.s9.loadbalancer.server.port": "3000",
+          "traefik.http.middlewares.s9auth.basicauth.users": "admin:$apr1$fixture$notreal",
+          "caddy": "s9-caddy.example.test",
+          "caddy.reverse_proxy": "{{upstreams 3000}}"
+        }
+      },
+      "HostConfig": {
+        "NetworkMode": "nextserver-s9_default",
+        "RestartPolicy": {"Name": "unless-stopped", "MaximumRetryCount": 0},
+        "PortBindings": {"3000/tcp": [{"HostIp": "", "HostPort": "18089"}]},
+        "Binds": null
+      },
+      "NetworkSettings": {
+        "Ports": {"3000/tcp": [{"HostIp": "0.0.0.0", "HostPort": "18089"}, {"HostIp": "::", "HostPort": "18089"}]},
+        "Networks": {
+          "nextserver-s9_default": {
+            "NetworkID": "b1c2d3e4f5a6",
+            "IPAddress": "172.20.0.3",
+            "Aliases": ["nextserver-s9-app-1", "app"],
+            "DNSNames": ["nextserver-s9-app-1", "app", "8f1d2c3b4a59"]
+          }
+        }
+      },
+      "Mounts": [
+        {"Type": "volume", "Name": "nextserver-s9_s9-uploads", "Source": "/var/lib/docker/volumes/nextserver-s9_s9-uploads/_data", "Destination": "/app/uploads", "Driver": "local", "Mode": "z", "RW": true, "Propagation": ""}
+      ]
+    },
+    {
+      "Id": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+      "Created": "2026-11-16T08:59:50.5Z",
+      "Path": "docker-entrypoint.sh",
+      "Args": ["postgres"],
+      "Name": "/nextserver-s9-db-1",
+      "Image": "sha256:9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0",
+      "State": {"Status": "running", "Running": true, "ExitCode": 0, "StartedAt": "2026-11-16T08:59:51Z"},
+      "Config": {
+        "Hostname": "1a2b3c4d5e6f",
+        "Env": [
+          "POSTGRES_USER=app",
+          "POSTGRES_PASSWORD=fixture-db-password",
+          "POSTGRES_DB=s9app",
+          "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/16/bin",
+          "GOSU_VERSION=1.17",
+          "LANG=en_US.utf8",
+          "PG_MAJOR=16",
+          "PG_VERSION=16.14-1.pgdg120+1",
+          "PGDATA=/var/lib/postgresql/data"
+        ],
+        "Cmd": ["postgres"],
+        "Image": "postgres:16",
+        "Entrypoint": ["docker-entrypoint.sh"],
+        "ExposedPorts": {"5432/tcp": {}},
+        "Labels": {
+          "com.docker.compose.project": "nextserver-s9",
+          "com.docker.compose.service": "db",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.project.working_dir": "C:\\Users\\Admin\\Desktop\\kit\\fixture",
+          "com.docker.compose.project.config_files": "C:\\Users\\Admin\\Desktop\\kit\\fixture\\compose.yaml",
+          "nextserver.s9.fixture": "true"
+        }
+      },
+      "HostConfig": {
+        "NetworkMode": "nextserver-s9_default",
+        "RestartPolicy": {"Name": "unless-stopped", "MaximumRetryCount": 0},
+        "PortBindings": {}
+      },
+      "NetworkSettings": {
+        "Ports": {"5432/tcp": null},
+        "Networks": {
+          "nextserver-s9_default": {
+            "NetworkID": "b1c2d3e4f5a6",
+            "IPAddress": "172.20.0.2",
+            "Aliases": ["nextserver-s9-db-1", "db"],
+            "DNSNames": ["nextserver-s9-db-1", "db", "1a2b3c4d5e6f"]
+          }
+        }
+      },
+      "Mounts": [
+        {"Type": "volume", "Name": "nextserver-s9_s9-pgdata", "Source": "/var/lib/docker/volumes/nextserver-s9_s9-pgdata/_data", "Destination": "/var/lib/postgresql/data", "Driver": "local", "RW": true},
+        {"Type": "bind", "Source": "C:\\Users\\Admin\\Desktop\\kit\\fixture\\db\\init.sql", "Destination": "/docker-entrypoint-initdb.d/init.sql", "Mode": "ro", "RW": false, "Propagation": "rprivate"}
+      ]
+    }
+  ],
+  "images": {
+    "sha256:4a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9": {
+      "Id": "sha256:4a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
+      "RepoTags": ["nextserver-s9-app:latest"],
+      "Config": {
+        "Env": [
+          "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "NODE_VERSION=22.11.0",
+          "YARN_VERSION=1.22.22",
+          "NODE_ENV=production",
+          "PORT=3000",
+          "GREETING=from-image",
+          "APP_IMAGE_DEFAULT=only-in-image"
+        ],
+        "Cmd": ["node", "server.js"],
+        "Entrypoint": ["docker-entrypoint.sh"],
+        "WorkingDir": "/app"
+      }
+    },
+    "sha256:9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0": {
+      "Id": "sha256:9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0",
+      "RepoTags": ["postgres:16"],
+      "Config": {
+        "Env": [
+          "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/16/bin",
+          "GOSU_VERSION=1.17",
+          "LANG=en_US.utf8",
+          "PG_MAJOR=16",
+          "PG_VERSION=16.14-1.pgdg120+1",
+          "PGDATA=/var/lib/postgresql/data"
+        ],
+        "Cmd": ["postgres"],
+        "Entrypoint": ["docker-entrypoint.sh"]
+      }
+    }
+  },
+  "volumes": [
+    {"Name": "nextserver-s9_s9-uploads", "Driver": "local", "Mountpoint": "/var/lib/docker/volumes/nextserver-s9_s9-uploads/_data", "Size": 24576, "RefCount": 1},
+    {"Name": "nextserver-s9_s9-pgdata", "Driver": "local", "Mountpoint": "/var/lib/docker/volumes/nextserver-s9_s9-pgdata/_data", "Size": 48234496, "RefCount": 1}
+  ]
+}

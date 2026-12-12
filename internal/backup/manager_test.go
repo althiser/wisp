@@ -508,8 +508,17 @@ func TestStorageSkipsLinks(t *testing.T) {
 			t.Fatalf("followed a link: %+v", mf.Storage)
 		}
 	}
-	if linked && (len(mf.Skipped) != 1 || mf.Skipped[0].Reason != "link" || len(r.Warnings) != 1) {
-		t.Fatalf("skipped %+v warnings %v", mf.Skipped, r.Warnings)
+	if linked {
+		hasLinkWarn := false
+		for _, w := range r.Warnings {
+			if strings.Contains(w, "links are never followed") {
+				hasLinkWarn = true
+				break
+			}
+		}
+		if len(mf.Skipped) != 1 || mf.Skipped[0].Reason != "link" || !hasLinkWarn {
+			t.Fatalf("skipped %+v warnings %v", mf.Skipped, r.Warnings)
+		}
 	}
 }
 

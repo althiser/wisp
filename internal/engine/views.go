@@ -147,7 +147,7 @@ func configView(s store.Site) Config {
 		HealthPath:     s.HealthPath,
 
 		BackgroundProcesses: backgroundView(s),
-		AutoDeploy:          s.SourceKind == store.SourceGitHub && s.AutoDeploy,
+		AutoDeploy:          (s.SourceKind == store.SourceGitHub || (s.SourceKind == store.SourceLocal && !s.ServesLive())) && s.AutoDeploy,
 		CopyAllFiles:        s.CopyAllFiles,
 		LegacyOpenSSL:       s.LegacyOpenSSL,
 		Standalone:          s.Standalone,
@@ -645,5 +645,8 @@ func (e *Engine) deployFinished(d store.Deploy, m deploy.Meta) {
 	e.notify.siteChanged(name, e.publishSite)
 	if e.poll != nil {
 		e.poll.kickSite(s.ID)
+	}
+	if e.fwatch != nil {
+		e.fwatch.kickSite(s.ID)
 	}
 }

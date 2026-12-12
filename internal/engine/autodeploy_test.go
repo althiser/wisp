@@ -309,12 +309,13 @@ func TestAutoDeployPausesAndResumes(t *testing.T) {
 	if len(g.deploys()) != 2 {
 		t.Fatal("deployed with auto-deploy off")
 	}
-	// Folder sites can't turn it on.
+	// Folder sites can turn auto-deploy on explicitly.
 	on := true
 	src := nextApp(t, "f")
-	if _, _, err := g.e.CreateSite(context.Background(), CreateSiteRequest{Name: "local", Source: SourceInput{Kind: "folder", Path: src},
-		Config: ConfigInput{AutoDeploy: &on}}); code(err) != CodeInvalidInput {
-		t.Fatalf("folder auto-deploy: %v", err)
+	ls, _, err := g.e.CreateSite(context.Background(), CreateSiteRequest{Name: "local", Source: SourceInput{Kind: "folder", Path: src},
+		Config: ConfigInput{AutoDeploy: &on}})
+	if err != nil || !ls.Config.AutoDeploy || ls.AutoDeploy == nil || ls.AutoDeploy.State != AutoDeployOn {
+		t.Fatalf("folder auto-deploy: %+v %v", ls.AutoDeploy, err)
 	}
 }
 

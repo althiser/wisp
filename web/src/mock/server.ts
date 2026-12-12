@@ -2076,7 +2076,8 @@ route("POST", "/api/sites", (_m, b) => {
     ...(b.config ?? {}),
     backgroundProcesses: bg,
   };
-  if (ins.source.kind !== "github") config.autoDeploy = false;
+  if (ins.source.kind !== "github" && ins.source.kind !== "folder") config.autoDeploy = false;
+  if (config.liveFolder) config.autoDeploy = false;
   const now = new Date().toISOString();
   const site: Site = {
     name: b.name,
@@ -2175,7 +2176,12 @@ route("PATCH", "/api/sites/([^/]+)", (m, b) => {
   }
   if (b.config && "autoDeploy" in b.config) {
     const on = b.config.autoDeploy === true;
-    if (on && site.source.kind !== "github") fail(400, "invalid_input", "Only sites from GitHub deploy automatically.", { "config.autoDeploy": "Only sites from GitHub deploy automatically." });
+    if (on && site.source.kind !== "github" && site.source.kind !== "folder")
+      fail(400, "invalid_input", "Only sites from GitHub or a local folder deploy automatically.", { "config.autoDeploy": "Only sites from GitHub or a local folder deploy automatically." });
+    if (on && site.config.liveFolder)
+      fail(400, "invalid_input", "This site is served live from its folder, so it doesn't need automatic deploys.", {
+        "config.autoDeploy": "This site is served live from its folder, so it doesn't need automatic deploys.",
+      });
     site.config.autoDeploy = on;
     if (on) autoCheckFailed.delete(site.name);
     const { autoDeploy: _a, ...rest } = b.config;
@@ -2206,6 +2212,7 @@ route("PATCH", "/api/sites/([^/]+)", (m, b) => {
         "config.liveFolder": "Only static sites from a folder with no build command can be served live.",
       });
     site.config.liveFolder = on;
+    if (on) site.config.autoDeploy = false;
     if (site.release) site.release = { ...site.release, liveFolder: on && site.source.kind === "folder" ? site.source.path : null };
     const { liveFolder: _l, ...rest } = b.config;
     b.config = Object.keys(rest).length ? rest : undefined;
@@ -4434,6 +4441,11 @@ const hhmm = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-di
 
 /** The site's automatic deploy state, from its setting and the connection. */
 function autoDeployOf(site: Site): AutoDeploy | null {
+  if (site.source.kind === "folder") {
+    if (site.config.liveFolder) return null;
+    if (!site.config.autoDeploy) return { state: "off", message: null, checkedAt: null, head: null };
+    return { state: "on", message: null, checkedAt: ago(5_000), head: null };
+  }
   if (site.source.kind !== "github") return null;
   const head = site.release?.commit?.sha ?? null;
   if (!site.config.autoDeploy) return { state: "off", message: null, checkedAt: null, head: null };

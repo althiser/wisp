@@ -249,7 +249,7 @@ export function SiteSettings({ site }: { site: Site }) {
                 domains stay.
               </p>
             )}
-            {site.source.kind === "github" && <AutoDeployToggle site={site} />}
+            {(site.source.kind === "github" || (site.source.kind === "folder" && !site.config.liveFolder)) && <AutoDeployToggle site={site} />}
             {(site.config.liveFolder || canServeLive(site.type, site.source, site.config.buildCommand)) && <LiveFolderToggle site={site} />}
             {site.source.kind === "folder" && !site.config.liveFolder && <CopyAllFilesToggle site={site} />}
             {site.config.legacyOpenSSL && <LegacyOpenSSLToggle site={site} />}
@@ -370,8 +370,9 @@ export function SiteSettings({ site }: { site: Site }) {
   );
 }
 
-/** Deploy on every push to the tracked branch. Saved at once, separately from the form. */
+/** Deploy automatically on GitHub pushes/tags or local folder changes. Saved at once, separately from the form. */
 function AutoDeployToggle({ site }: { site: Site }) {
+  const isFolder = site.source.kind === "folder";
   const tags = site.source.kind === "github" && !!site.source.tagPattern;
   const now = useNow(30_000);
   const [busy, setBusy] = useState(false);
@@ -399,7 +400,7 @@ function AutoDeployToggle({ site }: { site: Site }) {
       line = (
         <>
           {a.message ?? "Paused."}
-          {a.state === "paused" && (
+          {!isFolder && a.state === "paused" && (
             <>
               {" "}
               <Link href="~/settings" className="font-medium text-accent-text hover:underline">
@@ -410,15 +411,32 @@ function AutoDeployToggle({ site }: { site: Site }) {
         </>
       );
     } else if (a.checkedAt) {
-      line = `Checked ${timeAgo(a.checkedAt, now)}${a.tag ? ` · newest tag ${a.tag}` : a.head ? ` · at ${shortSha(a.head)}` : ""}`;
+      line = isFolder
+        ? `Watching folder · checked ${timeAgo(a.checkedAt, now)}`
+        : `Checked ${timeAgo(a.checkedAt, now)}${a.tag ? ` · newest tag ${a.tag}` : a.head ? ` · at ${shortSha(a.head)}` : ""}`;
     } else {
-      line = tags ? "Checks the tags every minute." : "Checks the branch every minute.";
+      line = isFolder
+        ? "Watches the folder and deploys after changes settle."
+        : tags
+        ? "Checks the tags every minute."
+        : "Checks the branch every minute.";
     }
   }
 
   return (
     <div className="flex flex-col gap-1.5 border-t border-line pt-5">
-      <SwitchRow label={tags ? "Deploy automatically when a new matching tag appears" : "Deploy automatically when the branch changes"} on={on} busy={busy} onToggle={() => void toggle()} />
+      <SwitchRow
+        label={
+          isFolder
+            ? "Deploy automatically when files in this folder change"
+            : tags
+            ? "Deploy automatically when a new matching tag appears"
+            : "Deploy automatically when the branch changes"
+        }
+        on={on}
+        busy={busy}
+        onToggle={() => void toggle()}
+      />
       {line && (
         <p className={cx("flex items-start gap-1.5 text-[13px]", warn === "failing" ? "text-bad" : warn === "paused" ? "text-text" : "text-muted")} role="status">
           {warn && <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />}

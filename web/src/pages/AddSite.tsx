@@ -42,6 +42,8 @@ export function AddSite() {
   const [useRedis, setUseRedis] = useState(true);
   // "Serve live from this folder" (static sites from a folder with no build command): on by default.
   const [liveFolder, setLiveFolder] = useState(true);
+  // "Deploy automatically when files in this folder change" (local folder sites): off by default.
+  const [autoDeployFolder, setAutoDeployFolder] = useState(false);
   const [pasting, setPasting] = useState(false);
   const [config, setConfig] = useState<ConfigValues>(emptyConfig);
   const edited = useRef(new Set<ConfigKey>());
@@ -156,6 +158,7 @@ export function AddSite() {
   const redisOffered = !blocking && !!inspection?.needsRedis;
   const redisOn = redisOffered && useRedis;
   const liveOffered = !blocking && !!inspection && canServeLive(inspection.type, inspection.source, config.buildCommand);
+  const folderWatchOffered = !blocking && !!inspection && inspection.source.kind === "folder" && !(liveOffered && liveFolder);
   const envKeysToOffer = (blocking ? [] : (inspection?.envKeys ?? [])).filter((k) => !rows.some((r) => r.key === k) && !(redisOn && k === "REDIS_URL"));
   const envHints = new Map((inspection?.envHints ?? []).map((h) => [h.name, h]));
   const envFiles = blocking || inspection?.source.kind !== "folder" ? [] : (inspection?.envFiles ?? []);
@@ -257,6 +260,7 @@ export function AddSite() {
           ...overrides,
           ...(backgroundProcesses.length ? { backgroundProcesses } : {}),
           ...(liveOffered ? { liveFolder } : {}),
+          ...(folderWatchOffered && autoDeployFolder ? { autoDeploy: true } : {}),
         },
       });
       storeSite(r.site);
@@ -412,6 +416,16 @@ export function AddSite() {
               <span className="flex flex-col gap-0.5">
                 <span className="text-[14px] font-medium">Serve live from this folder</span>
                 <span className="text-[13px] text-muted">Files you add or change in the folder go live right away, without deploying.</span>
+              </span>
+            </label>
+          )}
+
+          {folderWatchOffered && (
+            <label className="flex items-start gap-3 ns-fade-in">
+              <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-accent" checked={autoDeployFolder} onChange={(e) => setAutoDeployFolder(e.target.checked)} />
+              <span className="flex flex-col gap-0.5">
+                <span className="text-[14px] font-medium">Deploy automatically when files in this folder change</span>
+                <span className="text-[13px] text-muted">Watches the folder and runs a zero-downtime deploy after edits settle.</span>
               </span>
             </label>
           )}

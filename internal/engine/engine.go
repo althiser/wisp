@@ -95,6 +95,12 @@ type Options struct {
 	GitHub Watcher
 	// PollInterval is how often each branch is checked (default 60 s).
 	PollInterval time.Duration
+	// FolderPollInterval is how often watched local folders are scanned for
+	// changes (default DefaultFolderPollInterval).
+	FolderPollInterval time.Duration
+	// FolderSettle is how long a local folder must stay quiet after a change
+	// before a deploy starts (default DefaultFolderSettle; negative disables).
+	FolderSettle time.Duration
 
 	// Per-site Redis (SPEC section 9a; redis.go).
 	// RedisTools provides the Redis build; nil uses Tools when it has the
@@ -154,6 +160,7 @@ type Engine struct {
 	dep     *deploy.Deployer
 	sources *source.Sources
 	poll    *poller
+	fwatch  *folderWatcher
 	bus     *bus
 	notify  *notifier
 
@@ -261,6 +268,7 @@ func New(o Options) (*Engine, error) {
 	if o.GitHub != nil {
 		e.poll = newPoller(e, o.GitHub, o.PollInterval)
 	}
+	e.fwatch = newFolderWatcher(e, o.FolderPollInterval, o.FolderSettle)
 	e.dep = deploy.New(deploy.Options{
 		Layout: o.Layout, Store: o.Store, Runner: o.Runner, Tools: o.Tools, Sources: e.sources, Supervisor: e.sup,
 		Env: envSource{e}, Logger: o.Logger.With("component", "deploy"), HealthTimeout: o.HealthTimeout, BackgroundSettle: o.BackgroundSettle,
@@ -354,6 +362,9 @@ func (e *Engine) Start(ctx context.Context) error {
 	}
 	if e.poll != nil {
 		e.poll.start()
+	}
+	if e.fwatch != nil {
+		e.fwatch.start()
 	}
 	return nil
 }
@@ -451,6 +462,9 @@ func (e *Engine) Close(ctx context.Context) error {
 	e.mu.Unlock()
 	if e.poll != nil {
 		e.poll.stop()
+	}
+	if e.fwatch != nil {
+		e.fwatch.stop()
 	}
 	// Import jobs stop first; one cut off here is marked interrupted at the
 	// next start (recoverImports).

@@ -110,7 +110,7 @@ func (f *Fake) githubChangedLocked() {
 // connection.
 func (f *Fake) syncAutoLocked(s *fsite) {
 	syncAutoDeploy(&s.site)
-	if s.site.AutoDeploy != nil && s.site.AutoDeploy.State == "on" && f.ghLocked().g.State != "connected" {
+	if s.site.Source.Kind == api.KindGitHub && s.site.AutoDeploy != nil && s.site.AutoDeploy.State == "on" && f.ghLocked().g.State != "connected" {
 		msg := "GitHub is not connected; automatic deploys are paused."
 		if f.ghLocked().g.State == "needs_signin" {
 			msg = "GitHub needs you to sign in again; automatic deploys are paused."

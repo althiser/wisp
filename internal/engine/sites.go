@@ -283,8 +283,8 @@ func (e *Engine) createSite(ctx context.Context, req CreateSiteRequest, deployNo
 		}
 	}
 	if req.Config.AutoDeploy != nil {
-		if *req.Config.AutoDeploy && kind != store.SourceGitHub {
-			return Site{}, Deploy{}, fieldErr(CodeInvalidInput, "config.autoDeploy", "Only sites from GitHub can deploy automatically.")
+		if *req.Config.AutoDeploy && kind != store.SourceGitHub && kind != store.SourceLocal {
+			return Site{}, Deploy{}, fieldErr(CodeInvalidInput, "config.autoDeploy", "Only sites from GitHub or a local folder can deploy automatically.")
 		}
 		s.AutoDeploy = *req.Config.AutoDeploy
 	}
@@ -362,6 +362,15 @@ func (e *Engine) createSite(ctx context.Context, req CreateSiteRequest, deployNo
 	if err := e.checkLiveFolder(s, true); err != nil {
 		return Site{}, Deploy{}, err
 	}
+	if s.AutoDeploy && s.ServesLive() {
+		return Site{}, Deploy{}, fieldErr(CodeInvalidInput, "config.autoDeploy", "This site is served live from its folder, so it doesn't need automatic deploys.")
+	}
+	if s.SourceKind == store.SourceLocal && s.AutoDeploy && !s.ServesLive() && e.sources != nil && e.sources.Folder != nil {
+		if fp, ferr := e.sources.Folder.Fingerprint(ctx, s.SourceLocation, folderFingerprintOpts(s)); ferr == nil {
+			sm.AutoSeen = fp
+			s.Meta = sm.encode()
+		}
+	}
 	if err := e.layout.EnsureSite(s.Name); err != nil {
 		return Site{}, Deploy{}, err
 	}
@@ -424,6 +433,9 @@ func (e *Engine) createSite(ctx context.Context, req CreateSiteRequest, deployNo
 		}
 	}
 	if !deployNow {
+		if e.fwatch != nil && s.SourceKind == store.SourceLocal && s.AutoDeploy && !s.ServesLive() {
+			e.fwatch.kickSite(s.ID)
+		}
 		view, err := e.siteView(ctx, s)
 		if err != nil {
 			return Site{}, Deploy{}, err
@@ -434,6 +446,9 @@ func (e *Engine) createSite(ctx context.Context, req CreateSiteRequest, deployNo
 	dep, meta, err := e.dep.Enqueue(ctx, deploy.Request{SiteID: s.ID, Trigger: store.TriggerCreate, CommitSHA: firstTag.SHA, Tag: firstTag.Name})
 	if err != nil {
 		return cleanup(err)
+	}
+	if e.fwatch != nil && s.SourceKind == store.SourceLocal && s.AutoDeploy && !s.ServesLive() {
+		e.fwatch.kickSite(s.ID)
 	}
 	view, err := e.siteView(ctx, s)
 	if err != nil {
@@ -559,8 +574,8 @@ func (e *Engine) UpdateSite(ctx context.Context, name string, req UpdateSiteRequ
 		}
 	}
 	if v := req.Config.AutoDeploy; v != nil {
-		if *v && updated.SourceKind != store.SourceGitHub {
-			return Site{}, fieldErr(CodeInvalidInput, "config.autoDeploy", "Only sites from GitHub can deploy automatically.")
+		if *v && updated.SourceKind != store.SourceGitHub && updated.SourceKind != store.SourceLocal {
+			return Site{}, fieldErr(CodeInvalidInput, "config.autoDeploy", "Only sites from GitHub or a local folder can deploy automatically.")
 		}
 		updated.AutoDeploy = *v
 	}
@@ -599,6 +614,12 @@ func (e *Engine) UpdateSite(ctx context.Context, name string, req UpdateSiteRequ
 		if err := e.checkLiveFolder(updated, moved); err != nil {
 			return Site{}, err
 		}
+	}
+	if updated.ServesLive() && updated.AutoDeploy {
+		if req.Config.AutoDeploy != nil && *req.Config.AutoDeploy {
+			return Site{}, fieldErr(CodeInvalidInput, "config.autoDeploy", "This site is served live from its folder, so it doesn't need automatic deploys.")
+		}
+		updated.AutoDeploy = false
 	}
 	// Turning live on or off, or changing what a live site serves, takes
 	// effect at once: a deploy is queued after the save (a live deploy only
@@ -697,7 +718,7 @@ func (e *Engine) UpdateSite(ctx context.Context, name string, req UpdateSiteRequ
 	}
 	e.notify.siteChanged(s.Name, e.publishSite)
 	followChanged := updated.SourceLocation != s.SourceLocation || updated.SourceBranch != s.SourceBranch || updated.TagPattern != s.TagPattern
-	if e.poll != nil && updated.AutoDeploy && (!s.AutoDeploy || followChanged) {
+	if updated.SourceKind == store.SourceGitHub && e.poll != nil && updated.AutoDeploy && (!s.AutoDeploy || followChanged) {
 		if followChanged {
 			// A new branch or tag pattern: what it deployed last is not
 			// this one's newest.
@@ -706,6 +727,25 @@ func (e *Engine) UpdateSite(ctx context.Context, name string, req UpdateSiteRequ
 			e.st.SetSiteMeta(ctx, s.ID, sm.encode())
 		}
 		e.poll.kickSite(s.ID)
+	}
+	if e.fwatch != nil {
+		wasFolderWatch := s.SourceKind == store.SourceLocal && s.AutoDeploy && !s.ServesLive()
+		nowFolderWatch := updated.SourceKind == store.SourceLocal && updated.AutoDeploy && !updated.ServesLive()
+		switch {
+		case nowFolderWatch && (!wasFolderWatch || followChanged || updated.RootDir != s.RootDir || updated.OutputDir != s.OutputDir || updated.Commands.Build != s.Commands.Build):
+			sm := parseSiteMeta(updated.Meta)
+			sm.AutoSeen = ""
+			e.st.SetSiteMeta(ctx, s.ID, sm.encode())
+			e.fwatch.forget(s.ID)
+			e.fwatch.kickSite(s.ID)
+		case wasFolderWatch && !nowFolderWatch:
+			e.fwatch.forget(s.ID)
+			if updated.SourceKind == store.SourceLocal {
+				sm := parseSiteMeta(updated.Meta)
+				sm.AutoSeen = ""
+				e.st.SetSiteMeta(ctx, s.ID, sm.encode())
+			}
+		}
 	}
 	if liveDeploy {
 		if _, _, err := e.enqueue(ctx, updated, deploy.Request{Trigger: store.TriggerManual}); err != nil {
@@ -847,6 +887,9 @@ func (e *Engine) DeleteSite(ctx context.Context, name, confirm string) error {
 	e.mu.Unlock()
 	if e.poll != nil {
 		e.poll.forget(s.ID)
+	}
+	if e.fwatch != nil {
+		e.fwatch.forget(s.ID)
 	}
 	if e.o.Isolation != nil {
 		// The site's worker must be gone before its folders are removed (it
@@ -1007,6 +1050,17 @@ func (e *Engine) enqueue(ctx context.Context, s store.Site, req deploy.Request) 
 			return Site{}, Deploy{}, err
 		}
 		req.CommitSHA, req.Tag = t.SHA, t.Name
+	}
+	if s.SourceKind == store.SourceLocal && s.AutoDeploy && !s.ServesLive() &&
+		(req.Trigger == store.TriggerCreate || req.Trigger == store.TriggerManual || req.Trigger == store.TriggerImport) &&
+		e.sources != nil && e.sources.Folder != nil {
+		if fp, ferr := e.sources.Folder.Fingerprint(ctx, s.SourceLocation, folderFingerprintOpts(s)); ferr == nil {
+			sm := parseSiteMeta(s.Meta)
+			if sm.AutoSeen != fp {
+				sm.AutoSeen = fp
+				e.st.SetSiteMeta(ctx, s.ID, sm.encode())
+			}
+		}
 	}
 	dep, meta, err := e.dep.Enqueue(ctx, req)
 	switch {

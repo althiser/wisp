@@ -26,7 +26,8 @@ Static sites run steps 1–3, then atomically swap the served directory.
 ## Triggers
 
 - **Automatic deploys (GitHub):** Enabled by default for GitHub-connected sites. NextServer polls the configured branch every 60 seconds using HTTP ETags (304 responses do not count against GitHub's API rate limit). If multiple commits are pushed while a deploy is running, only the latest commit deploys next. A failed commit is not retried automatically until the branch moves.
-- **Manual deploys:** Use **Deploy latest** or **Redeploy** from the site page at any time. Local-folder sites deploy manually (unless **Serve live from this folder** is enabled for a static site).
+- **Automatic deploys (local folder):** Optional (off by default) for local-folder sites that aren't served live. Enable **Deploy automatically when files in this folder change** in **Site Settings** (or when adding the site). NextServer scans the folder's file metadata every 5 seconds using the same ignore rules as folder deploys (`node_modules`, `.next`, `.git`, `*.log`, and `.gitignore`d files are skipped while `.env` files are included), waits for edits to settle for 5 seconds, and runs a zero-downtime deploy. Failed deploys are not retried until a file changes again.
+- **Manual deploys:** Use **Deploy latest** or **Redeploy** from the site page at any time.
 
 ## Rollback
 

@@ -76,7 +76,10 @@ func TestGitHubRoutes(t *testing.T) {
 	if site.Config.AutoDeploy || site.AutoDeploy.State != "off" {
 		t.Fatalf("off %+v", site.AutoDeploy)
 	}
-	c.expectErr(c.do("PATCH", "/api/sites/blog", map[string]any{"config": map[string]any{"autoDeploy": true}}), 400, "invalid_input", "config.autoDeploy")
+	c.decode(c.do("PATCH", "/api/sites/blog", map[string]any{"config": map[string]any{"autoDeploy": true}}), 200, &site)
+	if !site.Config.AutoDeploy || site.AutoDeploy == nil || site.AutoDeploy.State != "on" {
+		t.Fatalf("blog folder auto-deploy %+v %+v", site.Config, site.AutoDeploy)
+	}
 	c.expectErr(c.do("PATCH", "/api/sites/shop", map[string]any{"config": map[string]any{"autoDeploy": "yes"}}), 400, "bad_request")
 
 	// "Copy every file on each deploy" (any site; used by folder sources).

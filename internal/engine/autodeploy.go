@@ -373,23 +373,38 @@ func (e *Engine) lastDeployedCommit(ctx context.Context, siteID int64) string {
 	return ""
 }
 
-// autoDeployView is a GitHub site's auto-deploy state (nil for folders).
+// autoDeployView is a site's auto-deploy state (nil for live-folder static sites).
 func (e *Engine) autoDeployView(s store.Site) *AutoDeployStatus {
-	if s.SourceKind != store.SourceGitHub {
+	switch s.SourceKind {
+	case store.SourceGitHub:
+		if !s.AutoDeploy {
+			return &AutoDeployStatus{State: AutoDeployOff}
+		}
+		if e.poll == nil {
+			msg := "Automatic deploys are not available in this mode."
+			return &AutoDeployStatus{State: AutoDeployPaused, Message: &msg}
+		}
+		if ok, why := e.poll.w.WatchState(); !ok {
+			return &AutoDeployStatus{State: AutoDeployPaused, Message: nullStr(why)}
+		}
+		at, msg, head, tag := e.poll.view(s)
+		return &AutoDeployStatus{State: AutoDeployOn, Message: nullStr(msg), CheckedAt: T(at), Head: nullStr(head), Tag: nullStr(tag)}
+	case store.SourceLocal:
+		if s.ServesLive() {
+			return nil
+		}
+		if !s.AutoDeploy {
+			return &AutoDeployStatus{State: AutoDeployOff}
+		}
+		if e.fwatch == nil {
+			msg := "Automatic deploys are not available in this mode."
+			return &AutoDeployStatus{State: AutoDeployPaused, Message: &msg}
+		}
+		at, msg := e.fwatch.view(s)
+		return &AutoDeployStatus{State: AutoDeployOn, Message: nullStr(msg), CheckedAt: T(at)}
+	default:
 		return nil
 	}
-	if !s.AutoDeploy {
-		return &AutoDeployStatus{State: AutoDeployOff}
-	}
-	if e.poll == nil {
-		msg := "Automatic deploys are not available in this mode."
-		return &AutoDeployStatus{State: AutoDeployPaused, Message: &msg}
-	}
-	if ok, why := e.poll.w.WatchState(); !ok {
-		return &AutoDeployStatus{State: AutoDeployPaused, Message: nullStr(why)}
-	}
-	at, msg, head, tag := e.poll.view(s)
-	return &AutoDeployStatus{State: AutoDeployOn, Message: nullStr(msg), CheckedAt: T(at), Head: nullStr(head), Tag: nullStr(tag)}
 }
 
 // GitHubChanged refreshes every GitHub site's auto-deploy state and checks

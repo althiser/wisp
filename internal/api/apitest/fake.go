@@ -963,7 +963,7 @@ func liveAllowed(typ string, src api.Source, cfg api.SiteConfig) string {
 
 // syncAutoDeploy sets the site's auto-deploy view from its config.
 func syncAutoDeploy(s *api.Site) {
-	if s.Source.Kind != api.KindGitHub {
+	if s.Source.Kind != api.KindGitHub && (s.Source.Kind != api.KindFolder || servesLive(*s)) {
 		s.Config.AutoDeploy, s.AutoDeploy = false, nil
 		return
 	}
@@ -1017,13 +1017,16 @@ func (f *Fake) CreateSite(ctx context.Context, req api.CreateSiteRequest) (api.S
 	cfg := api.SiteConfig{RootDir: ins.RootDir, InstallCommand: ins.InstallCommand, BuildCommand: ins.BuildCommand,
 		StartCommand: ins.StartCommand, OutputDir: ins.OutputDir, NodeVersion: ins.NodeVersion, HealthPath: ins.HealthPath,
 		AutoDeploy: req.Source.Kind == api.KindGitHub}
-	if req.Config.AutoDeploy != nil && *req.Config.AutoDeploy && req.Source.Kind != api.KindGitHub {
-		return api.Site{}, api.Deploy{}, api.ErrInvalidInput("config.autoDeploy", "Only sites from GitHub can deploy automatically.")
+	if req.Config.AutoDeploy != nil && *req.Config.AutoDeploy && req.Source.Kind != api.KindGitHub && req.Source.Kind != api.KindFolder {
+		return api.Site{}, api.Deploy{}, api.ErrInvalidInput("config.autoDeploy", "Only sites from GitHub or a local folder can deploy automatically.")
 	}
 	applyConfig(&cfg, req.Config)
 	if cfg.LiveFolder {
 		if msg := liveAllowed(typ, sourceFromInput(req.Source, ins), cfg); msg != "" {
 			return api.Site{}, api.Deploy{}, api.ErrInvalidInput("config.liveFolder", msg)
+		}
+		if cfg.AutoDeploy {
+			return api.Site{}, api.Deploy{}, api.ErrInvalidInput("config.autoDeploy", "This site is served live from its folder, so it doesn't need automatic deploys.")
 		}
 	}
 	now := time.Now()
@@ -1129,10 +1132,16 @@ func (f *Fake) UpdateSite(ctx context.Context, name string, req api.UpdateSiteRe
 	for _, v := range []api.ConfigValue{c.RootDir, c.InstallCommand, c.BuildCommand, c.ReleaseCommand, c.OutputDir, c.NodeVersion} {
 		rebuild = rebuild || v.Set
 	}
-	if c.AutoDeploy != nil && *c.AutoDeploy && s.site.Source.Kind != api.KindGitHub {
-		return api.Site{}, api.ErrInvalidInput("config.autoDeploy", "Only sites from GitHub can deploy automatically.")
+	if c.AutoDeploy != nil && *c.AutoDeploy && s.site.Source.Kind != api.KindGitHub && s.site.Source.Kind != api.KindFolder {
+		return api.Site{}, api.ErrInvalidInput("config.autoDeploy", "Only sites from GitHub or a local folder can deploy automatically.")
 	}
 	applyConfig(&s.site.Config, c)
+	if servesLive(s.site) && s.site.Config.AutoDeploy {
+		if c.AutoDeploy != nil && *c.AutoDeploy {
+			return api.Site{}, api.ErrInvalidInput("config.autoDeploy", "This site is served live from its folder, so it doesn't need automatic deploys.")
+		}
+		s.site.Config.AutoDeploy = false
+	}
 	f.syncAutoLocked(s)
 	if live := servesLive(s.site); (live != wasLive || (live && rebuild)) && s.site.State != api.StateStopped {
 		// Turning live on or off takes effect at once (a deploy).

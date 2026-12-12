@@ -205,7 +205,7 @@ func (e *Engine) CreateRestoredSite(ctx context.Context, name string, r Restored
 	s := store.Site{Name: name, Type: store.SiteType(r.Type), SourceKind: kind, SourceLocation: r.SourceLocation, SourceBranch: r.SourceBranch,
 		RootDir: r.RootDir, Workspace: r.Workspace, OutputDir: r.OutputDir, NodeVersion: r.NodeVersion, HealthPath: r.HealthPath,
 		Commands:   store.Commands{Install: r.Install, Build: r.Build, Start: r.Start, Release: r.Release, ReleaseDir: r.ReleaseDir},
-		Background: r.Background, AutoDeploy: r.AutoDeploy && kind == store.SourceGitHub, CopyAllFiles: r.CopyAllFiles, LegacyOpenSSL: r.LegacyOpenSSL,
+		Background: r.Background, AutoDeploy: r.AutoDeploy && (kind == store.SourceGitHub || (kind == store.SourceLocal && !r.LiveFolder)), CopyAllFiles: r.CopyAllFiles, LegacyOpenSSL: r.LegacyOpenSSL,
 		Standalone: r.Standalone && store.SiteType(r.Type) == store.SiteNext,
 		// Only applies to a static site from a folder with no build
 		// command (store.Site.ServesLive); its deploy checks the folder.

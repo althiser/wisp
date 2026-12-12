@@ -387,10 +387,15 @@ func TestPipeSecurity(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := sd.String()
-	for _, want := range []string{"D:P", ";;;SY)", ";;;BA)", ";;;" + me.String() + ")"} {
+	for _, want := range []string{"D:P", ";;;SY)", ";;;BA)"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("DACL %s lacks %s", got, want)
 		}
+	}
+	meStr := me.String()
+	// Windows SDDL abbreviates the built-in Administrator SID (...-500) as "LA".
+	if !strings.Contains(got, ";;;"+meStr+")") && !(strings.HasSuffix(meStr, "-500") && strings.Contains(got, ";;;LA)")) {
+		t.Errorf("DACL %s lacks ;;;%s)", got, meStr)
 	}
 	if strings.Count(got, "(A;") != 3 {
 		t.Errorf("DACL %s has extra entries", got)

@@ -76,7 +76,7 @@ func (m *Manager) InstalledRedis() (Redis, bool) {
 // EnsureRedis installs the pinned Redis build into tools\redis\<version> if
 // it is not there yet: download the zip from DefaultRedisURL, check it
 // against RedisSHA256, unpack into staging (dropping the zip's top folder
-// and the files NextServer does not use) and rename into place. Concurrent
+// and the files WISP does not use) and rename into place. Concurrent
 // callers share one download. Options.RedisURL and Options.RedisSHA256
 // replace the pinned source (tests serve their own).
 func (m *Manager) EnsureRedis(ctx context.Context, progress ProgressFunc) (Redis, error) {

@@ -41,11 +41,11 @@ type NodeChecker interface {
 	Node(spec string) (version string, installed bool, ok bool)
 }
 
-// ServiceChecker answers for services. Provided says NextServer already
-// provides the service to this site ("NextServer's Postgres 18"); Offer is
-// what NextServer can do instead (turn on Redis, add the database), nil when
+// ServiceChecker answers for services. Provided says WISP already
+// provides the service to this site ("WISP's Postgres 18"); Offer is
+// what WISP can do instead (turn on Redis, add the database), nil when
 // it can't; Answers reports whether address accepts connections from this
-// server; Managed reports whether address is NextServer's own server of
+// server; Managed reports whether address is WISP's own server of
 // that service.
 type ServiceChecker interface {
 	Provided(service string) (by string, ok bool)
@@ -65,7 +65,7 @@ type Env struct {
 	// Settings are the site's settings (or, before a site exists, nil):
 	// a service's setting there is the address checked.
 	Settings map[string]string
-	// Commands are the commands NextServer will run ("install", "build",
+	// Commands are the commands WISP will run ("install", "build",
 	// "start"); CommandsFrom says where each came from ("dockerfile" when
 	// the Dockerfile's recipe was taken).
 	Commands     map[string]string
@@ -177,7 +177,7 @@ func checkOne(r Requirement, env Env, answers map[string]bool) Line {
 		}
 		checkProgram(&l, env, nil, r.Name)
 		if l.State != StateReady {
-			l.Message = fmt.Sprintf("Docker installed %s. NextServer doesn't know a Windows equivalent; if the app runs it, install it on this server.", r.Name)
+			l.Message = fmt.Sprintf("Docker installed %s. WISP doesn't know a Windows equivalent; if the app runs it, install it on this server.", r.Name)
 		}
 	default:
 		l.State, l.Message = StateInstall, "Needs "+r.Name+"."
@@ -205,7 +205,7 @@ func checkExtension(l *Line, env Env) {
 		major, names, ok = env.Extensions.Extensions()
 	}
 	if ok && contains(names, name) {
-		l.State, l.Found = StateReady, fmt.Sprintf("NextServer's Postgres %d", major)
+		l.State, l.Found = StateReady, fmt.Sprintf("WISP's Postgres %d", major)
 		l.Message = "Uses the Postgres extension " + name + "."
 		return
 	}
@@ -217,13 +217,13 @@ func checkExtension(l *Line, env Env) {
 	}
 	if !ok {
 		l.State, l.UseServer = StateProvide, true
-		l.Message = "Needs the Postgres extension " + name + ". NextServer's Postgres isn't set up yet."
+		l.Message = "Needs the Postgres extension " + name + ". WISP's Postgres isn't set up yet."
 		l.Action = &Action{Kind: ActionPostgres, Label: "Set up Postgres"}
 		return
 	}
 	if found, pack := env.Packs.Find(name, major); found {
 		l.State, l.UseServer = StateProvide, true
-		l.Message = fmt.Sprintf("Needs the Postgres extension %s, which NextServer's Postgres %d gets from an extension pack.", name, major)
+		l.Message = fmt.Sprintf("Needs the Postgres extension %s, which WISP's Postgres %d gets from an extension pack.", name, major)
 		l.Action = &Action{Kind: ActionPack, Label: "Install the " + pack + " pack", Pack: pack}
 		return
 	}
@@ -259,7 +259,7 @@ func checkService(l *Line, env Env, answers map[string]bool) {
 	if env.Services != nil {
 		if a := env.Services.Offer(l.Name); a != nil {
 			l.State, l.Action = StateProvide, a
-			l.Message = "Needs " + title + ". NextServer can provide it."
+			l.Message = "Needs " + title + ". WISP can provide it."
 			return
 		}
 	}
@@ -267,7 +267,7 @@ func checkService(l *Line, env Env, answers map[string]bool) {
 	if addr != "" {
 		l.Message = fmt.Sprintf("Needs %s. Nothing answers at %s from this server.", title, addr)
 	} else {
-		l.Message = "Needs " + title + ". NextServer doesn't provide it."
+		l.Message = "Needs " + title + ". WISP doesn't provide it."
 	}
 }
 
@@ -345,16 +345,16 @@ func checkCommand(l *Line, env Env) {
 	docker := strings.TrimSpace(l.Command)
 	switch {
 	case which == "start":
-		// Docker's start runs in the container's folder; NextServer starts
+		// Docker's start runs in the container's folder; WISP starts
 		// the app in its own folder. Shown for comparison only.
-		l.State, l.Found = StateReady, "NextServer starts it with "+orNone(chosen)
+		l.State, l.Found = StateReady, "WISP starts it with "+orNone(chosen)
 		l.Message = "Docker started it with " + docker + "."
 	case env.CommandsFrom[which] == "dockerfile" || sameCommand(chosen, docker):
 		l.State, l.Found = StateReady, "From the Dockerfile"
 		l.Message = fmt.Sprintf("The %s runs %s, as in the Dockerfile.", which, docker)
 	default:
 		l.State = StateProvide
-		l.Message = fmt.Sprintf("Docker's %s ran %s; NextServer runs %s.", which, docker, orNone(chosen))
+		l.Message = fmt.Sprintf("Docker's %s ran %s; WISP runs %s.", which, docker, orNone(chosen))
 		l.Action = &Action{Kind: ActionCommand, Label: "Use Docker's command", Command: docker}
 	}
 }

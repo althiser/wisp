@@ -10,12 +10,12 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/deploy"
-	"nextserver/internal/detect"
-	"nextserver/internal/dotenv"
-	"nextserver/internal/source"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
+	"wisp/internal/deploy"
+	"wisp/internal/detect"
+	"wisp/internal/dotenv"
+	"wisp/internal/source"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
 )
 
 // siteMeta is the engine's part of the site row (store.Site.Meta).
@@ -473,7 +473,7 @@ func (e *Engine) siteView(ctx context.Context, s store.Site) (Site, error) {
 	return out, nil
 }
 
-// supplied says which optional variables NextServer supplies to a site.
+// supplied says which optional variables WISP supplies to a site.
 type supplied struct {
 	managedDB bool // DATABASE_URL: the site has a managed database
 	redis     bool // REDIS_URL: the site's Redis is on
@@ -519,7 +519,7 @@ func projectEnvView(x *detect.EnvExample, sm siteMeta, have map[string]bool, sup
 	return out
 }
 
-// providedEnv reports whether NextServer supplies k for the site, so the
+// providedEnv reports whether WISP supplies k for the site, so the
 // environment page shows it read-only and it is never missing.
 func providedEnv(k string, sup supplied) bool {
 	return detect.ProvidedEnv(k) || (sup.managedDB && strings.EqualFold(k, "DATABASE_URL")) ||

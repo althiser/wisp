@@ -132,7 +132,7 @@ func (s *Server) importSecrets(apply bool) handlerFunc {
 			}
 			d, err := base64.StdEncoding.DecodeString(strings.TrimSpace(v))
 			if err != nil {
-				fe.add("file", "This file is not a NextServer secrets export, or it is damaged.")
+				fe.add("file", "This file is not a WISP secrets export, or it is damaged.")
 			}
 			file = d
 		}

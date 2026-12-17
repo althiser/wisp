@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/proc"
+	"wisp/internal/proc"
 )
 
 // emptyConfig is the --config file of every management command. cloudflared
@@ -28,7 +28,7 @@ const cmdTimeout = 2 * time.Minute
 // cloudflaredEnv is the environment of every cloudflared process, built
 // from scratch: no TUNNEL_* variable (TUNNEL_TOKEN would override
 // --token-file, TUNNEL_ORIGIN_CERT the certificate), HOME and USERPROFILE
-// at NextServer's own folder (cloudflared looks for ~\.cloudflared), and a
+// at WISP's own folder (cloudflared looks for ~\.cloudflared), and a
 // PATH holding only cloudflared's own folder, so "cmd /c start" cannot be
 // found and the sign-in never opens a browser (spike S4, B3).
 func cloudflaredEnv(exe, home, temp string) []string {
@@ -106,7 +106,7 @@ func (m *Manager) runCLI(ctx context.Context, exe, zoneID string, args ...string
 	// The command line holds no secret (the certificate goes by path); it
 	// goes to the tunnel log so cloudflared's answer below it can be read
 	// in context.
-	m.tlog.WriteLine("system", "NextServer: "+m.describeCmd(zoneID, args))
+	m.tlog.WriteLine("system", "WISP: "+m.describeCmd(zoneID, args))
 	cctx, cancel := context.WithTimeout(ctx, cmdTimeout)
 	defer cancel()
 	var stdout, stderr bytes.Buffer

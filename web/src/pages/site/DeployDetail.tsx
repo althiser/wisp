@@ -299,7 +299,7 @@ function DeployAgain({ site, children }: { site: Site; children: ReactNode }) {
  * Docker (its import record still kept) is first offered "Copy the database
  * from Docker" when a container on this PC holds it (by name, or by the
  * port it publishes at the setting's address). Every site without a
- * NextServer database is offered "Set up an empty database"; when the site
+ * WISP database is offered "Set up an empty database"; when the site
  * has its own setting for it, the user first confirms that its value is
  * replaced.
  */
@@ -382,13 +382,13 @@ function DatabaseOffer({ site, u }: { site: Site; u: Unreachable }) {
   }
 
   const empty = u.setting
-    ? `Or NextServer can run an empty database for this site instead of the address in its ${u.setting} setting. The old data isn't copied.`
-    : "Or NextServer can run an empty database for this site, found through DATABASE_URL. The old data isn't copied.";
+    ? `Or WISP can run an empty database for this site instead of the address in its ${u.setting} setting. The old data isn't copied.`
+    : "Or WISP can run an empty database for this site, found through DATABASE_URL. The old data isn't copied.";
   const what = docker
-    ? [`The site's database is in the Docker container ${docker.container}. NextServer can copy it into this site's own database.`, hasOwn ? "" : empty].join(" ").trim()
+    ? [`The site's database is in the Docker container ${docker.container}. WISP can copy it into this site's own database.`, hasOwn ? "" : empty].join(" ").trim()
     : u.setting
-      ? `NextServer can run an empty database for this site instead of the address in its ${u.setting} setting. The old data isn't copied.`
-      : "NextServer can run an empty database for this site, found through DATABASE_URL. The old data isn't copied.";
+      ? `WISP can run an empty database for this site instead of the address in its ${u.setting} setting. The old data isn't copied.`
+      : "WISP can run an empty database for this site, found through DATABASE_URL. The old data isn't copied.";
   if (pg.data.state !== "running") {
     return (
       <Notice action={<ButtonLink href="~/settings" size="sm">Open Settings</ButtonLink>}>
@@ -451,7 +451,7 @@ function DatabaseOffer({ site, u }: { site: Site; u: Unreachable }) {
 /**
  * Redis, for the newest deploy: the app's last lines name REDIS_URL while
  * the site has neither Redis nor its own value, or say it could not reach a
- * Redis server. A site's own REDIS_URL wins over NextServer's Redis, so when
+ * Redis server. A site's own REDIS_URL wins over WISP's Redis, so when
  * that setting points somewhere unreachable, the offer removes it (after a
  * confirmation) and turns Redis on. Then "Deploy again".
  */
@@ -489,11 +489,11 @@ function RedisNotice({ site, d }: { site: Site; d: Deploy }) {
         <Notice
           action={
             <Button size="sm" variant="primary" icon={<Power aria-hidden className="size-4" />} onClick={() => setConfirm(true)}>
-              {site.redis.state === "off" ? "Use NextServer's Redis" : "Remove the setting"}
+              {site.redis.state === "off" ? "Use WISP's Redis" : "Remove the setting"}
             </Button>
           }
         >
-          {site.redis.state === "off" ? "NextServer can run Redis for this site instead. " : "This site's Redis is on, but the site doesn't use it. "}
+          {site.redis.state === "off" ? "WISP can run Redis for this site instead. " : "This site's Redis is on, but the site doesn't use it. "}
           The site's own REDIS_URL setting always wins, so it has to be removed for that. {site.redis.state === "off" && REDIS_WHAT}
         </Notice>
         <Dialog
@@ -511,7 +511,7 @@ function RedisNotice({ site, d }: { site: Site; d: Deploy }) {
         >
           <div className="flex flex-col gap-3 text-[14.5px]">
             <p>
-              The site's own REDIS_URL value is deleted{site.redis.state === "off" ? " and Redis is turned on for this site" : ""}. From its next start the site uses NextServer's Redis,
+              The site's own REDIS_URL value is deleted{site.redis.state === "off" ? " and Redis is turned on for this site" : ""}. From its next start the site uses WISP's Redis,
               which starts empty.
             </p>
             <p className="text-muted">The old value isn't shown or kept here. If you still need it, it's in your project's own files.</p>

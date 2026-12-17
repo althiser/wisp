@@ -128,7 +128,7 @@ type SavedReview = {
   emptyDb?: boolean;
   source?: ImportSource | null;
 };
-const savedKey = (project: string) => `nextserver.dockerReview.${project}`;
+const savedKey = (project: string) => `wisp.dockerReview.${project}`;
 function readSaved(project: string): SavedReview {
   try {
     const raw = window.sessionStorage.getItem(savedKey(project));
@@ -195,7 +195,7 @@ function ReviewForm({ data, onReviewAgain }: { data: DockerPlanResponse; onRevie
   const reqBlocked = blockingLines(plan.requirements, notNeeded);
   const reqOpen = openLines(plan.requirements, notNeeded).length;
 
-  // A GitHub source: whether NextServer can read the repo, and where the
+  // A GitHub source: whether WISP can read the repo, and where the
   // code comes from (GitHub, or the build folder for now).
   const fromGitHub = plan.source.kind === "github";
   const hasFolder = !!plan.source.path && (plan.source.kind === "folder" || plan.source.from === "git_clone");
@@ -312,7 +312,7 @@ function ReviewForm({ data, onReviewAgain }: { data: DockerPlanResponse; onRevie
     const branchValue = askBranch ? branch.trim() || (repoDefault ?? "") : "";
     const chosen: ImportSource | undefined = fromGitHub ? (source ?? (hasFolder ? undefined : "github")) : undefined;
     if (fromGitHub && !chosen)
-      next.source = branchGone ? "Choose a branch that exists on GitHub, or import from the folder." : "Connect GitHub so NextServer can read the repo, or import from the folder for now.";
+      next.source = branchGone ? "Choose a branch that exists on GitHub, or import from the folder." : "Connect GitHub so WISP can read the repo, or import from the folder for now.";
     if ((needBranch || branchGone) && !branchValue && chosen !== "folder") next.branch = "Choose the branch to deploy.";
     const { domains, error: dErr } = parseDomains(domainRaw);
     if (dErr) next.domains = dErr;
@@ -581,7 +581,7 @@ function ReviewForm({ data, onReviewAgain }: { data: DockerPlanResponse; onRevie
                 <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                 <span>
                   {db.reason ?? "This database can't be copied."}
-                  {db.serverMajor && db.managedMajor && db.serverMajor > db.managedMajor ? ` (PostgreSQL ${db.serverMajor} here, ${db.managedMajor} in NextServer)` : ""}
+                  {db.serverMajor && db.managedMajor && db.serverMajor > db.managedMajor ? ` (PostgreSQL ${db.serverMajor} here, ${db.managedMajor} in WISP)` : ""}
                   {(db.missingExtensions ?? []).length > 0 ? ` Missing: ${(db.missingExtensions ?? []).join(", ")}.` : ""}
                 </span>
               </p>
@@ -590,7 +590,7 @@ function ReviewForm({ data, onReviewAgain }: { data: DockerPlanResponse; onRevie
               <div className="flex flex-col gap-2">
                 <p className="flex items-start gap-2 text-[13.5px] font-medium text-bad">
                   <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-                  {db.reason ?? "NextServer couldn't check this database."}
+                  {db.reason ?? "WISP couldn't check this database."}
                 </p>
                 <label className="flex items-start gap-2.5 text-[14px]">
                   <input
@@ -642,7 +642,7 @@ function ReviewForm({ data, onReviewAgain }: { data: DockerPlanResponse; onRevie
                 <input type="radio" name="db-address" className="mt-0.5 size-4 shrink-0 accent-accent" checked={emptyDb} disabled={cannot} onChange={() => setEmptyDb(true)} />
                 <span>
                   Set up an empty database
-                  <span className="block text-[13px] text-muted">NextServer runs a new, empty database for the site. The old data isn't copied.</span>
+                  <span className="block text-[13px] text-muted">WISP runs a new, empty database for the site. The old data isn't copied.</span>
                 </span>
               </label>
             </div>
@@ -745,7 +745,7 @@ function ReviewForm({ data, onReviewAgain }: { data: DockerPlanResponse; onRevie
               {warned && reqOpen > 0 ? "Import anyway" : "Import"}
             </Button>
             <p className="text-[13px] text-muted">
-              {reqBlocked.length > 0 ? blockingMessage(reqBlocked) : "The Docker site keeps running while NextServer imports it."}
+              {reqBlocked.length > 0 ? blockingMessage(reqBlocked) : "The Docker site keeps running while WISP imports it."}
             </p>
           </div>
         )}
@@ -758,7 +758,7 @@ const short = (sha: string | null | undefined) => (sha ? shortSha(sha) : "");
 
 /**
  * The code source when the build folder is a clone of a GitHub repo: whether
- * NextServer can read the repo, with one primary action per state (Connect
+ * WISP can read the repo, with one primary action per state (Connect
  * GitHub, Choose your repos, choose another branch, Check again, or the
  * folder when the repo is gone), how Docker's commit relates to the branch
  * head, and the folder fallback in one sentence.
@@ -851,7 +851,7 @@ function GitHubSourcePart({
     status = (
       <p className="flex items-start gap-2 text-[14px]">
         <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-ok" />
-        <span>Deploys from {where}; NextServer will watch it and deploy on push.</span>
+        <span>Deploys from {where}; WISP will watch it and deploy on push.</span>
       </p>
     );
   } else if (access.state === "branch_missing") {
@@ -860,7 +860,7 @@ function GitHubSourcePart({
   } else if (access.state === "not_signed_in") {
     status = (
       <div className="flex flex-col gap-3">
-        {warn(access.message ?? "NextServer isn't signed in to GitHub.")}
+        {warn(access.message ?? "WISP isn't signed in to GitHub.")}
         {signingIn && gh ? (
           <div className="rounded-card border border-line px-4 py-4">
             <SignIn g={gh} />
@@ -883,7 +883,7 @@ function GitHubSourcePart({
   } else if (access.state === "no_access") {
     status = (
       <div className="flex flex-col gap-3">
-        {warn(access.message ?? "NextServer can't see this repo yet. Choose it in NextServer's GitHub app on GitHub, then check again.", true)}
+        {warn(access.message ?? "WISP can't see this repo yet. Choose it in WISP's GitHub app on GitHub, then check again.", true)}
         <div className="flex flex-wrap items-center gap-2">
           {access.installUrl && (
             <ButtonLink href={access.installUrl} external size="sm" variant="primary" icon={<ArrowUpRight aria-hidden className="size-4" />}>
@@ -905,7 +905,7 @@ function GitHubSourcePart({
   } else if (!ok) {
     status = (
       <div className="flex flex-col gap-3">
-        {warn(access.message ?? "NextServer couldn't check the repo on GitHub.", true)}
+        {warn(access.message ?? "WISP couldn't check the repo on GitHub.", true)}
         <div className="flex flex-wrap items-center gap-2">{checkAgain(true)}</div>
       </div>
     );
@@ -1057,7 +1057,7 @@ function TurnOnDatabase({ pg, onStarted }: { pg: Postgres; onStarted: () => void
   const failedBefore = pg.state === "failed" && pg.error ? pg.error.message : null;
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[13.5px] text-text">NextServer's built-in database server is off; the copy needs it.</p>
+      <p className="text-[13.5px] text-text">WISP's built-in database server is off; the copy needs it.</p>
       {(error ?? failedBefore) && (
         <p role="alert" className="text-[13.5px] text-bad">
           {error ?? failedBefore}
@@ -1161,7 +1161,7 @@ export function CommandFrom({ command, from, detected }: { command: string; from
       {where && <span className="block text-[13px] text-muted">{where}</span>}
       {detected && detected !== command && (
         <span className="block text-[13px] text-muted">
-          NextServer would otherwise run <span className="font-mono text-[12.5px]">{detected}</span>; change it in the site's settings after import.
+          WISP would otherwise run <span className="font-mono text-[12.5px]">{detected}</span>; change it in the site's settings after import.
         </span>
       )}
     </>
@@ -1188,12 +1188,12 @@ function SettingsList({ settings }: { settings: PlanSetting[] }) {
   const count = (d: string) => shown.filter((s) => s.decision === d).length;
   const summary = [
     count("kept") ? `${count("kept")} kept` : null,
-    count("replaced") ? `${count("replaced")} use NextServer's` : null,
+    count("replaced") ? `${count("replaced")} use WISP's` : null,
     count("dropped") ? `${count("dropped")} left out` : null,
   ]
     .filter(Boolean)
     .join(" · ");
-  const groups: Record<string, string> = { replaced: "NextServer's value", kept: "Kept", dropped: "Left out" };
+  const groups: Record<string, string> = { replaced: "WISP's value", kept: "Kept", dropped: "Left out" };
   return (
     <section className="flex flex-col gap-1.5">
       <h2 className="text-sm font-medium">Settings</h2>
@@ -1218,7 +1218,7 @@ function SettingsList({ settings }: { settings: PlanSetting[] }) {
                     {list.map((s) => (
                       <li key={s.name} className="flex flex-col text-[13.5px] sm:flex-row sm:gap-3">
                         <span className="shrink-0 font-mono text-[12.5px] sm:w-56 sm:truncate">{s.name}</span>
-                        <span className="text-muted">{d === "replaced" ? (replaceWords[s.replace ?? ""] ?? s.message ?? "NextServer's value") : (s.message ?? "Left out.")}</span>
+                        <span className="text-muted">{d === "replaced" ? (replaceWords[s.replace ?? ""] ?? s.message ?? "WISP's value") : (s.message ?? "Left out.")}</span>
                       </li>
                     ))}
                   </ul>

@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"nextserver/internal/requirements"
+	"wisp/internal/requirements"
 )
 
 // What an app needs (docs/api.md 5.9): a site's requirements, checked

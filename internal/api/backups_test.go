@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 func TestBackupRoutes(t *testing.T) {

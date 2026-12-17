@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/auth"
-	"nextserver/internal/webui"
+	"wisp/internal/auth"
+	"wisp/internal/webui"
 )
 
 // Cookie and header names (docs/api.md 1, "Session and CSRF").
@@ -155,7 +155,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if isAPI {
 			writeError(w, errBadHost)
 		} else {
-			http.Error(w, "This address can't be used to reach NextServer.", http.StatusMisdirectedRequest)
+			http.Error(w, "This address can't be used to reach WISP.", http.StatusMisdirectedRequest)
 		}
 		return
 	}

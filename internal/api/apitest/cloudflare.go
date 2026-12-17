@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 // fcf is the fake Cloudflare connection: off until a token or a sign-in
@@ -42,7 +42,7 @@ func (f *Fake) connectLocked(method string) {
 	m, v := method, "2026.11.0"
 	n := 4
 	f.cf.c.State, f.cf.c.Method, f.cf.c.Version, f.cf.c.Connections = "connected", &m, &v, &n
-	f.cf.c.Tunnel = &api.CloudflareTunnel{ID: "6f1c0e9a-0000-4000-8000-000000000001", Name: "nextserver-fake-1a2b"}
+	f.cf.c.Tunnel = &api.CloudflareTunnel{ID: "6f1c0e9a-0000-4000-8000-000000000001", Name: "wisp-fake-1a2b"}
 	f.cf.c.Domains = []api.CloudflareDomain{{Name: "example.com", AddedAt: api.T(time.Now())}}
 	f.cf.c.SignIn, f.cf.c.Error, f.cf.c.ConnectedAt = nil, nil, api.T(time.Now())
 }
@@ -60,9 +60,9 @@ func (f *Fake) CloudflareDiagnostics(context.Context) (api.CloudflareDiagnostics
 	defer f.mu.Unlock()
 	c := f.cfLocked()
 	d := api.CloudflareDiagnostics{CheckedAt: api.T(time.Now()), Method: c.Method, State: c.State, Version: c.Version,
-		Connections: c.Connections, Domains: []api.CloudflareDomainCheck{}, LogFile: `C:\NextServer\logs\cloudflare\tunnel.log`}
+		Connections: c.Connections, Domains: []api.CloudflareDomainCheck{}, LogFile: `C:\WISP\logs\cloudflare\tunnel.log`}
 	yes := api.CloudflareCheck{Result: "yes"}
-	text := "NextServer Cloudflare check\nConnector: " + c.State + "\n"
+	text := "WISP Cloudflare check\nConnector: " + c.State + "\n"
 	if c.Tunnel != nil {
 		id, acct := c.Tunnel.ID, "3b8f1d…"
 		d.TunnelID, d.TunnelAccountID = &id, &acct
@@ -92,7 +92,7 @@ func (f *Fake) ConnectCloudflare(_ context.Context, req api.ConnectRequest) (api
 		f.cf.c.State = "signing_in"
 		f.cf.c.SignIn = &api.CloudflareSignIn{URL: &u, StartedAt: api.T(now), ExpiresAt: api.T(now.Add(10 * time.Minute))}
 	default:
-		return c, api.ErrInvalidState("Wait until NextServer has finished connecting.")
+		return c, api.ErrInvalidState("Wait until WISP has finished connecting.")
 	}
 	f.emitCloudflareLocked()
 	return f.cfLocked(), nil
@@ -126,7 +126,7 @@ func (f *Fake) CloudflareToken(_ context.Context, token string) (api.Cloudflare,
 	case strings.Contains(token, "bad"):
 		return c, api.ErrInvalidInput("token", "This token can't change DNS records. Give it DNS: Edit.")
 	case strings.Contains(token, "down"):
-		return c, api.ErrCloudflare("NextServer can't reach Cloudflare. Check the internet connection and try again.")
+		return c, api.ErrCloudflare("WISP can't reach Cloudflare. Check the internet connection and try again.")
 	}
 	f.connectLocked("token")
 	f.emitCloudflareLocked()
@@ -266,7 +266,7 @@ func (f *Fake) RemovePublic(_ context.Context, site, h string) (api.PublicHost, 
 		return api.PublicHost{}, api.ErrSiteNotFound()
 	}
 	if f.cfLocked(); f.cf.records[h] != site {
-		return f.hostLocked(site, h), api.ErrInvalidState("NextServer didn't make this name public.")
+		return f.hostLocked(site, h), api.ErrInvalidState("WISP didn't make this name public.")
 	}
 	delete(f.cf.records, h)
 	f.emitPublicLocked(site)
@@ -282,7 +282,7 @@ func (f *Fake) CheckPublic(_ context.Context, site, h string) (api.PublicHost, e
 		return api.PublicHost{}, api.ErrSiteNotFound()
 	}
 	if f.cfLocked(); f.cf.records[h] != site {
-		return f.hostLocked(site, h), api.ErrInvalidState("NextServer didn't make this name public.")
+		return f.hostLocked(site, h), api.ErrInvalidState("WISP didn't make this name public.")
 	}
 	return f.hostLocked(site, h), nil
 }
@@ -311,7 +311,7 @@ func (f *Fake) PurgePublicCache(_ context.Context, site, hostname string) error 
 	return nil
 }
 
-// CloudflareRoutes implements api.Backend: NextServer's records, plus one
+// CloudflareRoutes implements api.Backend: WISP's records, plus one
 // wildcard to another tunnel.
 func (f *Fake) CloudflareRoutes(context.Context) (api.CloudflareRoutes, error) {
 	f.mu.Lock()
@@ -323,7 +323,7 @@ func (f *Fake) CloudflareRoutes(context.Context) (api.CloudflareRoutes, error) {
 	out := api.CloudflareRoutes{CheckedAt: api.T(time.Now()), Tunnel: *c.Tunnel, Names: []api.CloudflareRoute{}, Unreadable: []api.UnreadableDomain{}}
 	for _, r := range c.Records {
 		site := r.Site
-		out.Names = append(out.Names, api.CloudflareRoute{Hostname: r.Hostname, Domain: r.Domain, Site: &site, CreatedByNextServer: true})
+		out.Names = append(out.Names, api.CloudflareRoute{Hostname: r.Hostname, Domain: r.Domain, Site: &site, CreatedByWISP: true})
 	}
 	name := "ARO-01 Server"
 	out.Elsewhere = []api.CloudflareOther{{Hostname: "*.example.com", Domain: "example.com", Type: "CNAME",

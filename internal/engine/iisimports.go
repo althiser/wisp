@@ -18,10 +18,10 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/iisimport"
-	"nextserver/internal/proc"
-	"nextserver/internal/proxy"
-	"nextserver/internal/store"
+	"wisp/internal/iisimport"
+	"wisp/internal/proc"
+	"wisp/internal/proxy"
+	"wisp/internal/store"
 )
 
 // Import from IIS (SPEC section 18). It follows Import from Docker: the
@@ -33,7 +33,7 @@ import (
 // The record is the same as a Docker import's (kind "iis"), with the same
 // states and actions (imports.go).
 //
-// The only changes NextServer makes in PM2 and IIS are "pm2 stop", "pm2
+// The only changes WISP makes in PM2 and IIS are "pm2 stop", "pm2
 // restart", "pm2 save", appcmd's serverAutoStart and "appcmd stop/start
 // site", each recorded before it is made so Switch back can undo it.
 
@@ -120,7 +120,7 @@ type IISDeps struct {
 // IISStatus is GET /api/iis.
 type IISStatus struct {
 	// State: ok, not_installed (no IIS on this server), error,
-	// unavailable (this NextServer has no IIS import).
+	// unavailable (this WISP has no IIS import).
 	State    string                  `json:"state"`
 	Message  *string                 `json:"message"`
 	Sites    []IISSite               `json:"sites"`
@@ -128,13 +128,13 @@ type IISStatus struct {
 	Problems []string                `json:"problems"`
 }
 
-// IISSite is one IIS site's plan with what NextServer has of it
+// IISSite is one IIS site's plan with what WISP has of it
 // (POST /api/iis/plan).
 type IISSite struct {
 	Plan iisimport.Plan `json:"plan"`
 	// NameTaken: a site of the plan's name exists.
 	NameTaken bool `json:"nameTaken"`
-	// Import is this IIS site's import NextServer keeps, if any.
+	// Import is this IIS site's import WISP keeps, if any.
 	Import *ImportSummary `json:"import"`
 }
 
@@ -247,7 +247,7 @@ func iisStops(p iisimport.Plan) []string {
 func (e *Engine) iisDeps() (*IISDeps, error) {
 	d := e.imp.deps.IIS
 	if d == nil {
-		return nil, errf(CodeInvalidState, "Import from IIS isn't available in this NextServer.")
+		return nil, errf(CodeInvalidState, "Import from IIS isn't available in this WISP.")
 	}
 	return d, nil
 }
@@ -278,7 +278,7 @@ func iisErr(err error) error {
 	if errors.As(err, &ce) {
 		return &Error{Code: CodeIISChanged, Message: "The IIS site or its PM2 app changed since you reviewed it. Review it again.", Err: err}
 	}
-	return &Error{Code: CodeInvalidState, Message: "NextServer couldn't read IIS's configuration: " + err.Error(), Err: err}
+	return &Error{Code: CodeInvalidState, Message: "WISP couldn't read IIS's configuration: " + err.Error(), Err: err}
 }
 
 // IISStatus scans IIS and PM2 on this server: every IIS site's plan, with
@@ -286,7 +286,7 @@ func iisErr(err error) error {
 func (e *Engine) IISStatus(ctx context.Context) (IISStatus, error) {
 	d := e.imp.deps.IIS
 	if d == nil {
-		m := "Import from IIS isn't available in this NextServer."
+		m := "Import from IIS isn't available in this WISP."
 		return IISStatus{State: "unavailable", Message: &m, Sites: []IISSite{}, PM2: []iisimport.PM2HomeInfo{}, Problems: []string{}}, nil
 	}
 	st := e.iisScanner(d).Scan()
@@ -426,7 +426,7 @@ func (e *Engine) StartIISImport(ctx context.Context, req StartIISImportRequest) 
 	x.row = row
 	e.log.Info("import from IIS started", "iisSite", p.Site, "site", ch.Name, "import", row.ID)
 	if !e.imp.claim(row.ID) {
-		return Import{}, errf(CodeInvalidState, "NextServer is stopping.")
+		return Import{}, errf(CodeInvalidState, "WISP is stopping.")
 	}
 	e.publishImport(x)
 	e.imp.run(row.ID, func(ctx context.Context) { e.runIISImport(ctx, row.ID) })
@@ -531,7 +531,7 @@ func (e *Engine) runIISImport(ctx context.Context, id int64) {
 	e.log.Info("import from IIS finished", "site", name, "import", id)
 }
 
-// certificatesNote says which domains have no certificate NextServer can
+// certificatesNote says which domains have no certificate WISP can
 // use ("" when every HTTPS domain has one).
 func certificatesNote(p iisimport.Plan, domains []string, h ImportHTTPS) string {
 	if p.HTTPS == nil {
@@ -600,7 +600,7 @@ func (e *Engine) createIISSite(ctx context.Context, x *importRec, vals map[strin
 // with the output's last line.
 func (e *Engine) iisRun(ctx context.Context, d *IISDeps, what string, spec proc.Spec) (string, error) {
 	if d.Runner == nil {
-		return "", errf(CodeInvalidState, "NextServer can't run "+what+" here.")
+		return "", errf(CodeInvalidState, "WISP can't run "+what+" here.")
 	}
 	t := d.CommandTimeout
 	if t <= 0 {
@@ -664,7 +664,7 @@ func (d *IISDeps) machinePath() string {
 func (e *Engine) pm2(ctx context.Context, d *IISDeps, r *iisPM2Rec, args ...string) (string, error) {
 	spec, err := iisimport.PM2Spec(r.Command, r.Home, d.SystemRoot, d.machinePath(), args...)
 	if err != nil {
-		return "", errf(CodeInvalidState, "The PM2 app's name "+r.Name+" has characters NextServer can't pass to pm2. Stop it by hand, then Try again.")
+		return "", errf(CodeInvalidState, "The PM2 app's name "+r.Name+" has characters WISP can't pass to pm2. Stop it by hand, then Try again.")
 	}
 	return e.iisRun(ctx, d, "pm2 "+args[0], spec)
 }
@@ -842,7 +842,7 @@ func (e *Engine) runIISSwitchOver(ctx context.Context, id int64) {
 		j.done("domains", msg)
 	}
 
-	// reach: each name answers as this NextServer at this server's own
+	// reach: each name answers as this WISP at this server's own
 	// address (HTTPS when it has a certificate).
 	if !x.stepDone("reach") {
 		j.begin("reach")
@@ -882,7 +882,7 @@ func (e *Engine) iisTakePorts(ctx context.Context, d *IISDeps, p *iisimport.Plan
 	if hp := p.HTTPS; hp != nil {
 		h := d.HTTPS
 		if h == nil {
-			return false, "HTTPS on this server isn't available in this NextServer.", errors.New("no HTTPS")
+			return false, "HTTPS on this server isn't available in this WISP.", errors.New("no HTTPS")
 		}
 		now := h.Settings(ctx)
 		if rec.HTTPS == nil {
@@ -1014,7 +1014,7 @@ func (e *Engine) iisAttach(ctx context.Context, d *IISDeps, j *jobRun) (string, 
 		}
 		tp, ok := certificateFor(*x.iis, dm, d.HTTPS)
 		if !ok {
-			notes = append(notes, dm+" has no certificate from IIS NextServer can use: choose one on the site's HTTPS settings.")
+			notes = append(notes, dm+" has no certificate from IIS WISP can use: choose one on the site's HTTPS settings.")
 			continue
 		}
 		if err := d.HTTPS.SetStoreCertificate(ctx, name, dm, tp); err != nil {
@@ -1080,12 +1080,12 @@ func loopbackOr(a string) string {
 
 // Name problem codes of the check at this server's own address.
 const (
-	ProblemUnreachable   = "unreachable"
-	ProblemNotNextServer = "not_nextserver"
+	ProblemUnreachable = "unreachable"
+	ProblemNotWISP     = "not_wisp"
 )
 
 // CheckIdentity fetches the identity path (SPEC section 16) for hostname
-// from addr (host:port) over scheme, and reports nil when this NextServer
+// from addr (host:port) over scheme, and reports nil when this WISP
 // answered. The TLS certificate is not verified: the answer's HMAC under
 // a key that never leaves this process is the proof, and a name whose
 // certificate is missing fails the handshake.
@@ -1106,7 +1106,7 @@ func (e *Engine) CheckIdentity(ctx context.Context, scheme, addr, hostname strin
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, scheme+"://"+hostname+proxy.IdentityPath+token, nil)
 	if err != nil {
-		return &NameProblem{Code: ProblemUnreachable, Message: "NextServer couldn't check " + hostname + ".", Details: err.Error()}
+		return &NameProblem{Code: ProblemUnreachable, Message: "WISP couldn't check " + hostname + ".", Details: err.Error()}
 	}
 	resp, err := client.Do(req)
 	if err != nil {
@@ -1119,7 +1119,7 @@ func (e *Engine) CheckIdentity(ctx context.Context, scheme, addr, hostname strin
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
 	if resp.StatusCode != http.StatusOK || strings.TrimSpace(string(body)) != want {
-		return &NameProblem{Code: ProblemNotNextServer, Message: fmt.Sprintf("Something other than NextServer answered for %s at %s.", hostname, addr),
+		return &NameProblem{Code: ProblemNotWISP, Message: fmt.Sprintf("Something other than WISP answered for %s at %s.", hostname, addr),
 			Details: fmt.Sprintf("HTTP %d", resp.StatusCode)}
 	}
 	return nil
@@ -1191,7 +1191,7 @@ func (e *Engine) runIISSwitchBack(ctx context.Context, id int64) {
 				for _, b := range p.Bindings {
 					if b.Protocol == "http" && b.Port == port && listening {
 						fail(ImportErrStep, errf(CodeInvalidState, fmt.Sprintf(
-							"The IIS site %s needs port %d, which NextServer's sites now use. Change NextServer's sites port in Settings, then try again.", p.Site, port)))
+							"The IIS site %s needs port %d, which WISP's sites now use. Change WISP's sites port in Settings, then try again.", p.Site, port)))
 						return
 					}
 				}

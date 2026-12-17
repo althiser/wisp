@@ -84,7 +84,7 @@ function EnableForm({ p, onCancel }: { p: Postgres; onCancel: () => void }) {
     e.preventDefault();
     const er: typeof errors = {};
     const n = Number(port);
-    if (!dataDir.trim()) er.dataDir = "Enter a folder, like C:\\NextServer\\pgdata.";
+    if (!dataDir.trim()) er.dataDir = "Enter a folder, like C:\\WISP\\pgdata.";
     if (!Number.isInteger(n) || n < 1024 || n > 65535) er.port = "Use a number from 1024 to 65535.";
     setErrors(er);
     if (Object.keys(er).length) return;
@@ -309,7 +309,7 @@ function MoveForm({ p, onDone }: { p: Postgres; onDone: () => void }) {
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 rounded-card border border-line bg-subtle/50 p-4">
       <Field label="New data folder" hint="Sites can't use their databases while the files are moved." error={error}>
         {(f) => (
-          <Input {...f} mono autoFocus spellCheck={false} autoComplete="off" placeholder="D:\NextServer\pgdata" value={dataDir} onChange={(e) => { setDataDir(e.target.value); setError(null); }} />
+          <Input {...f} mono autoFocus spellCheck={false} autoComplete="off" placeholder="D:\WISP\pgdata" value={dataDir} onChange={(e) => { setDataDir(e.target.value); setError(null); }} />
         )}
       </Field>
       <div className="flex items-center gap-2">

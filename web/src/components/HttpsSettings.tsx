@@ -217,7 +217,7 @@ function ListenerForm({ h, onDone, cancel }: { h: Https; onDone: () => void; can
       {error && error.field === null && <Problem message={error.message} />}
       {!h.enabled && (
         <p className="text-[12.5px] text-faint">
-          NextServer adds Windows Firewall rules for this port{sitesPort ? ` and port ${sitesPort}` : ""}, and removes them if you turn HTTPS off.
+          WISP adds Windows Firewall rules for this port{sitesPort ? ` and port ${sitesPort}` : ""}, and removes them if you turn HTTPS off.
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">

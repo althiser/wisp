@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 type siteJSON map[string]any

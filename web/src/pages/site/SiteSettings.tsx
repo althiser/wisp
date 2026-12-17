@@ -245,7 +245,7 @@ export function SiteSettings({ site }: { site: Site }) {
             {linking && (
               <p className="text-[13.5px] text-text" role="status">
                 Save to deploy this site from GitHub. The next deploy fetches {linkRepo}
-                {form.branch.trim() ? ` (${form.branch.trim()})` : ""} instead of copying the folder, and NextServer deploys each push automatically. Settings, data and
+                {form.branch.trim() ? ` (${form.branch.trim()})` : ""} instead of copying the folder, and WISP deploys each push automatically. Settings, data and
                 domains stay.
               </p>
             )}
@@ -479,7 +479,7 @@ function SwitchRow({ label, on, busy, onToggle }: { label: string; on: boolean; 
 
 /**
  * Static sites from a folder with no build command: serve the folder itself
- * instead of a copy. Saved at once; NextServer then deploys by itself (on:
+ * instead of a copy. Saved at once; WISP then deploys by itself (on:
  * points the site at the folder; off: copies it again).
  */
 function LiveFolderToggle({ site }: { site: Site }) {
@@ -548,7 +548,7 @@ function CopyAllFilesToggle({ site }: { site: Site }) {
   );
 }
 
-/** Shown once NextServer turned it on for an older build tool, so it can be turned off again. */
+/** Shown once WISP turned it on for an older build tool, so it can be turned off again. */
 function LegacyOpenSSLToggle({ site }: { site: Site }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -569,7 +569,7 @@ function LegacyOpenSSLToggle({ site }: { site: Site }) {
   return (
     <div className="flex flex-col gap-1.5 border-t border-line pt-5">
       <SwitchRow label="Older build tools" on={on} busy={busy} onToggle={() => void toggle()} />
-      <p className="text-[13px] text-muted">Lets builds made with older tools (such as webpack 4) run on new Node versions. NextServer turned this on after a build needed it.</p>
+      <p className="text-[13px] text-muted">Lets builds made with older tools (such as webpack 4) run on new Node versions. WISP turned this on after a build needed it.</p>
       {error && (
         <p role="alert" className="text-[13px] text-bad">
           {error}

@@ -11,12 +11,12 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/docker"
-	"nextserver/internal/dockerimport"
+	"wisp/internal/docker"
+	"wisp/internal/dockerimport"
 )
 
 // Switch over and Switch back (SPEC section 14, "Switch over"). The only
-// changes NextServer makes in Docker are stopping and starting containers
+// changes WISP makes in Docker are stopping and starting containers
 // and setting their restart policy, each recorded before it is made so
 // Switch back can undo it.
 
@@ -208,7 +208,7 @@ func (e *Engine) runSwitchOver(ctx context.Context, id int64) {
 	}
 
 	// reach: each name under a connected Cloudflare domain must answer as
-	// this NextServer (SPEC section 19). A name that doesn't leaves the
+	// this WISP (SPEC section 19). A name that doesn't leaves the
 	// import switched, with a warning.
 	if !x.stepDone("reach") {
 		j.begin("reach")
@@ -245,7 +245,7 @@ func (e *Engine) checkNames(x *importRec) []string {
 }
 
 // runNameChecks checks each name (at once, in parallel). With wait, a
-// name that does not reach NextServer yet is checked again every
+// name that does not reach WISP yet is checked again every
 // CheckPoll until CheckWait has passed; the last answer counts.
 func (e *Engine) runNameChecks(ctx context.Context, names []string, wait bool) []checkRec {
 	dns := e.imp.deps.DNS
@@ -277,7 +277,7 @@ func (e *Engine) runNameChecks(ctx context.Context, names []string, wait bool) [
 	wg.Wait()
 	for _, r := range out {
 		if !r.OK {
-			e.log.Warn("a domain doesn't reach NextServer after Switch over", "hostname", r.Hostname, "problem", r.Code, "details", r.Details)
+			e.log.Warn("a domain doesn't reach WISP after Switch over", "hostname", r.Hostname, "problem", r.Code, "details", r.Details)
 		}
 	}
 	return out
@@ -288,7 +288,7 @@ func checksMessage(checks []checkRec) string {
 	var bad []string
 	for _, c := range checks {
 		if !c.OK {
-			bad = append(bad, c.Hostname+" doesn't reach NextServer: "+c.Message)
+			bad = append(bad, c.Hostname+" doesn't reach WISP: "+c.Message)
 		}
 	}
 	return strings.Join(bad, " ")
@@ -305,7 +305,7 @@ func (e *Engine) CheckImport(ctx context.Context, id string) (Import, error) {
 		return Import{}, errf(CodeInvalidState, "The site hasn't switched over, so there's nothing to check.")
 	}
 	if e.imp.busy(x.row.ID) || !e.imp.claim(x.row.ID) {
-		return Import{}, errf(CodeInvalidState, "NextServer is stopping, or this import is busy.")
+		return Import{}, errf(CodeInvalidState, "WISP is stopping, or this import is busy.")
 	}
 	defer e.release(x.row.ID)
 	if x, err = e.loadImport(ctx, id); err != nil {
@@ -326,7 +326,7 @@ func (e *Engine) CheckImport(ctx context.Context, id string) (Import, error) {
 	}
 	names := e.checkNames(x)
 	if len(names) == 0 {
-		return Import{}, errf(CodeInvalidState, "None of the site's domains is under a domain connected to Cloudflare, so NextServer can't check them.")
+		return Import{}, errf(CodeInvalidState, "None of the site's domains is under a domain connected to Cloudflare, so WISP can't check them.")
 	}
 	x.sw.Checks = e.runNameChecks(ctx, names, false)
 	if err := e.saveImport(ctx, x); err != nil {
@@ -491,7 +491,7 @@ func (e *Engine) stopForCopy(ctx context.Context, name string) (bool, error) {
 
 // switchDomains attaches the import's domains to the site and moves each
 // one's DNS record when it points at another Cloudflare tunnel of a
-// domain NextServer is connected to; for the others it records the one
+// domain WISP is connected to; for the others it records the one
 // change the user makes.
 func (e *Engine) switchDomains(ctx context.Context, j *jobRun) error {
 	x := j.x
@@ -541,7 +541,7 @@ func (e *Engine) switchDomains(ctx context.Context, j *jobRun) error {
 					j.save() // the original target is recorded before the change
 				} else if dns.Connected(host) {
 					// No record of its own, but a wildcard catches it (SPEC
-					// section 19): give it NextServer's own record. The
+					// section 19): give it WISP's own record. The
 					// wildcard is never changed.
 					wild, content, wok, werr := dns.WildcardOnly(ctx, host)
 					if werr != nil {
@@ -556,7 +556,7 @@ func (e *Engine) switchDomains(ctx context.Context, j *jobRun) error {
 			}
 			if rec != nil && rec.Wildcard != "" {
 				if err := dns.Route(ctx, name, host); err != nil {
-					return &Error{Code: CodeInvalidState, Message: "Cloudflare refused NextServer's record for " + host + " (only the wildcard " + rec.Wildcard + " covers it now). Try again, or route it on the site's Internet tab.", Err: err}
+					return &Error{Code: CodeInvalidState, Message: "Cloudflare refused WISP's record for " + host + " (only the wildcard " + rec.Wildcard + " covers it now). Try again, or route it on the site's Internet tab.", Err: err}
 				}
 				rec.Repointed = true
 				j.save()
@@ -564,14 +564,14 @@ func (e *Engine) switchDomains(ctx context.Context, j *jobRun) error {
 			}
 			if rec != nil {
 				if err := dns.Repoint(ctx, name, host, rec.Target); err != nil {
-					return &Error{Code: CodeInvalidState, Message: "Cloudflare refused to move " + host + " to NextServer's tunnel. Try again, or change the record in Cloudflare.", Err: err}
+					return &Error{Code: CodeInvalidState, Message: "Cloudflare refused to move " + host + " to WISP's tunnel. Try again, or change the record in Cloudflare.", Err: err}
 				}
 				rec.Repointed = true
 				j.save()
 				continue
 			}
 		}
-		x.sw.Hints = append(x.sw.Hints, fmt.Sprintf("Point %s at this PC: change its DNS record or reverse proxy so it reaches NextServer's sites port (%d), or make it public on the site's Internet tab.", host, e.ProxyPort()))
+		x.sw.Hints = append(x.sw.Hints, fmt.Sprintf("Point %s at this PC: change its DNS record or reverse proxy so it reaches WISP's sites port (%d), or make it public on the site's Internet tab.", host, e.ProxyPort()))
 	}
 	j.save()
 	return nil
@@ -655,7 +655,7 @@ func (e *Engine) runSwitchBack(ctx context.Context, id int64) {
 			for _, p := range c.Ports {
 				if p == port {
 					fail(ImportErrStep, errf(CodeInvalidState, fmt.Sprintf(
-						"The Docker container %s needs port %d, which NextServer's sites now use. Change NextServer's sites port in Settings, then try again.", c.Name, port)))
+						"The Docker container %s needs port %d, which WISP's sites now use. Change WISP's sites port in Settings, then try again.", c.Name, port)))
 					return
 				}
 			}
@@ -711,9 +711,9 @@ func (e *Engine) switchBackDomains(ctx context.Context, j *jobRun) error {
 			return errf(CodeInvalidState, "Cloudflare isn't available, so the DNS record of "+r.Hostname+" can't be put back.")
 		}
 		if r.Wildcard != "" {
-			// NextServer's own record goes; the wildcard answers again.
+			// WISP's own record goes; the wildcard answers again.
 			if err := dns.Unroute(ctx, name, r.Hostname); err != nil {
-				return &Error{Code: CodeInvalidState, Message: "Cloudflare refused to remove NextServer's record for " + r.Hostname + ". Try again, or remove it in Cloudflare.", Err: err}
+				return &Error{Code: CodeInvalidState, Message: "Cloudflare refused to remove WISP's record for " + r.Hostname + ". Try again, or remove it in Cloudflare.", Err: err}
 			}
 			r.Restored = true
 			j.save()

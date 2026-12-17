@@ -82,7 +82,7 @@ func TestMakePublicSignInRefused(t *testing.T) {
 		t.Fatalf("revoked: %+v %v", h, err)
 	}
 	if h.Error.Code != ProblemSignInRefused || h.Error.Action != ActionReconnect || h.Error.Domain != "example.com" ||
-		h.Error.Message != "Cloudflare refused NextServer's sign-in for example.com. Connect example.com again in Settings, Internet." ||
+		h.Error.Message != "Cloudflare refused WISP's sign-in for example.com. Connect example.com again in Settings, Internet." ||
 		!strings.Contains(h.Error.Details, "Invalid API Token") {
 		t.Fatalf("refused problem %+v", h.Error)
 	}
@@ -132,7 +132,7 @@ func TestRouteDNSFailuresExplained(t *testing.T) {
 		t.Fatal("not logged")
 	}
 	tl, _ := readFile(w.layout.TunnelLog())
-	if !strings.Contains(tl, "NextServer: cloudflared tunnel route dns") || !strings.Contains(tl, "with the sign-in certificate of example.com") {
+	if !strings.Contains(tl, "WISP: cloudflared tunnel route dns") || !strings.Contains(tl, "with the sign-in certificate of example.com") {
 		t.Fatalf("the command is not in the tunnel log:\n%s", tl)
 	}
 
@@ -195,7 +195,7 @@ func TestMakePublicOtherAccount(t *testing.T) {
 	w.injectZone(zone3ID, "elsewhere.net", "acct0002", certTok3, "")
 	h, _ := w.m.MakePublic(ctx, "shop", "x.elsewhere.net", "")
 	if h.State != HostFailed || h.Error.Code != ProblemOtherAccount ||
-		!strings.HasPrefix(h.Error.Message, "This domain is in a different Cloudflare account than NextServer's tunnel.") || h.Error.Action != ActionSettings {
+		!strings.HasPrefix(h.Error.Message, "This domain is in a different Cloudflare account than WISP's tunnel.") || h.Error.Action != ActionSettings {
 		t.Fatalf("pre-check %+v", h.Error)
 	}
 	if len(w.callsWith("route")) != 0 {
@@ -311,7 +311,7 @@ func TestDiagnose(t *testing.T) {
 	w.m.MakePublic(ctx, "shop", "www.example.com", "")
 	d = w.m.Diagnose(ctx)
 	for _, want := range []string{"Can read the zone: no (cloudflare API: HTTP 401, code 1000: Invalid API Token)",
-		"Can see the tunnel: unknown", "Recent failures:", "www.example.com: Cloudflare refused NextServer's sign-in for example.com."} {
+		"Can see the tunnel: unknown", "Recent failures:", "www.example.com: Cloudflare refused WISP's sign-in for example.com."} {
 		if !strings.Contains(d.Text, want) {
 			t.Fatalf("missing %q in:\n%s", want, d.Text)
 		}
@@ -363,7 +363,7 @@ func TestClassify(t *testing.T) {
 	if p := recordProblem(MethodSignIn, "example.com", classify(cases[1].err)); p.Code != ProblemRateLimited || p.Message != "Cloudflare is limiting requests right now. Wait a few minutes, then try again." {
 		t.Errorf("rate: %+v", p)
 	}
-	if p := recordProblem(MethodSignIn, "example.com", classify(cases[3].err)); p.Code != ProblemNetwork || p.Message != "NextServer can't reach Cloudflare. Check this PC's internet connection, then try again." {
+	if p := recordProblem(MethodSignIn, "example.com", classify(cases[3].err)); p.Code != ProblemNetwork || p.Message != "WISP can't reach Cloudflare. Check this PC's internet connection, then try again." {
 		t.Errorf("network: %+v", p)
 	}
 	if p := recordProblem(MethodToken, "example.com", classify(cases[8].err)); p.Code != ProblemSignInRefused || p.Action != ActionSettings {

@@ -22,14 +22,14 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/worker"
+	"wisp/internal/paths"
+	"wisp/internal/worker"
 )
 
 // EnvLiveTests enables TestLiveHTTPFlow, which downloads Node and pnpm (once;
 // cached in <project>/.cache/live-app/tools), installs, builds and runs the
 // real Next.js fixture, and drives the whole flow over the HTTP API only.
-const EnvLiveTests = "NEXTSERVER_LIVE_TESTS"
+const EnvLiveTests = "WISP_LIVE_TESTS"
 
 func projectRoot(t *testing.T) string {
 	dir, _ := os.Getwd()
@@ -476,9 +476,9 @@ func liveFlow(t *testing.T, helpers bool) {
 }
 
 // testLogWriter sends the service log to the test log with -v and
-// NEXTSERVER_LIVE_VERBOSE=1, else nowhere (it is still in logs/service.log).
+// WISP_LIVE_VERBOSE=1, else nowhere (it is still in logs/service.log).
 func testLogWriter(t *testing.T) io.Writer {
-	if os.Getenv("NEXTSERVER_LIVE_VERBOSE") == "1" {
+	if os.Getenv("WISP_LIVE_VERBOSE") == "1" {
 		return os.Stderr
 	}
 	return nil

@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"strings"
 
-	"nextserver/internal/tools"
+	"wisp/internal/tools"
 )
 
 // Backups (SPEC section 9, "Backups"; section 22). pg_dump and pg_restore
@@ -103,9 +103,9 @@ func (e *RestoreError) RestoreState() string { return e.State }
 
 // restoreOpts are how one restore runs.
 type restoreOpts struct {
-	foreign bool          // owners and grants left out, objects made as the site's role
+	foreign bool           // owners and grants left out, objects made as the site's role
 	client  tools.Postgres // whose pg_restore
-	packs   []Pack        // the database's packs (pre- and post-restore steps)
+	packs   []Pack         // the database's packs (pre- and post-restore steps)
 }
 
 // restoreDatabase replaces database db with the contents of the archive
@@ -310,7 +310,7 @@ END $$;
 }
 
 // quoteForeignIdent safely double-quotes a role name read from a foreign
-// dump (which may contain uppercase letters or hyphens, unlike NextServer's
+// dump (which may contain uppercase letters or hyphens, unlike WISP's
 // own lowercase identRE names).
 func quoteForeignIdent(name string) (string, error) {
 	if name == "" || len(name) > 63 || strings.ContainsRune(name, 0) {

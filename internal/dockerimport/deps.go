@@ -7,8 +7,8 @@ import (
 	"io/fs"
 	"os"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/docker"
+	"wisp/internal/detect"
+	"wisp/internal/docker"
 )
 
 // Docker is the part of the engine client the scan uses: reads, and the

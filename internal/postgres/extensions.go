@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/tools"
+	"wisp/internal/tools"
 )
 
 // ManagedMajor is the managed PostgreSQL's major version (18).

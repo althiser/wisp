@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/requirements"
+	"wisp/internal/detect"
+	"wisp/internal/requirements"
 )
 
 // Monorepo fixture (SPEC section 21): the Dockerfile installs and builds at /app,
@@ -61,7 +61,7 @@ func TestImportUsesTheDockerfileRecipe(t *testing.T) {
 		t.Errorf("attention %+v", p.Attention)
 	}
 
-	// The build ran in a folder that is not where NextServer builds: the
+	// The build ran in a folder that is not where WISP builds: the
 	// detected command stays, and the review says why.
 	e.fs.write(dir+`\Dockerfile`, "FROM node:22\nWORKDIR /app\nCOPY . .\nWORKDIR /app/apps/client\nRUN pnpm build\n")
 	p, _ = s.Plan(context.Background(), "monorepo")

@@ -6,13 +6,13 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/proc"
+	"wisp/internal/detect"
+	"wisp/internal/proc"
 )
 
-// Names NextServer sets for a site itself; the container's values are
+// Names WISP sets for a site itself; the container's values are
 // dropped. HOSTNAME is the address Next.js standalone servers bind to.
-var setByNextServer = map[string]bool{"PORT": true, "HOST": true, "HOSTNAME": true}
+var setByWISP = map[string]bool{"PORT": true, "HOST": true, "HOSTNAME": true}
 
 // Reverse-proxy settings (nginx-proxy and its companions): their hostnames
 // become the site's domains; the settings themselves mean nothing to the
@@ -74,15 +74,15 @@ func (b *builder) settings() {
 		iv, inImage := imgEnv[name]
 		part, isPart := parts[name]
 		switch {
-		case isPart && !setByNextServer[strings.ToUpper(name)] && !proc.IsReservedEnv(name) && detect.ValidEnvKey(name):
+		case isPart && !setByWISP[strings.ToUpper(name)] && !proc.IsReservedEnv(name) && detect.ValidEnvKey(name):
 			st.Decision, st.Replace, st.Form, st.Reason = DecisionReplaced, part, FormValue, "database_part"
 			st.Message = "Replaced with the " + partLabel(part) + " of the site's own database."
 		case inImage && iv == val:
 			st.Decision, st.Reason, st.Message = DecisionDropped, "image_default", "The image sets this itself."
-		case setByNextServer[strings.ToUpper(name)]:
-			st.Decision, st.Reason, st.Message = DecisionDropped, "set_by_nextserver", "NextServer sets "+name+" for the site."
+		case setByWISP[strings.ToUpper(name)]:
+			st.Decision, st.Reason, st.Message = DecisionDropped, "set_by_wisp", "WISP sets "+name+" for the site."
 		case proc.IsReservedEnv(name):
-			st.Decision, st.Reason, st.Message = DecisionDropped, "reserved_name", "NextServer sets "+name+" itself on Windows."
+			st.Decision, st.Reason, st.Message = DecisionDropped, "reserved_name", "WISP sets "+name+" itself on Windows."
 		case !detect.ValidEnvKey(name):
 			st.Decision, st.Reason, st.Message = DecisionDropped, "invalid_name", "Site settings can't have this name."
 		case proxySettings[strings.ToUpper(name)]:
@@ -94,7 +94,7 @@ func (b *builder) settings() {
 			}
 			if st.Decision == DecisionKept && unmatched[name] {
 				st.Reason = "database_setting"
-				st.Message = name + " looks like part of the database's settings, but NextServer can't tell which part; it keeps the Docker value. Check it after the import."
+				st.Message = name + " looks like part of the database's settings, but WISP can't tell which part; it keeps the Docker value. Check it after the import."
 				b.attend(Attention{Kind: "database_setting", Service: b.web.name, Setting: name, Message: st.Message})
 			}
 		}
@@ -148,7 +148,7 @@ func (b *builder) classify(st *Setting, val string, vols []mountInfo) {
 	}
 	if secretFile {
 		st.Decision, st.Reason = DecisionAttention, "secret_file"
-		st.Message = st.Name + " points at a file inside the container (such as a secrets file) that is not in a volume NextServer copies, so it is not carried over."
+		st.Message = st.Name + " points at a file inside the container (such as a secrets file) that is not in a volume WISP copies, so it is not carried over."
 		return
 	}
 	r, ok := parseHostRef(val)
@@ -169,7 +169,7 @@ func (b *builder) classify(st *Setting, val string, vols []mountInfo) {
 	case c == b.dbCtr:
 		if r.form == FormURL && !isPostgresScheme(r.scheme) {
 			st.Decision, st.Reason = DecisionAttention, "container_host"
-			st.Message = st.Name + " points at the database container " + c.name + " in a form NextServer can't rewrite."
+			st.Message = st.Name + " points at the database container " + c.name + " in a form WISP can't rewrite."
 			return
 		}
 		if r.form == FormURL && b.p.Database != nil && dbNameOf(r) != b.p.Database.Name {
@@ -619,7 +619,7 @@ func (b *builder) workerSettings() {
 			if iv, ok := img[k]; ok && iv == c.env[k] {
 				continue
 			}
-			if setByNextServer[strings.ToUpper(k)] || proc.IsReservedEnv(k) {
+			if setByWISP[strings.ToUpper(k)] || proc.IsReservedEnv(k) {
 				continue
 			}
 			extra = append(extra, k)

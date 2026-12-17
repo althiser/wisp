@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"nextserver/internal/detect"
+	"wisp/internal/detect"
 )
 
 // Where the release command and background processes run (SPEC section 7,

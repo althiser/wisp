@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
 )
 
 // TestLiveRedis downloads the pinned Redis build from GitHub (cached in

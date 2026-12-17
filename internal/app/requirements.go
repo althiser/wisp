@@ -7,10 +7,10 @@ import (
 	"os"
 	"sort"
 
-	"nextserver/internal/api"
-	"nextserver/internal/engine"
-	"nextserver/internal/postgres"
-	"nextserver/internal/requirements"
+	"wisp/internal/api"
+	"wisp/internal/engine"
+	"wisp/internal/postgres"
+	"wisp/internal/requirements"
 )
 
 // What an app needs (docs/api.md 5.9): the engine's side, and what the

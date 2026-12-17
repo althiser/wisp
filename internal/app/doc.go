@@ -1,5 +1,5 @@
-// Package app is the NextServer application: everything between "a root
-// folder" and "a running admin UI and proxy". Console mode ("nextserver
+// Package app is the WISP application: everything between "a root
+// folder" and "a running admin UI and proxy". Console mode ("wisp
 // run") and the Windows service both start it the same way:
 //
 //	a, err := app.New(app.Config{Root: root, Version: version, LogTo: os.Stderr})

@@ -49,7 +49,7 @@ func (f *Folder) Fingerprint(ctx context.Context, path string, opt FingerprintOp
 		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 			return "", err
 		}
-		return "", &Error{Code: CodeFetchFailed, Message: "NextServer can't read the folder " + src + ".", Err: err}
+		return "", &Error{Code: CodeFetchFailed, Message: "WISP can't read the folder " + src + ".", Err: err}
 	}
 	return "m" + hex.EncodeToString(w.sum.Sum(nil))[:15], nil
 }

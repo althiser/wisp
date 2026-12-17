@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/auth"
-	"nextserver/internal/dotenv"
+	"wisp/internal/auth"
+	"wisp/internal/dotenv"
 )
 
 // cookieMaxAge keeps the cookies across browser restarts; the server

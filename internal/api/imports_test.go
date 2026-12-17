@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/api/apitest"
+	"wisp/internal/api"
+	"wisp/internal/api/apitest"
 )
 
 func TestImportRoutes(t *testing.T) {

@@ -39,7 +39,7 @@ var (
 var pipeSeq atomic.Int64
 
 func testPipeName(kind string) string {
-	return fmt.Sprintf(`\\.\pipe\nextserver-docker-test-%s-%d-%d`, kind, os.Getpid(), pipeSeq.Add(1))
+	return fmt.Sprintf(`\\.\pipe\wisp-docker-test-%s-%d-%d`, kind, os.Getpid(), pipeSeq.Add(1))
 }
 
 type fakeContainer struct {

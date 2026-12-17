@@ -8,8 +8,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"nextserver/internal/dotenv"
-	"nextserver/internal/paths"
+	"wisp/internal/dotenv"
+	"wisp/internal/paths"
 )
 
 var siteNameRE = regexp.MustCompile(`^(?:[a-z]|[a-z][a-z0-9-]{0,38}[a-z0-9])$`)

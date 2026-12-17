@@ -11,7 +11,7 @@ const (
 	aroTarget = aroID + ".cfargotunnel.com"
 )
 
-// addOtherTunnel adds a remotely-managed tunnel that is not NextServer's.
+// addOtherTunnel adds a remotely-managed tunnel that is not WISP's.
 func (f *fakeCF) addOtherTunnel(id, name string, remote bool, rules ...IngressRule) *ftun {
 	f.mu.Lock()
 	defer f.mu.Unlock()

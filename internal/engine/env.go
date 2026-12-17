@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/dotenv"
-	"nextserver/internal/store"
+	"wisp/internal/detect"
+	"wisp/internal/dotenv"
+	"wisp/internal/store"
 )
 
 // ParseEnv parses pasted .env text (POST /api/env/parse). Nothing is
@@ -199,7 +199,7 @@ func (e *Engine) PatchEnv(ctx context.Context, name string, p EnvPatch) (EnvList
 
 // SetHiddenEnv replaces the names the site's environment page hides
 // (section 8 "PUT /api/sites/{name}/env/hidden"). Names that are not in
-// the example file, that the site has a value for, or that NextServer
+// the example file, that the site has a value for, or that WISP
 // supplies are dropped silently. It returns the updated site.
 func (e *Engine) SetHiddenEnv(ctx context.Context, name string, names []string) (Site, error) {
 	unlock := e.lockSite(name)
@@ -288,7 +288,7 @@ func (e *Engine) ImportEnvFiles(ctx context.Context, name string, overwrite bool
 		}
 		// A development file's NODE_ENV, or its DATABASE_URL when the site
 		// has a managed database (REDIS_URL while its Redis is on), must not
-		// replace what NextServer supplies.
+		// replace what WISP supplies.
 		if providedEnv(k, sup) {
 			continue
 		}

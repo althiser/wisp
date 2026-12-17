@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/engine"
-	"nextserver/internal/logs"
+	"wisp/internal/api"
+	"wisp/internal/engine"
+	"wisp/internal/logs"
 )
 
 func TestErrOut(t *testing.T) {

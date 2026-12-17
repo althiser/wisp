@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nextserver/internal/docker"
+	"wisp/internal/docker"
 )
 
 // outputLimit bounds what a check command's output may use in memory.
@@ -67,11 +67,11 @@ func (s *Scanner) checkPostgres(ctx context.Context, db *Database, c *ctr) {
 	}
 	db.ManagedMajor = s.pgMajor
 	if _, ok := c.env["POSTGRES_PASSWORD_FILE"]; ok {
-		fail("The database container %s reads its password from a file (POSTGRES_PASSWORD_FILE), which NextServer can't use to check or copy the database.", c.name)
+		fail("The database container %s reads its password from a file (POSTGRES_PASSWORD_FILE), which WISP can't use to check or copy the database.", c.name)
 		return
 	}
 	if !c.running() {
-		fail("The database container %s is not running (%s); start it in Docker Desktop so NextServer can check and copy it.", c.name, c.d.State.Status)
+		fail("The database container %s is not running (%s); start it in Docker Desktop so WISP can check and copy it.", c.name, c.d.State.Status)
 		return
 	}
 	password := c.env["POSTGRES_PASSWORD"]
@@ -80,7 +80,7 @@ func (s *Scanner) checkPostgres(ctx context.Context, db *Database, c *ctr) {
 		connectDB = db.User
 	}
 	if _, err := s.run(ctx, c, docker.PostgresVersion()); err != nil {
-		fail("NextServer couldn't run Postgres's own tools in %s (%v); only the official Postgres image is supported.", c.name, err)
+		fail("WISP couldn't run Postgres's own tools in %s (%v); only the official Postgres image is supported.", c.name, err)
 		return
 	}
 	query := func(q docker.Query, database string) ([][]string, error) {
@@ -99,7 +99,7 @@ func (s *Scanner) checkPostgres(ctx context.Context, db *Database, c *ctr) {
 		if err == nil {
 			err = fmt.Errorf("no answer")
 		}
-		fail("NextServer couldn't read the server version from %s: %v", c.name, err)
+		fail("WISP couldn't read the server version from %s: %v", c.name, err)
 		return
 	}
 	db.ServerVersion = strings.TrimSpace(rows[0][0])
@@ -108,7 +108,7 @@ func (s *Scanner) checkPostgres(ctx context.Context, db *Database, c *ctr) {
 	}
 	rows, err = query(docker.QueryDatabases, connectDB)
 	if err != nil {
-		fail("NextServer couldn't list the databases in %s: %v", c.name, err)
+		fail("WISP couldn't list the databases in %s: %v", c.name, err)
 		return
 	}
 	found := false
@@ -128,7 +128,7 @@ func (s *Scanner) checkPostgres(ctx context.Context, db *Database, c *ctr) {
 	}
 	rows, err = query(docker.QueryExtensions, db.Name)
 	if err != nil {
-		fail("NextServer couldn't list the extensions of %s in %s: %v", db.Name, c.name, err)
+		fail("WISP couldn't list the extensions of %s in %s: %v", db.Name, c.name, err)
 		return
 	}
 	for _, r := range rows {
@@ -144,14 +144,14 @@ func (s *Scanner) checkPostgres(ctx context.Context, db *Database, c *ctr) {
 
 	var why []string
 	if s.pgMajor > 0 && db.ServerMajor > s.pgMajor {
-		why = append(why, fmt.Sprintf("The database runs PostgreSQL %d (%s), newer than NextServer's PostgreSQL %d, which can't restore it.", db.ServerMajor, db.ServerVersion, s.pgMajor))
+		why = append(why, fmt.Sprintf("The database runs PostgreSQL %d (%s), newer than WISP's PostgreSQL %d, which can't restore it.", db.ServerMajor, db.ServerVersion, s.pgMajor))
 	}
 	if len(db.MissingInBuild) > 0 {
 		noun := "extension"
 		if len(db.MissingInBuild) > 1 {
 			noun = "extensions"
 		}
-		why = append(why, fmt.Sprintf("The database uses the %s %s, which NextServer's PostgreSQL does not include.", noun, strings.Join(db.MissingInBuild, ", ")))
+		why = append(why, fmt.Sprintf("The database uses the %s %s, which WISP's PostgreSQL does not include.", noun, strings.Join(db.MissingInBuild, ", ")))
 	}
 	if len(why) > 0 {
 		db.Verdict, db.Reason = DBCannotImport, strings.Join(why, " ")

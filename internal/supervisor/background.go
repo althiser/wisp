@@ -98,7 +98,7 @@ func (s *Supervisor) background() BackgroundResolver {
 	return nil
 }
 
-// sysFor writes a NextServer line about the website ("") or a background
+// sysFor writes a WISP line about the website ("") or a background
 // process (tagged "sys:<name>").
 func (st *site) sysFor(process, format string, args ...any) {
 	tag := "sys"
@@ -477,7 +477,7 @@ func (s *Supervisor) bgFailed(st *site, bp *bgProc, gen uint64, code int, lastEr
 		bp.crash = &Crash{ExitCode: code, At: now, Count: n, Output: output}
 		bp.setStatus(StatusCrashed)
 		st.mu.Unlock()
-		st.sysFor(bp.name, "Failed %d times in %s. NextServer stopped trying; restart it when it is fixed.", n, s.o.CrashWindow)
+		st.sysFor(bp.name, "Failed %d times in %s. WISP stopped trying; restart it when it is fixed.", n, s.o.CrashWindow)
 		s.log.Warn("background process crashed", "site", name, "process", bp.name, "failures", n, "exitCode", code)
 		s.changed(name)
 		return
@@ -642,9 +642,9 @@ func (l *lastLine) get() string {
 var nextStandaloneRE = regexp.MustCompile(`"next start" does not work with "output: standalone"`)
 
 // NextStandaloneLine replaces that warning in the app log of a site that
-// NextServer starts with next start on purpose (SPEC section 7, "Next.js
+// WISP starts with next start on purpose (SPEC section 7, "Next.js
 // specifics").
-const NextStandaloneLine = "Next.js notes this project is set up for a standalone build; NextServer starts it with next start on purpose."
+const NextStandaloneLine = "Next.js notes this project is set up for a standalone build; WISP starts it with next start on purpose."
 
 // NextStandaloneNote returns line, or NextStandaloneLine for Next's
 // standalone warning.

@@ -1,5 +1,5 @@
 {
-  "name": "nextserver-service-test-static",
+  "name": "wisp-service-test-static",
   "version": "1.0.0",
   "private": true,
   "scripts": {

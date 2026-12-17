@@ -222,18 +222,18 @@ type RestorePlanSource struct {
 
 // RestorePlan is what restoring a file would do.
 type RestorePlan struct {
-	File              string               `json:"file"`
-	Path              string               `json:"path"`
-	CreatedAt         Time                 `json:"createdAt"`
-	Site              string               `json:"site"`
-	NextServerVersion *string              `json:"nextServerVersion"`
-	SizeBytes         int64                `json:"sizeBytes"`
-	Parts             []RestorePlanPart    `json:"parts"`
-	Settings          *RestorePlanSettings `json:"settings"`
-	SiteChanges       []RestorePlanChange  `json:"siteChanges"`
-	Warnings          []string             `json:"warnings"`
-	Source            *RestorePlanSource   `json:"source"`
-	NameTaken         *bool                `json:"nameTaken"`
+	File        string               `json:"file"`
+	Path        string               `json:"path"`
+	CreatedAt   Time                 `json:"createdAt"`
+	Site        string               `json:"site"`
+	WISPVersion *string              `json:"wispVersion"`
+	SizeBytes   int64                `json:"sizeBytes"`
+	Parts       []RestorePlanPart    `json:"parts"`
+	Settings    *RestorePlanSettings `json:"settings"`
+	SiteChanges []RestorePlanChange  `json:"siteChanges"`
+	Warnings    []string             `json:"warnings"`
+	Source      *RestorePlanSource   `json:"source"`
+	NameTaken   *bool                `json:"nameTaken"`
 }
 
 // RestoreRequest is POST /api/sites/{name}/restore.

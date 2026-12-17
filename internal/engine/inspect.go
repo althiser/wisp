@@ -10,10 +10,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/requirements"
-	"nextserver/internal/dotenv"
-	"nextserver/internal/source"
+	"wisp/internal/detect"
+	"wisp/internal/dotenv"
+	"wisp/internal/requirements"
+	"wisp/internal/source"
 )
 
 // parseSource validates a source in a request.
@@ -79,7 +79,7 @@ type inspectOpts struct {
 // to be checked and that did not finish within the preview's time.
 const ProblemTooLargeToPreview = "too_large_to_preview"
 
-// Inspect reads a source and reports what NextServer would do with it.
+// Inspect reads a source and reports what WISP would do with it.
 // Problems with the source are returned in Inspection.Problems, not as an
 // error; malformed input is *Error invalid_input. In a workspace, an empty
 // root folder picks the best app.
@@ -202,7 +202,7 @@ func (e *Engine) inspect(ctx context.Context, src SourceInput, rootDir string, o
 				if ctx.Err() != nil {
 					if opt.preview {
 						out.view.Problems = append(out.view.Problems, Problem{Code: ProblemTooLargeToPreview, Message: "This repo is too large to check " +
-							"in a few seconds; you can still add the site, and NextServer then downloads the repo to work out how to build it, which may take a few minutes."})
+							"in a few seconds; you can still add the site, and WISP then downloads the repo to work out how to build it, which may take a few minutes."})
 						return out, nil
 					}
 					return problem(source.CodeNotFound, "The repo took too long to download; try again.")

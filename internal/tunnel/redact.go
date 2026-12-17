@@ -9,7 +9,7 @@ import (
 )
 
 // redactor removes secrets from output before it reaches a log: every
-// secret NextServer has handed to cloudflared (registered with add), any
+// secret WISP has handed to cloudflared (registered with add), any
 // run-token-shaped string (base64 JSON, "eyJ…"), and the sign-in link.
 // cloudflared is not known to print any of them; this is a second line of
 // defence.

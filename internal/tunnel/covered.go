@@ -9,7 +9,7 @@ import (
 )
 
 // Where a name goes at Cloudflare right now (SPEC section 16). Everything
-// here only reads: records are listed with the credential NextServer uses
+// here only reads: records are listed with the credential WISP uses
 // for that domain, other tunnels are read through the tunnel API of the
 // tunnel's account. Any read may fail; the answer then says less, never
 // an error.
@@ -17,7 +17,7 @@ import (
 // coverTTL is how long what answers for a name is remembered.
 const coverTTL = time.Minute
 
-// CoveredBy is the record that answers for a name NextServer has no
+// CoveredBy is the record that answers for a name WISP has no
 // record for: an exact record, or the closest wildcard above it.
 type CoveredBy struct {
 	// Name is the record's name: the hostname itself or "*.<parent>".
@@ -26,13 +26,13 @@ type CoveredBy struct {
 	Type     string
 	Content  string
 	Proxied  bool
-	// ThisTunnel: the record is a CNAME to NextServer's own tunnel.
+	// ThisTunnel: the record is a CNAME to WISP's own tunnel.
 	ThisTunnel bool
 	// Tunnel is set when the record is a CNAME to another tunnel.
 	Tunnel *OtherTunnel
 }
 
-// OtherTunnel is a Cloudflare tunnel that is not NextServer's. Name and
+// OtherTunnel is a Cloudflare tunnel that is not WISP's. Name and
 // Service are "" when they could not be read; Service is the ingress
 // rule's service for the name (remotely-managed tunnels only).
 type OtherTunnel struct {
@@ -246,7 +246,7 @@ func (m *Manager) lookupCover(ctx context.Context, c config, z zoneConf, hostnam
 }
 
 // refreshCover reads, for each hostname that is under a connected domain
-// and has no record of NextServer's, what answers for it, unless that was
+// and has no record of WISP's, what answers for it, unless that was
 // read less than coverTTL ago.
 func (m *Manager) refreshCover(ctx context.Context, hostnames []string) {
 	c := m.config()
@@ -281,7 +281,7 @@ func (m *Manager) refreshCover(ctx context.Context, hostnames []string) {
 
 // ReadPublicHosts is PublicHosts for the site page: it first reads (at
 // most once a minute per name) what answers at Cloudflare for each name
-// NextServer has no record for, so the page can say where it goes.
+// WISP has no record for, so the page can say where it goes.
 func (m *Manager) ReadPublicHosts(ctx context.Context, site string) ([]PublicHost, error) {
 	domains, err := m.siteDomains(ctx, site)
 	if err != nil {
@@ -305,8 +305,8 @@ type Routes struct {
 }
 
 // Route is a record whose content is this tunnel. Site is the site that
-// has the name ("" if none); Ours marks a record NextServer created;
-// Missing marks one NextServer created that Cloudflare no longer has.
+// has the name ("" if none); Ours marks a record WISP created;
+// Missing marks one WISP created that Cloudflare no longer has.
 type Route struct {
 	Hostname string
 	Domain   string
@@ -332,7 +332,7 @@ type UnreadableDomain struct {
 }
 
 // Routes lists the records in each connected domain that send names to
-// this tunnel, NextServer's own records that are gone, and the names that
+// this tunnel, WISP's own records that are gone, and the names that
 // go elsewhere. Read-only.
 func (m *Manager) Routes(ctx context.Context) (Routes, error) {
 	c := m.config()
@@ -358,7 +358,7 @@ func (m *Manager) Routes(ctx context.Context) (Routes, error) {
 		if err != nil {
 			m.log.Info("list a domain's records", "zone", z.Name, "err", err)
 			out.Unreadable = append(out.Unreadable, UnreadableDomain{Domain: z.Name,
-				Message: "NextServer couldn't read the DNS records of " + z.Name + "."})
+				Message: "WISP couldn't read the DNS records of " + z.Name + "."})
 			for _, r := range c.Records {
 				if r.ZoneID == z.ID {
 					out.Names = append(out.Names, Route{Hostname: r.Hostname, Domain: z.Name, Site: r.Site, Ours: true})
@@ -403,7 +403,7 @@ func (m *Manager) Routes(ctx context.Context) (Routes, error) {
 	return out, nil
 }
 
-// ownRecordGone reports whether NextServer's record for hostname is no
+// ownRecordGone reports whether WISP's record for hostname is no
 // longer at Cloudflare (it can then be created again). It is false when
 // that can't be told.
 func (m *Manager) ownRecordGone(ctx context.Context, c config, z zoneConf, hostname string) bool {

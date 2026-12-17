@@ -35,6 +35,6 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm run typecheck
 
-      - name: Build and test NextServer
+      - name: Build and test WISP
         shell: pwsh
         run: .\build.ps1 -Web -Test

@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/dockerimport"
-	"nextserver/internal/iis"
-	"nextserver/internal/requirements"
+	"wisp/internal/detect"
+	"wisp/internal/dockerimport"
+	"wisp/internal/iis"
+	"wisp/internal/requirements"
 )
 
 // Site kinds (Plan.Kind).
@@ -57,14 +57,14 @@ type PM2HomeInfo struct {
 	Problem string      `json:"problem,omitempty"`
 }
 
-// Plan is what NextServer would make of one IIS site. Like the Docker
+// Plan is what WISP would make of one IIS site. Like the Docker
 // plan, empty optional fields are left out; lists are always present.
 // It holds setting names only, never values.
 type Plan struct {
 	// Site is the IIS site's name; SiteID its id.
 	Site   string `json:"site"`
 	SiteID int    `json:"siteId"`
-	// Name is the suggested NextServer site name.
+	// Name is the suggested WISP site name.
 	Name string `json:"name"`
 	Kind string `json:"kind"`
 	// Reason says why the kind is unsupported.
@@ -84,7 +84,7 @@ type Plan struct {
 	// folder; the engine checks them against this server.
 	Requirements []requirements.Line `json:"requirements"`
 	Settings     []Setting           `json:"settings"`
-	EnvFiles []EnvFile `json:"envFiles"`
+	EnvFiles     []EnvFile           `json:"envFiles"`
 	// HTTPS is what HTTPS on this server is turned on with (nil without an
 	// HTTPS binding).
 	HTTPS        *HTTPS        `json:"https,omitempty"`
@@ -146,20 +146,20 @@ type Source struct {
 
 // Detect is what inspecting the folder found.
 type Detect struct {
-	Type           string    `json:"type,omitempty"`
-	RootDir        string    `json:"rootDir,omitempty"`
-	PackageManager string    `json:"packageManager,omitempty"`
-	NodeVersion    string    `json:"nodeVersion,omitempty"`
-	InstallCommand string    `json:"installCommand,omitempty"`
-	BuildCommand   string    `json:"buildCommand,omitempty"`
+	Type           string `json:"type,omitempty"`
+	RootDir        string `json:"rootDir,omitempty"`
+	PackageManager string `json:"packageManager,omitempty"`
+	NodeVersion    string `json:"nodeVersion,omitempty"`
+	InstallCommand string `json:"installCommand,omitempty"`
+	BuildCommand   string `json:"buildCommand,omitempty"`
 	// BuildCommandFrom is "package.json" when BuildCommand is the
 	// workspace top's own build script; DetectedBuildCommand is then the
 	// per-package command, offered under Advanced (SPEC section 21).
-	BuildCommandFrom     string `json:"buildCommandFrom,omitempty"`
-	DetectedBuildCommand string `json:"detectedBuildCommand,omitempty"`
-	StartCommand   string    `json:"startCommand,omitempty"`
-	OutputDir      string    `json:"outputDir,omitempty"`
-	Problems       []Problem `json:"problems"`
+	BuildCommandFrom     string    `json:"buildCommandFrom,omitempty"`
+	DetectedBuildCommand string    `json:"detectedBuildCommand,omitempty"`
+	StartCommand         string    `json:"startCommand,omitempty"`
+	OutputDir            string    `json:"outputDir,omitempty"`
+	Problems             []Problem `json:"problems"`
 }
 
 // Problem is a detection problem.
@@ -309,7 +309,7 @@ func (s *Scanner) Scan() Status {
 		if errors.Is(err, fs.ErrNotExist) {
 			return Status{State: StateNotInstalled, Message: "IIS isn't installed on this server.", Sites: []Plan{}, PM2: []PM2HomeInfo{}, Problems: []string{}}
 		}
-		return Status{State: StateError, Message: "NextServer couldn't read IIS's configuration: " + err.Error(), Sites: []Plan{}, PM2: []PM2HomeInfo{}, Problems: []string{}}
+		return Status{State: StateError, Message: "WISP couldn't read IIS's configuration: " + err.Error(), Sites: []Plan{}, PM2: []PM2HomeInfo{}, Problems: []string{}}
 	}
 	st := Status{State: StateOK, Sites: []Plan{}, PM2: []PM2HomeInfo{}, Problems: append([]string{}, w.problems...)}
 	for _, site := range w.cfg.Sites {
@@ -425,7 +425,7 @@ func (s *Scanner) plan(w *world, site iis.Site) Plan {
 		if p.HTTPS == nil {
 			p.HTTPS = &HTTPS{Port: b.Port, Address: b.IP}
 		} else if b.Port != p.HTTPS.Port || b.IP != p.HTTPS.Address {
-			attention("https_binding", fmt.Sprintf("NextServer serves HTTPS on one port and address: port %d%s. The binding on port %d%s isn't moved.",
+			attention("https_binding", fmt.Sprintf("WISP serves HTTPS on one port and address: port %d%s. The binding on port %d%s isn't moved.",
 				p.HTTPS.Port, atAddress(p.HTTPS.Address), b.Port, atAddress(b.IP)))
 			continue
 		}
@@ -442,7 +442,7 @@ func (s *Scanner) plan(w *world, site iis.Site) Plan {
 		if b.Port == s.o.SitesPort {
 			httpOnSites = true
 		} else {
-			attention("http_port", fmt.Sprintf("Plain HTTP on port %d isn't moved: NextServer's sites port is %d.", b.Port, s.o.SitesPort))
+			attention("http_port", fmt.Sprintf("Plain HTTP on port %d isn't moved: WISP's sites port is %d.", b.Port, s.o.SitesPort))
 		}
 	}
 	if httpOnSites {
@@ -470,7 +470,7 @@ func (s *Scanner) plan(w *world, site iis.Site) Plan {
 		wc.Merge(loc)
 	}
 	if wc.RulesConfigSource != "" && len(wc.Rules) == 0 {
-		attention("rewrite_rules", "The URL Rewrite rules are in "+wc.RulesConfigSource+", which NextServer couldn't read.")
+		attention("rewrite_rules", "The URL Rewrite rules are in "+wc.RulesConfigSource+", which WISP couldn't read.")
 	}
 	s.classify(w, site, wc, &p)
 	if p.Kind != KindUnsupported {
@@ -522,7 +522,7 @@ func (s *Scanner) certificate(p *Plan, b Binding, attention func(kind, msg strin
 	c := Certificate{Hostname: b.Host, Thumbprint: b.Thumbprint, Store: b.Store}
 	switch {
 	case b.Store != "" && !strings.EqualFold(b.Store, "My"):
-		c.Problem = "The certificate is in the " + b.Store + " store. NextServer uses Local Computer, Personal: copy it there."
+		c.Problem = "The certificate is in the " + b.Store + " store. WISP uses Local Computer, Personal: copy it there."
 	case s.o.Certificate == nil:
 	default:
 		info, ok, err := s.o.Certificate(b.Thumbprint)
@@ -569,7 +569,7 @@ func (s *Scanner) classify(w *world, site iis.Site, wc *iis.WebConfig, p *Plan) 
 			p.Attention = append(p.Attention, Note{Kind: "pm2", Message: sentence(w.pm2Err[app.Home.Path], "pm2 wasn't found.") + " Switch over can't stop the PM2 app."})
 		}
 		if _, err := PM2Spec(PM2Command{Path: `C:\pm2.cmd`}, app.Home, `C:\Windows`, "", "stop", app.Name); err != nil {
-			p.Attention = append(p.Attention, Note{Kind: "pm2", Message: "The PM2 app's name " + app.Name + " has characters NextServer can't pass to pm2. Rename it in PM2 first."})
+			p.Attention = append(p.Attention, Note{Kind: "pm2", Message: "The PM2 app's name " + app.Name + " has characters WISP can't pass to pm2. Rename it in PM2 first."})
 		}
 		if app.Status != "" && app.Status != "online" {
 			p.Attention = append(p.Attention, Note{Kind: "pm2", Message: "PM2 saved " + app.Name + " as " + app.Status + "."})
@@ -579,7 +579,7 @@ func (s *Scanner) classify(w *world, site iis.Site, wc *iis.WebConfig, p *Plan) 
 			if n < 1 {
 				n = 1
 			}
-			p.Attention = append(p.Attention, Note{Kind: "pm2", Message: fmt.Sprintf("PM2 runs %s in cluster mode (%d instances). NextServer runs one.", app.Name, n)})
+			p.Attention = append(p.Attention, Note{Kind: "pm2", Message: fmt.Sprintf("PM2 runs %s in cluster mode (%d instances). WISP runs one.", app.Name, n)})
 		}
 		s.settings(w, app, p)
 		return
@@ -590,15 +590,15 @@ func (s *Scanner) classify(w *world, site iis.Site, wc *iis.WebConfig, p *Plan) 
 			unsupported("It runs Node inside IIS (iisnode). Add its folder as a site instead.")
 			return
 		case h.ASPNETCore():
-			unsupported("It's an ASP.NET Core app, which NextServer doesn't run.")
+			unsupported("It's an ASP.NET Core app, which WISP doesn't run.")
 			return
 		case h.PHP():
-			unsupported("It runs PHP, which NextServer doesn't run.")
+			unsupported("It runs PHP, which WISP doesn't run.")
 			return
 		}
 	}
 	if wc.SystemWeb {
-		unsupported("It's a classic ASP.NET app, which NextServer doesn't run.")
+		unsupported("It's a classic ASP.NET app, which WISP doesn't run.")
 		return
 	}
 	if p.PhysicalPath == "" {
@@ -616,13 +616,13 @@ func (s *Scanner) classify(w *world, site iis.Site, wc *iis.WebConfig, p *Plan) 
 		switch {
 		case strings.HasSuffix(n, ".aspx") || strings.HasSuffix(n, ".asmx") || strings.HasSuffix(n, ".ashx") || strings.HasSuffix(n, ".svc") ||
 			n == "global.asax" || (n == "bin" && e.IsDir() && hasDLL(s.o.FS, filepath.Join(p.PhysicalPath, e.Name()))):
-			unsupported("It's a classic ASP.NET app, which NextServer doesn't run.")
+			unsupported("It's a classic ASP.NET app, which WISP doesn't run.")
 			return
 		case strings.HasSuffix(n, ".php"):
-			unsupported("It runs PHP, which NextServer doesn't run.")
+			unsupported("It runs PHP, which WISP doesn't run.")
 			return
 		case strings.HasSuffix(n, ".asp"):
-			unsupported("It's a classic ASP site, which NextServer doesn't run.")
+			unsupported("It's a classic ASP site, which WISP doesn't run.")
 			return
 		}
 		if n != "web.config" {
@@ -689,7 +689,7 @@ func (s *Scanner) code(w *world, p *Plan) {
 	}
 	det, err := s.o.Inspect(folder, "")
 	if err != nil {
-		p.Attention = append(p.Attention, Note{Kind: "detect", Message: "NextServer couldn't inspect " + folder + ": " + err.Error()})
+		p.Attention = append(p.Attention, Note{Kind: "detect", Message: "WISP couldn't inspect " + folder + ": " + err.Error()})
 		return
 	}
 	d := &Detect{Type: string(det.Type), RootDir: det.RootDir, PackageManager: det.PackageManager, NodeVersion: det.NodeVersion,
@@ -700,10 +700,10 @@ func (s *Scanner) code(w *world, p *Plan) {
 	}
 	p.Detect = d
 	if p.Kind == KindStatic && det.Type != "" && det.Type != detect.TypeStatic {
-		p.Attention = append(p.Attention, Note{Kind: "detect", Message: "The folder holds a " + string(det.Type) + " project; NextServer builds and runs it rather than serving the files as IIS did."})
+		p.Attention = append(p.Attention, Note{Kind: "detect", Message: "The folder holds a " + string(det.Type) + " project; WISP builds and runs it rather than serving the files as IIS did."})
 	}
 	if p.Kind == KindNode && det.Type == detect.TypeStatic {
-		p.Attention = append(p.Attention, Note{Kind: "detect", Message: "The PM2 app's folder looks like a static site; NextServer serves its files."})
+		p.Attention = append(p.Attention, Note{Kind: "detect", Message: "The PM2 app's folder looks like a static site; WISP serves its files."})
 	}
 	for _, f := range det.EnvFiles {
 		n := 0

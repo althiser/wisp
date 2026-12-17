@@ -20,9 +20,9 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/docker"
-	"nextserver/internal/dockerimport"
-	"nextserver/internal/store"
+	"wisp/internal/docker"
+	"wisp/internal/dockerimport"
+	"wisp/internal/store"
 )
 
 // ---- a fake Docker engine ----
@@ -835,7 +835,7 @@ func TestImportFromDocker(t *testing.T) {
 	if s.Redis.State == RedisOff {
 		t.Fatalf("redis %+v", s.Redis)
 	}
-	// Settings: kept values, NextServer's database, storage paths; dropped
+	// Settings: kept values, WISP's database, storage paths; dropped
 	// and REDIS_URL (supplied by the site's Redis) not stored.
 	vars, err := w.e.Variables(ctx, "s9")
 	if err != nil {
@@ -1249,7 +1249,7 @@ func TestSwitchOverSharedDatabaseAndBusyPort(t *testing.T) {
 	if pr := w.e.Proxy(); !pr.Listening || pr.Port != port {
 		t.Fatalf("proxy %+v", pr)
 	}
-	// Switch back refuses to start a container that needs NextServer's port.
+	// Switch back refuses to start a container that needs WISP's port.
 	if _, err := w.e.SwitchBack(ctx, i.ID); err != nil {
 		t.Fatal(err)
 	}
@@ -1429,7 +1429,7 @@ func TestImportSplitDatabaseSettings(t *testing.T) {
 			map[string]string{"PGHOST": "127.0.0.1:5433", "PGUSER": "s9", "PGPASSWORD": "generated-db-pw", "PGDATABASE": "s9"}},
 		{"url and a separate password", []string{"DATABASE_URL=postgres://app:" + secretDBPassword + "@db:5432/s9app", "DB_PASSWORD=" + secretDBPassword},
 			map[string]string{"DATABASE_URL": "postgres://s9:generated-db-pw@localhost:5433/s9", "DB_PASSWORD": "generated-db-pw",
-				"NEXTSERVER_DATABASE_URL": ""}},
+				"WISP_DATABASE_URL": ""}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

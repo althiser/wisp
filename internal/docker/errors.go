@@ -105,7 +105,7 @@ func Explain(err error) string {
 	case KindNotAnswering:
 		return "Docker didn't answer. It may still be starting; try again in a minute."
 	case KindAccessDenied:
-		return "NextServer isn't allowed to use Docker on this PC (Windows denied access to Docker's engine pipe)."
+		return "WISP isn't allowed to use Docker on this PC (Windows denied access to Docker's engine pipe)."
 	case KindEngine:
 		if e.Message != "" {
 			return "Docker refused the request: " + sentence(e.Message)
@@ -113,7 +113,7 @@ func Explain(err error) string {
 		if e.Status != 0 {
 			return fmt.Sprintf("Docker answered with an error (HTTP %d) and gave no reason. Restarting Docker Desktop may help.", e.Status)
 		}
-		return "Docker answered with something NextServer couldn't read. Restarting Docker Desktop may help."
+		return "Docker answered with something WISP couldn't read. Restarting Docker Desktop may help."
 	case KindNotFound:
 		switch e.Subject {
 		case "path":
@@ -126,9 +126,9 @@ func Explain(err error) string {
 			return "Docker no longer has that container; it may have been removed or recreated."
 		}
 	case KindContainerStopped:
-		return "The container is stopped, so NextServer can't read from it. Start it in Docker Desktop and try again."
+		return "The container is stopped, so WISP can't read from it. Start it in Docker Desktop and try again."
 	case KindTooOld:
-		return fmt.Sprintf("Docker is too old for NextServer (its engine API is %s; %s or newer is needed). Update Docker Desktop.", e.APIVersion, MinAPIVersion)
+		return fmt.Sprintf("Docker is too old for WISP (its engine API is %s; %s or newer is needed). Update Docker Desktop.", e.APIVersion, MinAPIVersion)
 	case KindInterrupted:
 		return "Docker stopped sending data partway through. Try again; if it keeps happening, restart Docker Desktop."
 	case KindCanceled:

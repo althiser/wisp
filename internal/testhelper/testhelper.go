@@ -36,7 +36,7 @@ import (
 )
 
 // EnvMode selects helper mode when set to "1".
-const EnvMode = "NEXTSERVER_TEST_HELPER"
+const EnvMode = "WISP_TEST_HELPER"
 
 const createBreakawayFromJob = 0x01000000
 

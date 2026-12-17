@@ -9,10 +9,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/engine"
-	"nextserver/internal/https"
-	"nextserver/internal/proc"
+	"wisp/internal/api"
+	"wisp/internal/engine"
+	"wisp/internal/https"
+	"wisp/internal/proc"
 )
 
 // startHTTPS creates and starts HTTPS on this server (SPEC section 17) over

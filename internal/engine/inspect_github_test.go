@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/source"
+	"wisp/internal/source"
 )
 
 // A GitHub source is inspected without downloading it: one trees request

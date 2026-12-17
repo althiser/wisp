@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
 )
 
 func TestIsDescendant(t *testing.T) {

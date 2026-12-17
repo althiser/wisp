@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 func TestGitHubRoutes(t *testing.T) {
@@ -114,7 +114,7 @@ func TestSecretsTransferRoutes(t *testing.T) {
 	c.expectErr(c.do("POST", "/api/secrets/export", map[string]string{}), 400, "invalid_input", "passphrase")
 	const pass = "correct horse battery staple"
 	r := c.mustStatus(c.do("POST", "/api/secrets/export", map[string]string{"passphrase": pass}), 200)
-	if r.Header.Get("Content-Type") != "application/octet-stream" || !strings.HasPrefix(r.Header.Get("Content-Disposition"), `attachment; filename="nextserver-secrets-`) {
+	if r.Header.Get("Content-Type") != "application/octet-stream" || !strings.HasPrefix(r.Header.Get("Content-Disposition"), `attachment; filename="wisp-secrets-`) {
 		t.Fatalf("headers %v", r.Header)
 	}
 	if string(r.body[:4]) != "NXSX" || strings.Contains(string(r.body), "s3cret-db-pass") || strings.Contains(string(r.body), pass) {

@@ -119,7 +119,7 @@ func repeat(s string, n int) string {
 }
 
 // FailUnfinishedBackupRuns marks every run still "running" as failed with
-// code and message (NextServer stopped during it) and returns how many.
+// code and message (WISP stopped during it) and returns how many.
 func (s *Store) FailUnfinishedBackupRuns(ctx context.Context, code, message string) (int64, error) {
 	res, err := s.db.ExecContext(ctx, `UPDATE backup_runs SET status = ?, error_code = ?, error = ?, finished_at = ? WHERE status = ?`,
 		BackupFailed, code, message, nowMillis(), BackupRunning)

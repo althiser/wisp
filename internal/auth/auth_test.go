@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 type memStore struct {

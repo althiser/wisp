@@ -16,15 +16,15 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-// Leftover is a NextServer account's profile folder whose service no longer
-// exists: %SystemRoot%\ServiceProfiles\NextServer-site-<site> or
-// ...\NextServer-postgres or ...\NextServer-tunnel, which Windows often keeps (registry hives loaded)
+// Leftover is a WISP account's profile folder whose service no longer
+// exists: %SystemRoot%\ServiceProfiles\WISP-site-<site> or
+// ...\WISP-postgres or ...\WISP-tunnel, which Windows often keeps (registry hives loaded)
 // until the next restart.
 type Leftover struct {
-	Name    string // folder name, e.g. NextServer-site-blog
+	Name    string // folder name, e.g. WISP-site-blog
 	Dir     string // full path of the folder
 	Service string // service it belonged to: Name without a ".000"-style suffix
-	Site    string // site of Service, "" if Service is not a valid site worker name (NextServer-postgres, NextServer-tunnel)
+	Site    string // site of Service, "" if Service is not a valid site worker name (WISP-postgres, WISP-tunnel)
 	SID     string // ProfileList entry whose ProfileImagePath is Dir, "" if none
 }
 
@@ -52,7 +52,7 @@ func machineLeftoverEnv() leftoverEnv {
 var leftoverName = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
 
 // ownService reports whether a service name is one whose account profile
-// NextServer cleans up: a site worker (NextServer-site-<something>), the
+// WISP cleans up: a site worker (WISP-site-<something>), the
 // PostgreSQL worker, exactly [PostgresServiceName], or the Cloudflare
 // Tunnel worker, exactly [TunnelServiceName]. Case is ignored, as service
 // names are case-insensitive.

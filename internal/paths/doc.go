@@ -1,11 +1,11 @@
-// Package paths resolves the NextServer root folder and derives every file
+// Package paths resolves the WISP root folder and derives every file
 // and folder location from it, following the layout in SPEC section 3.
 //
-// Nothing else in NextServer should join path segments under the root by
+// Nothing else in WISP should join path segments under the root by
 // hand: ask a [Layout] instead, so the layout lives in one place.
 //
 // Exported surface:
-//   - [ResolveRoot] picks the root: --root flag, else NEXTSERVER_ROOT, else the
+//   - [ResolveRoot] picks the root: --root flag, else WISP_ROOT, else the
 //     executable's folder. [New] wraps an absolute root in a [Layout].
 //   - [Layout] methods return locations (DataDir, StateDB, SecretsKey,
 //     SiteDir, ReleaseDir, SiteHome, SiteStore, AppLog, DeployLog, NodeDir,

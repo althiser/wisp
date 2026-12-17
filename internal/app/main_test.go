@@ -9,7 +9,7 @@ import (
 	"os"
 	"testing"
 
-	"nextserver/internal/worker"
+	"wisp/internal/worker"
 )
 
 // TestMain lets this test binary be the site helper of HelperRuntime: the

@@ -7,7 +7,7 @@ import (
 	"errors"
 	"strings"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 // SetSiteLabel changes how a site is shown: its display name and group.

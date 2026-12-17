@@ -7,9 +7,9 @@ import (
 	"time"
 )
 
-// Moving a hostname from another Cloudflare tunnel to NextServer's and
+// Moving a hostname from another Cloudflare tunnel to WISP's and
 // back (SPEC section 14, "Switch over", step 5; Switch back). Only a
-// domain NextServer is connected to is touched, so NextServer is signed in
+// domain WISP is connected to is touched, so WISP is signed in
 // to the account that holds the record.
 
 const tunnelSuffix = ".cfargotunnel.com"
@@ -45,7 +45,7 @@ func (m *Manager) foreignRecord(ctx context.Context, hostname string) (rec DNSRe
 
 // ForeignTunnelRecord reports whether hostname's only DNS record is a
 // CNAME to another Cloudflare tunnel (<id>.cfargotunnel.com that is not
-// NextServer's) in a domain NextServer is connected to, and its target.
+// WISP's) in a domain WISP is connected to, and its target.
 // Without a connection, outside the connected domains, or when the
 // records can't be listed, ok is false.
 func (m *Manager) ForeignTunnelRecord(ctx context.Context, hostname string) (target string, ok bool, err error) {
@@ -60,7 +60,7 @@ func (m *Manager) ForeignTunnelRecord(ctx context.Context, hostname string) (tar
 }
 
 // RepointForeign replaces hostname's CNAME to target (another tunnel) with
-// NextServer's own record for site, exactly as MakePublic does after the
+// WISP's own record for site, exactly as MakePublic does after the
 // user confirmed replacing it. Nothing changes when the record no longer
 // points at target.
 func (m *Manager) RepointForeign(ctx context.Context, site, hostname, target string) error {
@@ -94,7 +94,7 @@ func (m *Manager) RepointForeign(ctx context.Context, site, hostname, target str
 	return &Error{Kind: KindCloudflare, Message: "Cloudflare didn't accept the new record for " + hostname + "."}
 }
 
-// RestoreForeign removes NextServer's record for hostname (made for site)
+// RestoreForeign removes WISP's record for hostname (made for site)
 // and puts back a proxied CNAME to target. A CNAME to target that is
 // already there is kept.
 func (m *Manager) RestoreForeign(ctx context.Context, site, hostname, target string) error {
@@ -105,7 +105,7 @@ func (m *Manager) RestoreForeign(ctx context.Context, site, hostname, target str
 			return err
 		}
 		if _, still := findRecord(m.config(), hostname); still {
-			return &Error{Kind: KindCloudflare, Message: "NextServer couldn't remove its record for " + hostname + "."}
+			return &Error{Kind: KindCloudflare, Message: "WISP couldn't remove its record for " + hostname + "."}
 		}
 	}
 	m.pubMu.Lock()
@@ -133,7 +133,7 @@ func (m *Manager) RestoreForeign(ctx context.Context, site, hostname, target str
 	}
 	if _, err := api.CreateCNAME(ctx, z.ID, hostname, target); err != nil {
 		if errors.Is(err, ErrPermission) {
-			return &Error{Kind: KindCloudflare, Message: "Cloudflare didn't allow NextServer to put back the record for " + hostname + "."}
+			return &Error{Kind: KindCloudflare, Message: "Cloudflare didn't allow WISP to put back the record for " + hostname + "."}
 		}
 		return err
 	}
@@ -144,7 +144,7 @@ func (m *Manager) RestoreForeign(ctx context.Context, site, hostname, target str
 // ---- names caught by a wildcard (SPEC section 19) ---------------------------
 
 // Connected reports whether hostname is under a domain connected to
-// Cloudflare with NextServer's tunnel, so it can be routed and checked.
+// Cloudflare with WISP's tunnel, so it can be routed and checked.
 func (m *Manager) Connected(hostname string) bool {
 	c := m.config()
 	if c.Method == "" || c.TunnelID == "" {
@@ -155,9 +155,9 @@ func (m *Manager) Connected(hostname string) bool {
 }
 
 // WildcardOnly reports whether hostname, under a connected domain, has no
-// DNS record of its own (and none of NextServer's) while a wildcard record
+// DNS record of its own (and none of WISP's) while a wildcard record
 // ("*.<parent>") answers for it that does not already send it to
-// NextServer's tunnel. It returns the wildcard's name and content. It only
+// WISP's tunnel. It returns the wildcard's name and content. It only
 // reads; the wildcard is never changed.
 func (m *Manager) WildcardOnly(ctx context.Context, hostname string) (wildcard, content string, ok bool, err error) {
 	hostname = normHost(hostname)
@@ -176,7 +176,7 @@ func (m *Manager) WildcardOnly(ctx context.Context, hostname string) (wildcard, 
 	}
 	cb, known := m.lookupCover(ctx, c, z, hostname)
 	if !known {
-		return "", "", false, &Error{Kind: KindCloudflare, Message: "NextServer couldn't read the DNS records of " + hostname + "."}
+		return "", "", false, &Error{Kind: KindCloudflare, Message: "WISP couldn't read the DNS records of " + hostname + "."}
 	}
 	m.cover.setHost(hostname, cb)
 	if cb == nil || !cb.Wildcard || cb.ThisTunnel {
@@ -185,10 +185,10 @@ func (m *Manager) WildcardOnly(ctx context.Context, hostname string) (wildcard, 
 	return cb.Name, cb.Content, true, nil
 }
 
-// RouteName creates NextServer's record for hostname (one of site's
+// RouteName creates WISP's record for hostname (one of site's
 // domains) on its tunnel, as Route through Cloudflare does. A record of
 // that name that exists is never replaced: that is an error. Done already
-// (NextServer's record for site exists) is not.
+// (WISP's record for site exists) is not.
 func (m *Manager) RouteName(ctx context.Context, site, hostname string) error {
 	hostname = normHost(hostname)
 	if own, mine := findRecord(m.config(), hostname); mine && own.Site == site {
@@ -203,7 +203,7 @@ func (m *Manager) RouteName(ctx context.Context, site, hostname string) error {
 		m.log.Info("routed a name a wildcard caught", "site", site, "hostname", hostname)
 		return nil
 	case HostConflict:
-		return invalidState("A DNS record for " + hostname + " exists now, so NextServer didn't add its own.")
+		return invalidState("A DNS record for " + hostname + " exists now, so WISP didn't add its own.")
 	}
 	if h.Error != nil {
 		return &Error{Kind: KindCloudflare, Message: h.Error.Message}
@@ -211,7 +211,7 @@ func (m *Manager) RouteName(ctx context.Context, site, hostname string) error {
 	return &Error{Kind: KindCloudflare, Message: "Cloudflare didn't accept the new record for " + hostname + "."}
 }
 
-// UnrouteName removes the record NextServer made for hostname for site.
+// UnrouteName removes the record WISP made for hostname for site.
 // Nothing else is touched (a wildcard that covered the name stays).
 func (m *Manager) UnrouteName(ctx context.Context, site, hostname string) error {
 	hostname = normHost(hostname)
@@ -223,13 +223,13 @@ func (m *Manager) UnrouteName(ctx context.Context, site, hostname string) error 
 		return err
 	}
 	if _, still := findRecord(m.config(), hostname); still {
-		return &Error{Kind: KindCloudflare, Message: "NextServer couldn't remove its record for " + hostname + "."}
+		return &Error{Kind: KindCloudflare, Message: "WISP couldn't remove its record for " + hostname + "."}
 	}
 	return nil
 }
 
 // CheckName fetches hostname's identity path through Cloudflare once
-// (section 16): nil when this NextServer answered, else why not.
+// (section 16): nil when this WISP answered, else why not.
 func (m *Manager) CheckName(ctx context.Context, hostname string) *Problem {
 	hostname = normHost(hostname)
 	cctx, cancel := context.WithTimeout(ctx, 20*time.Second)

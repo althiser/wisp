@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/proc"
+	"wisp/internal/proc"
 )
 
 // Result is what a fake command prints and returns.

@@ -64,10 +64,10 @@ const (
 
 // Problem codes of a run or a destination test (docs/api.md 10.3).
 const (
-	CodeServerOff      = "server_off"
+	CodeServerOff = "server_off"
 	// CodePackMissing: the backup's database needs an extension pack that
 	// can't be installed on the target server (SPEC section 22).
-	CodePackMissing = "pack_missing"
+	CodePackMissing    = "pack_missing"
 	CodeDumpFailed     = "dump_failed"
 	CodeCheckFailed    = "check_failed"
 	CodeNotFound       = "not_found"
@@ -156,11 +156,11 @@ func connectProblem(err error, server string) *Problem {
 func writeProblem(err error, dest string) *Problem {
 	switch errnoOf(err) {
 	case errAccessDenied:
-		return problem(CodeNoPermission, "NextServer isn't allowed to write to "+dest+".")
+		return problem(CodeNoPermission, "WISP isn't allowed to write to "+dest+".")
 	case errDiskFull, errHandleDiskFull:
 		return problem(CodeDiskFull, "There isn't enough free space in "+dest+".")
 	case errPathNotFound, errFileNotFound, errBadNetpath, errBadNetName, errNotReady, errInvalidName, errBadDevice:
-		return problem(CodeNotFound, "NextServer can't find "+dest+".")
+		return problem(CodeNotFound, "WISP can't find "+dest+".")
 	}
 	if errors.Is(err, errMismatch) {
 		return problem(CodeCopyFailed, "The copy in "+dest+" didn't match the original, so it was removed.")

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/api"
-	"nextserver/internal/api/apitest"
+	"wisp/internal/api"
+	"wisp/internal/api/apitest"
 )
 
 func TestIISRoutes(t *testing.T) {

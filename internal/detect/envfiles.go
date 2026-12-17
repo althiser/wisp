@@ -6,14 +6,14 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/dotenv"
+	"wisp/internal/dotenv"
 )
 
 // Real env files (SPEC section 8, "Env files in the project"): developers
 // keep their values in .env, .env.local, .env.production, .env.dev and
 // similar files, at the workspace top or in the app folder. Where the app
 // will not read them (a Next.js app in apps/web never reads the top's
-// .env), NextServer can copy their values into the site's stored settings,
+// .env), WISP can copy their values into the site's stored settings,
 // which it passes to every process itself.
 
 // EnvFile is a real env file of a project: its file name, the folder it is
@@ -144,7 +144,7 @@ type EnvFileValue struct {
 
 // ReadEnvFiles reads the values of the real env files FindEnvFiles lists;
 // a name set in several files takes the value of the best file (production
-// over local over plain over development). Names NextServer sets itself
+// over local over plain over development). Names WISP sets itself
 // (ProvidedEnv) and invalid names are skipped. Never log the values.
 func ReadEnvFiles(srcDir, appRel string) map[string]EnvFileValue {
 	out := map[string]EnvFileValue{}

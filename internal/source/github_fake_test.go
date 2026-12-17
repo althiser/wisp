@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"nextserver/internal/github/githubtest"
+	"wisp/internal/github/githubtest"
 )
 
 func TestGitHubPrivateArchiveStripsAuthOnRedirect(t *testing.T) {
@@ -45,7 +45,7 @@ func TestGitHubPrivateArchiveStripsAuthOnRedirect(t *testing.T) {
 				t.Fatal("the Authorization header reached the archive host")
 			}
 		case "api":
-			if r.Auth != "Bearer github_pat_x" || r.UserAgent != "NextServer" {
+			if r.Auth != "Bearer github_pat_x" || r.UserAgent != "WISP" {
 				t.Fatalf("api request %+v", r)
 			}
 		}

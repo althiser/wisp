@@ -916,7 +916,7 @@ function TableView({
       {pendingEdit && (
         <Dialog open title="Review SQL before running" onClose={() => setPendingEdit(null)} footer={null}>
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted">NextServer will run this SQL:</p>
+            <p className="text-sm text-muted">WISP will run this SQL:</p>
             <pre className="max-h-60 overflow-auto whitespace-pre-wrap rounded-control border border-line bg-subtle p-3 font-mono text-xs">
               {pendingEdit.previewSql}
             </pre>

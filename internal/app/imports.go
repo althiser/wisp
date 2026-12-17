@@ -8,12 +8,12 @@ import (
 	"io"
 	"strings"
 
-	"nextserver/internal/api"
-	"nextserver/internal/docker"
-	"nextserver/internal/engine"
-	"nextserver/internal/github"
-	"nextserver/internal/postgres"
-	"nextserver/internal/tunnel"
+	"wisp/internal/api"
+	"wisp/internal/docker"
+	"wisp/internal/engine"
+	"wisp/internal/github"
+	"wisp/internal/postgres"
+	"wisp/internal/tunnel"
 )
 
 // Import from Docker (docs/api.md 15): the shared Docker client, the
@@ -192,7 +192,7 @@ func (d importDNS) Unroute(ctx context.Context, site, hostname string) error {
 func (d importDNS) Check(ctx context.Context, hostname string) *engine.NameProblem {
 	t := d.tun()
 	if t == nil {
-		return &engine.NameProblem{Code: tunnel.ProblemUnreachable, Message: "Cloudflare isn't ready yet, so NextServer couldn't check this name."}
+		return &engine.NameProblem{Code: tunnel.ProblemUnreachable, Message: "Cloudflare isn't ready yet, so WISP couldn't check this name."}
 	}
 	p := t.CheckName(ctx, hostname)
 	if p == nil {

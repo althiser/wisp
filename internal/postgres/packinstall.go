@@ -15,8 +15,8 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // PackFetcher downloads a file and checks its SHA-256 (normally

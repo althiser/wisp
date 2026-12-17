@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 // fdb is a fake site database.
@@ -45,7 +45,7 @@ func (f *Fake) EnablePostgres(_ context.Context, dataDir string, port int) (api.
 		port = f.pg.Defaults.Port
 	}
 	if strings.Contains(dataDir, "bad") {
-		return f.pg, api.ErrInvalidInput("dataDir", "Choose an empty folder, or one NextServer used before.")
+		return f.pg, api.ErrInvalidInput("dataDir", "Choose an empty folder, or one WISP used before.")
 	}
 	if port == 5432 {
 		return f.pg, api.ErrPortInUse("port")

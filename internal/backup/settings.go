@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 // settingKey holds the global defaults (JSON of stored).
@@ -18,7 +18,7 @@ const DefaultKeep = 14
 
 // Settings are backup settings: the global defaults, or a database's
 // effective ones. An empty Destination in the global settings means the
-// default folder (backups\ under the NextServer folder).
+// default folder (backups\ under the WISP folder).
 type Settings struct {
 	Schedule    Schedule
 	Destination string

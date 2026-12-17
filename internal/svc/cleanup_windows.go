@@ -19,10 +19,10 @@ import (
 
 // CleanupTaskName is the one-time startup task uninstall registers when
 // Windows still holds site or PostgreSQL account folders ([ScheduleCleanup]).
-const CleanupTaskName = "NextServer cleanup"
+const CleanupTaskName = "WISP cleanup"
 
 // cleanupFolder is the task's helper folder under %ProgramData%.
-const cleanupFolder = "NextServer-cleanup"
+const cleanupFolder = "WISP-cleanup"
 
 // cleanupSDDL: owned by Administrators, no inheritance from %ProgramData%
 // (where every user may create files), full control for SYSTEM and
@@ -77,8 +77,8 @@ func cleanupScript(left []Leftover, dir string) (string, error) {
 	var b strings.Builder
 	w := func(s string) { b.WriteString(s + "\r\n") }
 	w("@echo off")
-	w(`rem Written by "nextserver uninstall". Runs once at startup as SYSTEM: removes the`)
-	w("rem folders Windows still held for NextServer's service accounts, then deletes this")
+	w(`rem Written by "wisp uninstall". Runs once at startup as SYSTEM: removes the`)
+	w("rem folders Windows still held for WISP's service accounts, then deletes this")
 	w("rem task and its folder.")
 	w(`cd /d "` + system32() + `"`)
 	for _, lo := range left {
@@ -120,7 +120,7 @@ func cleanupTaskXML(script string) string {
 	return `<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Removes folders NextServer left behind when it was uninstalled, then deletes itself.</Description>
+    <Description>Removes folders WISP left behind when it was uninstalled, then deletes itself.</Description>
   </RegistrationInfo>
   <Triggers>
     <BootTrigger>

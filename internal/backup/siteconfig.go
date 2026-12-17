@@ -8,10 +8,10 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
-const siteConfigFormat = "nextserver-site"
+const siteConfigFormat = "wisp-site"
 
 // SiteConfig is site.json: what it takes to make the site again. It holds
 // no secret.

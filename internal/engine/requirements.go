@@ -16,13 +16,13 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/dockerimport"
-	"nextserver/internal/iisimport"
-	"nextserver/internal/proc"
-	"nextserver/internal/requirements"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/detect"
+	"wisp/internal/dockerimport"
+	"wisp/internal/iisimport"
+	"wisp/internal/proc"
+	"wisp/internal/requirements"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // What an app needs (SPEC section 21): requirements found in a site's code
@@ -156,20 +156,20 @@ func (s serviceChecker) Provided(service string) (string, bool) {
 		_, major, _ := s.pg()
 		if s.siteID != 0 {
 			if d, err := s.e.st.GetSiteDatabase(s.ctx, s.siteID); err == nil {
-				return fmt.Sprintf("NextServer's Postgres %d (database %s)", major, d.Name), true
+				return fmt.Sprintf("WISP's Postgres %d (database %s)", major, d.Name), true
 			}
 		}
 		if s.plan != nil && s.plan.Database != nil && s.plan.Database.Verdict == dockerimport.DBOK {
-			return fmt.Sprintf("NextServer's Postgres %d, with the data copied from %s", major, s.plan.Database.Container), true
+			return fmt.Sprintf("WISP's Postgres %d, with the data copied from %s", major, s.plan.Database.Container), true
 		}
 	case "redis":
 		if s.siteID != 0 {
 			if r, err := s.e.st.GetSiteRedis(s.ctx, s.siteID); err == nil && r.Enabled {
-				return "NextServer's Redis for this site", true
+				return "WISP's Redis for this site", true
 			}
 		}
 		if s.plan != nil && s.plan.Redis != nil {
-			return "NextServer's Redis for this site (the import turns it on)", true
+			return "WISP's Redis for this site (the import turns it on)", true
 		}
 	}
 	return "", false
@@ -675,7 +675,7 @@ func (e *Engine) wingetFor(id string) (*requirements.Program, error) {
 		}
 	}
 	if p == nil || p.Winget == "" {
-		return nil, errf(CodeInvalidState, "NextServer has no winget package for this requirement.")
+		return nil, errf(CodeInvalidState, "WISP has no winget package for this requirement.")
 	}
 	return p, nil
 }
@@ -690,7 +690,7 @@ func (e *Engine) InstallRequirement(ctx context.Context, id string) (Requirement
 		return RequirementInstall{}, err
 	}
 	if e.o.Requirements.Winget == nil {
-		return RequirementInstall{}, errf(CodeInvalidState, "winget isn't available to NextServer on this server.")
+		return RequirementInstall{}, errf(CodeInvalidState, "winget isn't available to WISP on this server.")
 	}
 	exe, env, err := e.o.Requirements.Winget()
 	if err != nil {

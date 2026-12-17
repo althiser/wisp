@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 // A restore keeps deploys out; a deploy keeps a restore out; Redis data is

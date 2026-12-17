@@ -75,7 +75,7 @@ func (s *Store) migrate(ctx context.Context) error {
 		return err
 	}
 	if cur > len(migrations) {
-		return fmt.Errorf("state database schema version %d is newer than this NextServer supports (%d); refusing to modify it", cur, len(migrations))
+		return fmt.Errorf("state database schema version %d is newer than this WISP supports (%d); refusing to modify it", cur, len(migrations))
 	}
 	for v := cur; v < len(migrations); v++ {
 		err := s.tx(ctx, func(tx *sql.Tx) error {

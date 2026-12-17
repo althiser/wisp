@@ -9,10 +9,10 @@ import (
 	"strconv"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/backup"
-	"nextserver/internal/engine"
-	"nextserver/internal/store"
+	"wisp/internal/api"
+	"wisp/internal/backup"
+	"wisp/internal/engine"
+	"wisp/internal/store"
 )
 
 // siteControl is what backups need from the sites (backup.Sites): the
@@ -23,7 +23,7 @@ type siteControl struct{ a *App }
 func (s siteControl) eng() (*engine.Engine, error) {
 	e := s.a.engine()
 	if e == nil {
-		return nil, errors.New("NextServer is stopping")
+		return nil, errors.New("WISP is stopping")
 	}
 	return e, nil
 }
@@ -111,7 +111,7 @@ func (s siteControl) BeginRestore(ctx context.Context, name string) (func(), err
 }
 
 // Settings implements backup.Sites: the site's variables without the
-// managed database's connection variable while it holds NextServer's value
+// managed database's connection variable while it holds WISP's value
 // (as the secrets export: it belongs to this PC's database server and is
 // set again when a database is made). Never log the result.
 func (s siteControl) Settings(ctx context.Context, name string) (map[string]string, error) {
@@ -350,7 +350,7 @@ func siteBackupsOut(s backup.State) api.SiteBackups {
 }
 
 func planOut(p backup.Plan) api.RestorePlan {
-	out := api.RestorePlan{File: p.File, Path: p.Path, CreatedAt: api.T(p.CreatedAt), Site: p.Site, NextServerVersion: strPtr(p.NextServer),
+	out := api.RestorePlan{File: p.File, Path: p.Path, CreatedAt: api.T(p.CreatedAt), Site: p.Site, WISPVersion: strPtr(p.WISP),
 		SizeBytes: p.SizeBytes, Parts: []api.RestorePlanPart{}, SiteChanges: []api.RestorePlanChange{}, Warnings: append([]string{}, p.Warnings...),
 		NameTaken: p.NameTaken}
 	for _, x := range p.Parts {

@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/tools"
+	"wisp/internal/tools"
 )
 
 // Automatic TimescaleDB version-matched restore + in-place upgrade.
@@ -28,7 +28,7 @@ import (
 // TimescaleDB's timescaledb.dll is a version-dispatching loader: it loads
 // timescaledb-<version>.dll per database. When a dump or remote server uses
 // a different TimescaleDB version (e.g. 2.27.2) than this server's pack
-// (2.32.1), NextServer downloads ONLY the versioned DLLs and install SQL
+// (2.32.1), WISP downloads ONLY the versioned DLLs and install SQL
 // for that source version from the official timescale/timescaledb GitHub
 // release (verified against GitHub's SHA-256 digest), restores into
 // CREATE EXTENSION timescaledb VERSION '<source>', runs
@@ -197,7 +197,7 @@ func findTimescaleReleaseAsset(ctx context.Context, version string, pgMajor int)
 		return ghAsset{}, nil, false, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "NextServer")
+	req.Header.Set("User-Agent", "WISP")
 
 	hc := &http.Client{Timeout: 20 * time.Second}
 	resp, err := hc.Do(req)
@@ -270,7 +270,7 @@ func (f *Manager) stageTimescaleVersion(ctx context.Context, srv *server, source
 	}
 
 	// Download zip to temp file and verify SHA-256 digest.
-	tmpZip, err := os.CreateTemp("", "nextserver-tsdb-*.zip")
+	tmpZip, err := os.CreateTemp("", "wisp-tsdb-*.zip")
 	if err != nil {
 		return noop, err
 	}
@@ -282,7 +282,7 @@ func (f *Manager) stageTimescaleVersion(ctx context.Context, srv *server, source
 		tmpZip.Close()
 		return noop, err
 	}
-	req.Header.Set("User-Agent", "NextServer")
+	req.Header.Set("User-Agent", "WISP")
 	hc := &http.Client{Timeout: 5 * time.Minute}
 	resp, err := hc.Do(req)
 	if err != nil {
@@ -399,7 +399,7 @@ func timescaleRestorePack(p Pack, sourceVer string) Pack {
 }
 
 // pickBridgeMajor returns the highest PostgreSQL major version present in
-// otherMajors that NextServer knows how to install (tools.PostgresBuildFor).
+// otherMajors that WISP knows how to install (tools.PostgresBuildFor).
 func pickBridgeMajor(otherMajors []int) int {
 	sorted := append([]int(nil), otherMajors...)
 	sort.Sort(sort.Reverse(sort.IntSlice(sorted)))
@@ -445,7 +445,7 @@ func releaseWinMajors(rel ghRelease) []int {
 }
 
 // pickSteppingStone finds the newest TimescaleDB release in releases whose
-// Windows zips cover BOTH a major in sourceMajors (installable by NextServer)
+// Windows zips cover BOTH a major in sourceMajors (installable by WISP)
 // AND targetMajor (or a major in targetMajors). Returns the stepping-stone
 // version, the bridge major for hop 1, and whether it directly reaches targetMajor.
 func pickSteppingStone(releases []ghRelease, sourceMajors []int, targetMajor int, targetMajors []int) (stepVer string, hop1Major int, reachesTarget bool) {
@@ -481,7 +481,7 @@ func findSteppingStoneTimescale(ctx context.Context, sourceMajors []int, targetM
 		return "", 0, false, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "NextServer")
+	req.Header.Set("User-Agent", "WISP")
 
 	hc := &http.Client{Timeout: 20 * time.Second}
 	resp, err := hc.Do(req)
@@ -522,7 +522,7 @@ func installFullTimescaleRelease(ctx context.Context, version string, pgMajor in
 	if !found {
 		return fmt.Errorf("TimescaleDB %s has no Windows build for PostgreSQL %d", version, pgMajor)
 	}
-	tmpZip, err := os.CreateTemp("", "nextserver-tsdb-bridge-*.zip")
+	tmpZip, err := os.CreateTemp("", "wisp-tsdb-bridge-*.zip")
 	if err != nil {
 		return err
 	}
@@ -534,7 +534,7 @@ func installFullTimescaleRelease(ctx context.Context, version string, pgMajor in
 		tmpZip.Close()
 		return err
 	}
-	req.Header.Set("User-Agent", "NextServer")
+	req.Header.Set("User-Agent", "WISP")
 	hc := &http.Client{Timeout: 5 * time.Minute}
 	resp, err := hc.Do(req)
 	if err != nil {
@@ -722,7 +722,7 @@ func (f *Manager) bridgeTimescaleDump(ctx context.Context, dumpPath string, form
 	if err != nil {
 		return "", noop, err
 	}
-	outFile, err := os.CreateTemp("", "nextserver-upgraded-*.dump")
+	outFile, err := os.CreateTemp("", "wisp-upgraded-*.dump")
 	if err != nil {
 		return "", noop, err
 	}

@@ -15,7 +15,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 func makeRedisZip(t *testing.T) []byte {

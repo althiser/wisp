@@ -23,18 +23,18 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // fakeExe is the fake cloudflared built once by TestMain.
 var fakeExe string
 
 func TestMain(m *testing.M) {
-	dir, err := os.MkdirTemp("", "nextserver-fakecfd-")
+	dir, err := os.MkdirTemp("", "wisp-fakecfd-")
 	if err != nil {
 		panic(err)
 	}

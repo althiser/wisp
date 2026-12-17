@@ -1,4 +1,4 @@
-// A dependency-free "bundler" for NextServer's live test: copies src/ to
+// A dependency-free "bundler" for WISP's live test: copies src/ to
 // dist/, renaming app.js to a content-hashed file like Vite would.
 const fs = require("fs");
 const path = require("path");

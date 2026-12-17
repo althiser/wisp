@@ -48,7 +48,7 @@ func (b PostgresBuild) Asset() string {
 	return "postgresql-" + b.Version + "-x86_64-pc-windows-msvc.zip"
 }
 
-// PostgresBuilds are the versions NextServer can install, newest first. The
+// PostgresBuilds are the versions WISP can install, newest first. The
 // default server is PostgresMajor; the others are installed on request.
 var PostgresBuilds = []PostgresBuild{
 	{Major: 18, Version: PostgresVersion, SHA256: PostgresSHA256, Size: PostgresZipBytes},
@@ -67,7 +67,7 @@ func PostgresBuildFor(major int) (PostgresBuild, bool) {
 	return PostgresBuild{}, false
 }
 
-// postgresTools are the programs NextServer runs from the build's bin\.
+// postgresTools are the programs WISP runs from the build's bin\.
 var postgresTools = []string{"postgres.exe", "initdb.exe", "pg_ctl.exe", "psql.exe", "pg_isready.exe", "pg_dump.exe", "pg_restore.exe"}
 
 // Postgres is an installed PostgreSQL build.

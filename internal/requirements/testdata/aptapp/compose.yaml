@@ -1,4 +1,4 @@
-x-nextserver:
+x-wisp:
   needs: [imagemagick]
   ignore: [mail]
 services:

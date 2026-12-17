@@ -21,17 +21,17 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/proc"
+	"wisp/internal/proc"
 )
 
-//go:embed nextserver-shim.cjs
+//go:embed wisp-shim.cjs
 var script []byte
 
 // ScriptName is the file name of the installed preload script.
-const ScriptName = "nextserver-shim.cjs"
+const ScriptName = "wisp-shim.cjs"
 
 // EnvPipe is the variable that carries the pipe name to the script.
-const EnvPipe = "NEXTSERVER_SHUTDOWN_PIPE"
+const EnvPipe = "WISP_SHUTDOWN_PIPE"
 
 // ErrNotConnected is returned by Shutdown when the root process never
 // connected (for example the app replaced NODE_OPTIONS). The caller should
@@ -147,7 +147,7 @@ const (
 
 var procGetNamedPipeClientProcessId = windows.NewLazySystemDLL("kernel32.dll").NewProc("GetNamedPipeClientProcessId")
 
-// Listen creates the pipe \\.\pipe\nextserver-<tag>-<128-bit random> and
+// Listen creates the pipe \\.\pipe\wisp-<tag>-<128-bit random> and
 // starts accepting. tag should identify the site (and release) for
 // diagnostics; it is sanitised.
 func Listen(tag string, opts Options) (*Pipe, error) {
@@ -159,7 +159,7 @@ func Listen(tag string, opts Options) (*Pipe, error) {
 	if _, err := rand.Read(rnd[:]); err != nil {
 		return nil, fmt.Errorf("shim: random pipe name: %w", err)
 	}
-	name := `\\.\pipe\nextserver-` + sanitise(tag) + "-" + hex.EncodeToString(rnd[:])
+	name := `\\.\pipe\wisp-` + sanitise(tag) + "-" + hex.EncodeToString(rnd[:])
 	sa, err := pipeSecurity(opts.ExtraSIDs)
 	if err != nil {
 		return nil, err

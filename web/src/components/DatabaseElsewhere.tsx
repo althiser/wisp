@@ -246,7 +246,7 @@ export function CopyFromExistingDialog({
 
           <BusyBanner
             active={act.busy === "copy"}
-            label="Copying database into NextServer…"
+            label="Copying database into WISP…"
             detail="Dumping from the source server and restoring locally. Large databases can take a few minutes."
           />
 

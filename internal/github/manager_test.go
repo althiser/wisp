@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/github/githubtest"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
+	"wisp/internal/github/githubtest"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
 )
 
 type rig struct {
@@ -404,7 +404,7 @@ func TestNoInstallationShowsInstallLink(t *testing.T) {
 	r := newRig(t, nil)
 	r.connectApp()
 	st := r.m.Status()
-	if st.Repos != 0 || len(st.Installations) != 0 || st.InstallURL != "https://github.com/apps/windows-easy-next-server/installations/new" {
+	if st.Repos != 0 || len(st.Installations) != 0 || st.InstallURL != "https://github.com/settings/installations" {
 		t.Fatalf("status %+v", st)
 	}
 }
@@ -535,7 +535,7 @@ func TestSealedRowIsBoundToItsKey(t *testing.T) {
 	r.connectApp()
 	v, _ := r.st.GetSetting(context.Background(), settingToken)
 	ct, _ := base64.StdEncoding.DecodeString(v)
-	if _, err := r.box.Open(ct, []byte("nextserver/other")); err == nil {
+	if _, err := r.box.Open(ct, []byte("wisp/other")); err == nil {
 		t.Fatal("the token row opened under another key's additional data")
 	}
 }

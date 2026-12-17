@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/proc"
-	"nextserver/internal/tools"
+	"wisp/internal/proc"
+	"wisp/internal/tools"
 )
 
 // Files in the tunnel account's folder (Layout.TunnelRunDir).
@@ -45,7 +45,7 @@ func (m *Manager) run(ctx context.Context) {
 			return
 		}
 		m.log.Warn("prepare the tunnel", "err", err)
-		m.fail(ProblemStart, "NextServer couldn't prepare the tunnel. Try again.")
+		m.fail(ProblemStart, "WISP couldn't prepare the tunnel. Try again.")
 		return
 	}
 	m.supervise(ctx, cf)
@@ -181,7 +181,7 @@ func (m *Manager) registerCreds(creds []byte) {
 // spike S4 ran with browser sign-in). Paths are single-quoted YAML, which
 // keeps backslashes as they are.
 func signInConfig(tunnelID, credPath string, port int) string {
-	return "# Written by NextServer and rewritten when the sites port changes.\n" +
+	return "# Written by WISP and rewritten when the sites port changes.\n" +
 		"tunnel: " + tunnelID + "\n" +
 		"credentials-file: '" + strings.ReplaceAll(credPath, "'", "''") + "'\n" +
 		"no-autoupdate: true\n" +
@@ -193,7 +193,7 @@ func signInConfig(tunnelID, credPath string, port int) string {
 // set through the API (PUT configurations); the file only keeps cloudflared
 // away from any ~\.cloudflared\config.yml.
 func tokenConfig() string {
-	return "# Written by NextServer. The tunnel's rule is kept at Cloudflare.\nno-autoupdate: true\n"
+	return "# Written by WISP. The tunnel's rule is kept at Cloudflare.\nno-autoupdate: true\n"
 }
 
 // writeSecretFile replaces path with data, readable by its owner (the
@@ -257,24 +257,24 @@ func (m *Manager) supervise(ctx context.Context, cf tools.Cloudflared) {
 				Stdout: m.outW, Stderr: m.errW})
 		}
 		if err == nil {
-			m.tlog.WriteLine("system", fmt.Sprintf("NextServer: started cloudflared %s (pid %d)", cf.Version, p.PID()))
+			m.tlog.WriteLine("system", fmt.Sprintf("WISP: started cloudflared %s (pid %d)", cf.Version, p.PID()))
 			m.watch(ctx, p, port)
 			if ctx.Err() != nil {
 				p.Terminate()
 				<-p.Done()
-				m.tlog.WriteLine("system", "NextServer: stopped cloudflared")
+				m.tlog.WriteLine("system", "WISP: stopped cloudflared")
 				return
 			}
 			st, _ := p.Wait(context.Background())
 			code = st.Code
 			m.log.Warn("cloudflared exited", "code", code)
-			m.tlog.WriteLine("system", fmt.Sprintf("NextServer: cloudflared exited with code %d", code))
+			m.tlog.WriteLine("system", fmt.Sprintf("WISP: cloudflared exited with code %d", code))
 		} else {
 			if ctx.Err() != nil {
 				return
 			}
 			m.log.Warn("start cloudflared", "err", err)
-			m.tlog.WriteLine("system", "NextServer: start failed: "+err.Error())
+			m.tlog.WriteLine("system", "WISP: start failed: "+err.Error())
 		}
 		now := time.Now()
 		failures = append(failures, now)

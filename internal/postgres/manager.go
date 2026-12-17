@@ -17,13 +17,13 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/logs"
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/proxy"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/logs"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/proxy"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // Settings keys of the default server's superuser password (kept from the
@@ -41,8 +41,8 @@ type Installer interface {
 
 // Host is the account a server runs as. Console mode: this process's
 // own (Runner proc.Direct, Site ""). Service mode: the server's own worker
-// service (NextServer-postgres for the default server,
-// NextServer-postgres-<major> for the others) on its own virtual account
+// service (WISP-postgres for the default server,
+// WISP-postgres-<major> for the others) on its own virtual account
 // (Runner a worker.Runner whose launcher starts that service; Prepare
 // grants the account its folders; Release stops the worker).
 type Host struct {
@@ -122,7 +122,7 @@ type config struct {
 type server struct {
 	o       Options
 	major   int
-	def     bool // the default server (NextServer-postgres)
+	def     bool // the default server (WISP-postgres)
 	host    Host
 	fleet   *Manager
 	log     *slog.Logger
@@ -252,7 +252,7 @@ func (m *server) update(fn func(s *Status)) {
 	}
 	if after != before {
 		m.log.Info("database server", "state", after)
-		m.srvLog.WriteLine("system", "NextServer: "+stateLine(after))
+		m.srvLog.WriteLine("system", "WISP: "+stateLine(after))
 	}
 }
 
@@ -382,7 +382,7 @@ func (m *server) Start(ctx context.Context, wait time.Duration) error {
 }
 
 // Close stops the server (it stays enabled and starts again with
-// NextServer).
+// WISP).
 func (m *server) Close() error {
 	m.opMu.Lock()
 	defer m.opMu.Unlock()
@@ -600,13 +600,13 @@ func (m *server) checkDataDir(dir string, mustBeEmpty bool) (string, *Error) {
 	case errors.Is(err, os.ErrNotExist):
 		return dir, nil
 	case err != nil:
-		return bad("NextServer can't open this folder.")
+		return bad("WISP can't open this folder.")
 	case !fi.IsDir():
 		return bad("This is a file, not a folder.")
 	}
 	entries, err := os.ReadDir(dir)
 	if err != nil {
-		return bad("NextServer can't open this folder.")
+		return bad("WISP can't open this folder.")
 	}
 	if len(entries) == 0 {
 		return dir, nil
@@ -615,7 +615,7 @@ func (m *server) checkDataDir(dir string, mustBeEmpty bool) (string, *Error) {
 		if v, err := os.ReadFile(filepath.Join(dir, "PG_VERSION")); err == nil && strings.TrimSpace(string(v)) == strconv.Itoa(m.major) {
 			return dir, nil
 		}
-		return bad("Choose an empty folder, or one NextServer used before.")
+		return bad("Choose an empty folder, or one WISP used before.")
 	}
 	return bad("Choose an empty folder.")
 }
@@ -627,9 +627,9 @@ func (m *server) checkPort(port int) *Error {
 	case port < 1024 || port > 65535:
 		return fieldError("port", "Use a port from 1024 to 65535.")
 	case m.o.ReservedPorts != nil && contains(m.o.ReservedPorts(), port):
-		return fieldError("port", "NextServer already uses this port. Choose another one.")
+		return fieldError("port", "WISP already uses this port. Choose another one.")
 	case m.fleet.portUsedByOther(m.major, port):
-		return fieldError("port", "Another of NextServer's PostgreSQL servers uses this port. Choose another one.")
+		return fieldError("port", "Another of WISP's PostgreSQL servers uses this port. Choose another one.")
 	}
 	if err := m.o.CheckPort(port); err != nil {
 		msg = "Another program is already using this port."
@@ -707,12 +707,12 @@ func (m *server) run(ctx context.Context) {
 		return
 	}
 	if m.host.RefuseAdmin && windows.GetCurrentProcessToken().IsElevated() {
-		m.fail(ProblemStart, "The database server can't run with administrator rights. Start NextServer without \"Run as administrator\", or install it as a service.")
+		m.fail(ProblemStart, "The database server can't run with administrator rights. Start WISP without \"Run as administrator\", or install it as a service.")
 		return
 	}
 	if err := m.prepareFolders(c.DataDir); err != nil {
 		m.log.Warn("prepare the database folders", "dir", c.DataDir, "err", err)
-		m.fail(ProblemFolder, "NextServer can't use the data folder "+c.DataDir+".")
+		m.fail(ProblemFolder, "WISP can't use the data folder "+c.DataDir+".")
 		return
 	}
 	if _, err := os.Stat(filepath.Join(c.DataDir, "PG_VERSION")); err != nil {
@@ -725,7 +725,7 @@ func (m *server) run(ctx context.Context) {
 			return
 		}
 	} else if _, ok, err := m.superuserPassword(ctx); err != nil || !ok {
-		m.fail(ProblemSignIn, "This data folder belongs to a database server NextServer can't sign in to. Choose an empty folder.")
+		m.fail(ProblemSignIn, "This data folder belongs to a database server WISP can't sign in to. Choose an empty folder.")
 		return
 	}
 	if err := m.fleet.reapplyPacks(ctx, m, pg); err != nil {
@@ -821,7 +821,7 @@ func (m *server) supervise(ctx context.Context, pg tools.Postgres, c config) {
 			st, _ := p.Wait(context.Background())
 			code = st.Code
 			m.log.Warn("database server exited", "code", code)
-			m.srvLog.WriteLine("system", fmt.Sprintf("NextServer: server exited with code %d", code))
+			m.srvLog.WriteLine("system", fmt.Sprintf("WISP: server exited with code %d", code))
 		} else {
 			if ctx.Err() != nil {
 				return
@@ -832,7 +832,7 @@ func (m *server) supervise(ctx context.Context, pg tools.Postgres, c config) {
 				return
 			}
 			m.log.Warn("start the database server", "err", err)
-			m.srvLog.WriteLine("system", "NextServer: start failed: "+err.Error())
+			m.srvLog.WriteLine("system", "WISP: start failed: "+err.Error())
 		}
 		if n, err := killOrphans(pg.Exe("postgres")); n > 0 || err != nil {
 			m.log.Info("ended leftover postgres.exe processes", "count", n, "err", err)
@@ -876,14 +876,14 @@ func (m *server) startServer(ctx context.Context, pg tools.Postgres, c config) (
 		return nil, err
 	}
 	if err := m.prepareFolders(c.DataDir); err != nil {
-		return nil, &Problem{Code: ProblemFolder, Message: "NextServer can't use the data folder " + c.DataDir + "."}
+		return nil, &Problem{Code: ProblemFolder, Message: "WISP can't use the data folder " + c.DataDir + "."}
 	}
 	if err := m.o.CheckPort(c.Port); err != nil {
 		return nil, fmt.Errorf("port %d is taken: %w", c.Port, err)
 	}
 	pw, ok, err := m.superuserPassword(ctx)
 	if err != nil || !ok {
-		return nil, &Problem{Code: ProblemSignIn, Message: "NextServer can't sign in to the database server."}
+		return nil, &Problem{Code: ProblemSignIn, Message: "WISP can't sign in to the database server."}
 	}
 	args := []string{"-D", c.DataDir, "-p", fmt.Sprint(c.Port), "-c", "listen_addresses=localhost"}
 	if c.Preload != "" {
@@ -915,7 +915,7 @@ func (m *server) startServer(ctx context.Context, pg tools.Postgres, c config) (
 				}
 				if strings.Contains(res.Stderr, "password authentication failed") {
 					m.stopServer(pg, c, p)
-					return nil, &Problem{Code: ProblemSignIn, Message: "This data folder belongs to a database server NextServer can't sign in to. Choose an empty folder."}
+					return nil, &Problem{Code: ProblemSignIn, Message: "This data folder belongs to a database server WISP can't sign in to. Choose an empty folder."}
 				}
 			}
 		}

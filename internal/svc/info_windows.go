@@ -11,16 +11,16 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-// infoKey is HKLM\SOFTWARE\NextServer. Every user can read it (the install
-// folder itself is closed to them), so a double-clicked nextserver.exe can
+// infoKey is HKLM\SOFTWARE\WISP. Every user can read it (the install
+// folder itself is closed to them), so a double-clicked WISP.exe can
 // find the admin page of the installed service.
-const infoKey = `SOFTWARE\NextServer`
+const infoKey = `SOFTWARE\WISP`
 
 // InstallInfo is what the installed service publishes about itself.
 type InstallInfo struct {
 	Dir      string // install root
 	AdminURL string // e.g. http://127.0.0.1:7080
-	// The installed program's build, so a double-clicked nextserver.exe can
+	// The installed program's build, so a double-clicked WISP.exe can
 	// tell whether it is newer, older or the same build. Written together:
 	// when Version is set, BuildTime (RFC 3339) and Commit are written too,
 	// even empty, so no stale value of an earlier build stays behind.
@@ -29,7 +29,7 @@ type InstallInfo struct {
 	Commit    string
 }
 
-// SaveInstallInfo writes info to HKLM\SOFTWARE\NextServer. Needs
+// SaveInstallInfo writes info to HKLM\SOFTWARE\WISP. Needs
 // administrator or SYSTEM rights.
 func SaveInstallInfo(info InstallInfo) error {
 	k, _, err := registry.CreateKey(registry.LOCAL_MACHINE, infoKey, registry.SET_VALUE)
@@ -57,7 +57,7 @@ func SaveInstallInfo(info InstallInfo) error {
 	return nil
 }
 
-// LoadInstallInfo reads HKLM\SOFTWARE\NextServer; missing values are empty
+// LoadInstallInfo reads HKLM\SOFTWARE\WISP; missing values are empty
 // and a missing key is not an error.
 func LoadInstallInfo() (InstallInfo, error) {
 	k, err := registry.OpenKey(registry.LOCAL_MACHINE, infoKey, registry.QUERY_VALUE)
@@ -77,7 +77,7 @@ func LoadInstallInfo() (InstallInfo, error) {
 	return info, nil
 }
 
-// DeleteInstallInfo removes HKLM\SOFTWARE\NextServer; a missing key is not
+// DeleteInstallInfo removes HKLM\SOFTWARE\WISP; a missing key is not
 // an error. Needs administrator rights.
 func DeleteInstallInfo() error {
 	err := registry.DeleteKey(registry.LOCAL_MACHINE, infoKey)
@@ -88,7 +88,7 @@ func DeleteInstallInfo() error {
 }
 
 // ExeFromCommandLine returns the program path of a service command line as
-// the SCM stores it ("\"C:\NextServer\nextserver.exe\" service" or an
+// the SCM stores it ("\"C:\WISP\WISP.exe\" service" or an
 // unquoted path without spaces), or "" if there is none.
 func ExeFromCommandLine(cmd string) string {
 	cmd = strings.TrimSpace(cmd)
@@ -108,7 +108,7 @@ func ExeFromCommandLine(cmd string) string {
 	return filepath.Clean(cmd)
 }
 
-// InstalledRoot returns the install root of the registered NextServer
+// InstalledRoot returns the install root of the registered WISP
 // service (the folder of its program) and whether the service exists. It
 // needs no rights.
 func InstalledRoot() (root string, installed bool, err error) {
@@ -118,7 +118,7 @@ func InstalledRoot() (root string, installed bool, err error) {
 	}
 	exe := ExeFromCommandLine(st.BinaryPath)
 	if exe == "" {
-		return "", true, errors.New("the NextServer service has no program path")
+		return "", true, errors.New("the WISP service has no program path")
 	}
 	return filepath.Dir(exe), true, nil
 }

@@ -29,7 +29,7 @@ type acmeSettings struct {
 	EABHMAC      []byte `json:"eabHmac,omitempty"` // sealed
 }
 
-var eabAAD = []byte("nextserver acme eab hmac")
+var eabAAD = []byte("wisp acme eab hmac")
 
 func (s acmeSettings) ca() string {
 	switch {

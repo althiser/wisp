@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
 )
 
 // Standalone fallback (SPEC section 7, "Next.js specifics"): a Next.js
@@ -44,10 +44,10 @@ func earlySwitch(p supervisor.HealthProbe) bool {
 
 // Log and message text of the fallback.
 const (
-	fallbackStartLine = "The app did not come up with next start (%s). The build also made a standalone server, so NextServer is starting the app from that once."
-	fallbackWorked    = `The app started from its standalone build, so NextServer turned on "Start from the standalone build" for this site (site Settings, under Source) and will keep starting it that way.`
+	fallbackStartLine = "The app did not come up with next start (%s). The build also made a standalone server, so WISP is starting the app from that once."
+	fallbackWorked    = `The app started from its standalone build, so WISP turned on "Start from the standalone build" for this site (site Settings, under Source) and will keep starting it that way.`
 	fallbackFailed    = "The standalone server did not start either (%s)."
-	fallbackNote      = " NextServer also tried starting it from the standalone build, which did not work either."
+	fallbackNote      = " WISP also tried starting it from the standalone build, which did not work either."
 )
 
 // standaloneFallback reports whether rel can fall back to its standalone

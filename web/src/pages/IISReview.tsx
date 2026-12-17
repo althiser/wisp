@@ -16,7 +16,7 @@ type Load = { status: "loading" } | { status: "error"; error: ApiError | null; m
 
 type Errors = Partial<Record<"name" | "domains" | "form", string>>;
 
-/** One screen with what NextServer would make of one IIS site, and the Import button. */
+/** One screen with what WISP would make of one IIS site, and the Import button. */
 export function IISReview({ site }: { site: string }) {
   // An import started from here (/imports/<id> sends it back here until it made its site).
   const started = new URLSearchParams(useSearch()).get("import");
@@ -265,7 +265,7 @@ function ReviewForm({ data, onReviewAgain }: { data: IISSite; onReviewAgain: () 
               {warned && reqOpen > 0 ? "Import anyway" : "Import"}
             </Button>
             <p className="text-[13px] text-muted">
-              {reqBlocked.length > 0 ? blockingMessage(reqBlocked) : "IIS keeps serving the site while NextServer imports it."}
+              {reqBlocked.length > 0 ? blockingMessage(reqBlocked) : "IIS keeps serving the site while WISP imports it."}
             </p>
           </div>
         )}
@@ -344,8 +344,8 @@ function HTTPSPart({ plan }: { plan: IISPlan }) {
 }
 
 const reasonWords: Record<string, string> = {
-  port: "NextServer sets the port.",
-  nextserver: "NextServer sets it.",
+  port: "WISP sets the port.",
+  wisp: "WISP sets it.",
   pm2: "PM2's own.",
   windows: "Set by Windows for the PM2 user.",
   machine: "Same as this server's own.",

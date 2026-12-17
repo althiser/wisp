@@ -1,4 +1,4 @@
-// Package docker is NextServer's client for the Docker Engine on this PC
+// Package docker is WISP's client for the Docker Engine on this PC
 // (SPEC section 14, "Import from Docker"; Phase 4 build plan, piece 1). It
 // speaks raw HTTP over the engine's named pipe with go-winio; there is no
 // Docker SDK. It was ported from spike S9 (spikes\s9-docker), which proved
@@ -11,7 +11,7 @@
 // engine: DOCKER_HOST if it is an npipe:// URL for a local pipe, otherwise
 // \\.\pipe\docker_engine and then \\.\pipe\dockerDesktopLinuxEngine
 // ([DefaultPipes]). The Windows-containers pipe is never tried: it answers
-// HTTP 500 while Windows containers are off (S9 check 1a), and NextServer
+// HTTP 500 while Windows containers are off (S9 check 1a), and WISP
 // does not import Windows containers. A missing pipe, or one whose /version
 // fails with an error status, moves on to the next; a pipe that refuses
 // access or does not answer stops the search. The pipe and API version are
@@ -75,7 +75,7 @@
 // # What it cannot do, and why
 //
 //   - No delete, create, kill, rename, pause, network or volume change, and
-//     no image pull or build: NextServer never deletes or rebuilds anything
+//     no image pull or build: WISP never deletes or rebuilds anything
 //     in Docker (SPEC section 14, "Rules").
 //   - No arbitrary commands and no arbitrary SQL: only the API's own
 //     operations run in containers. Even a read-only session can be talked

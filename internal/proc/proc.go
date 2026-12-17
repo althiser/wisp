@@ -10,7 +10,7 @@ import (
 
 // Spec describes one process to start.
 type Spec struct {
-	// Site is the owning site's name ("" for NextServer's own helpers). A
+	// Site is the owning site's name ("" for WISP's own helpers). A
 	// worker-backed Runner uses it to pick the site's worker and identity.
 	Site string
 	// Path is the absolute path of the executable. There is no PATH lookup
@@ -21,7 +21,7 @@ type Spec struct {
 	// Dir is the working directory.
 	Dir string
 	// Env is the complete environment as "KEY=value" entries; nothing is
-	// inherited from NextServer. Must include SystemRoot. Use Env.Slice.
+	// inherited from WISP. Must include SystemRoot. Use Env.Slice.
 	Env []string
 	// Stdout and Stderr receive the output of the whole process tree (every
 	// descendant that inherits the handles). nil discards. Each Write may
@@ -60,7 +60,7 @@ type ExitStatus struct {
 }
 
 // CleanStopExitCode reports whether code counts as a clean exit after
-// NextServer asked the process to stop: 0, 130 (SIGINT) or 143 (SIGTERM).
+// WISP asked the process to stop: 0, 130 (SIGINT) or 143 (SIGTERM).
 func CleanStopExitCode(code int) bool { return code == 0 || code == 130 || code == 143 }
 
 // Stats is a snapshot of a process tree's resource use.

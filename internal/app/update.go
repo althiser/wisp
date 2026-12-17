@@ -7,8 +7,8 @@ import (
 	"errors"
 	"net/http"
 
-	"nextserver/internal/api"
-	"nextserver/internal/updater"
+	"wisp/internal/api"
+	"wisp/internal/updater"
 )
 
 func updateOut(s updater.Status) api.UpdateStatus {

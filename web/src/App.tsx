@@ -35,7 +35,7 @@ export function App() {
     if (session.error) {
       return (
         <Centered>
-          <LoadError message="Can't reach NextServer. Check that the service is running." onRetry={() => void session.reload()} />
+          <LoadError message="Can't reach WISP. Check that the service is running." onRetry={() => void session.reload()} />
         </Centered>
       );
     }
@@ -67,7 +67,7 @@ function SignedIn() {
         <div role="status" className="border-b border-bad-line bg-bad-soft">
           <div className="mx-auto flex max-w-[1040px] items-center gap-2 px-4 py-2 text-sm font-medium text-bad sm:px-6">
             <WifiOff aria-hidden className="size-4" />
-            Lost connection to NextServer. Reconnecting…
+            Lost connection to WISP. Reconnecting…
           </div>
         </div>
       )}
@@ -115,7 +115,7 @@ function TopBar() {
       <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 rounded-control text-[15px] font-semibold text-text">
           <Logo className="size-6" />
-          NextServer
+          WISP
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1">
           {item("/", "Sites", loc === "/" || loc.startsWith("/sites") || loc.startsWith("/imports"))}

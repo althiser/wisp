@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/docker"
+	"wisp/internal/docker"
 )
 
 // Databases reached by address (SPEC section 20).
@@ -102,7 +102,7 @@ func TestDatabaseByAddressMatches(t *testing.T) {
 }
 
 func TestDatabaseByAddressNoMatch(t *testing.T) {
-	const msg = "DATABASE_URL points at " + ownIP + ":5433, which isn't a container on this PC. NextServer can't copy that database."
+	const msg = "DATABASE_URL points at " + ownIP + ":5433, which isn't a container on this PC. WISP can't copy that database."
 	// The port differs.
 	e, _ := addrEnv(t, []string{"DATABASE_URL=postgres://crm:pw@" + ownIP + ":5433/crm"}, "postgres:16")
 	p := addrPlan(t, e)
@@ -127,7 +127,7 @@ func TestDatabaseByAddressNoMatch(t *testing.T) {
 	// A host name somewhere else.
 	e, _ = addrEnv(t, []string{"DATABASE_URL=postgres://crm:pw@db.example.com/crm"}, "postgres:16")
 	if p := addrPlan(t, e); p.Database != nil || p.DatabaseAddress == nil ||
-		p.DatabaseAddress.Message != "DATABASE_URL points at db.example.com:5432, which isn't a container on this PC. NextServer can't copy that database." {
+		p.DatabaseAddress.Message != "DATABASE_URL points at db.example.com:5432, which isn't a container on this PC. WISP can't copy that database." {
 		t.Fatalf("host name: %+v %+v", p.Database, p.DatabaseAddress)
 	}
 

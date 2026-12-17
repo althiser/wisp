@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"time"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/source"
+	"wisp/internal/detect"
+	"wisp/internal/source"
 )
 
 // Step names (docs/api.md section 6.1).

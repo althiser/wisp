@@ -173,7 +173,7 @@ export function installHttpsMock({ route, emit, sites, fail }: HttpsMockDeps): v
       state.address = address;
       if (held(port)) {
         state.address = prev;
-        const msg = `Port ${port} is used by IIS site Default Web Site. Remove its HTTPS binding in IIS Manager, or give NextServer its own IP address.`;
+        const msg = `Port ${port} is used by IIS site Default Web Site. Remove its HTTPS binding in IIS Manager, or give WISP its own IP address.`;
         fail(409, "port_in_use", msg, { port: msg });
       }
     }
@@ -290,7 +290,7 @@ export function installHttpsMock({ route, emit, sites, fail }: HttpsMockDeps): v
           if (!cur || cur.source !== "acme") return;
           if (host.includes("fail")) {
             cur.state = "failed";
-            cur.problem = `NextServer couldn't get a certificate for ${host}: DNS problem: NXDOMAIN looking up A for ${host}.`;
+            cur.problem = `WISP couldn't get a certificate for ${host}: DNS problem: NXDOMAIN looking up A for ${host}.`;
             cur.line = "HTTPS: " + cur.problem;
           } else {
             cur.certificate = { thumbprint: thumb("acme" + host), subject: `CN=${host}`, issuer: "CN=R11,O=Let's Encrypt,C=US",

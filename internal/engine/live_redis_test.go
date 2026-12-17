@@ -18,12 +18,12 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/secrets"
-	"nextserver/internal/shim"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/secrets"
+	"wisp/internal/shim"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // TestLiveRedis runs testdata/redis-app (a Node website using ioredis and
@@ -32,9 +32,9 @@ import (
 // the project uses Redis; the site is created with Redis on; the website
 // sets and gets a key through the supplied REDIS_URL and a job is processed
 // by the worker; a redeploy keeps the same server and the data; a killed
-// redis-server is restarted by the engine with the data intact; NextServer
+// redis-server is restarted by the engine with the data intact; WISP
 // stopping and starting again keeps the data; turning Redis off with delete
-// removes its folder. Opt in with NEXTSERVER_LIVE_TESTS=1 (it downloads
+// removes its folder. Opt in with WISP_LIVE_TESTS=1 (it downloads
 // Node, npm packages and Redis; downloads are cached in .cache\live-tools).
 func TestLiveRedis(t *testing.T) {
 	if os.Getenv(EnvLiveTests) != "1" {
@@ -239,7 +239,7 @@ func TestLiveRedis(t *testing.T) {
 	_, id = get("/add?n=5")
 	expect("/job?id="+id, `{"state":"completed","returnvalue":10}`)
 
-	// 4. NextServer stops and starts: the data is still there.
+	// 4. WISP stops and starts: the data is still there.
 	expect("/set?k=before-restart&v=still", "ok")
 	closeEngine()
 	if n := redisServers(t, toolMgr); n != 0 {
@@ -252,7 +252,7 @@ func TestLiveRedis(t *testing.T) {
 	})
 	expect("/get?k=before-restart", "still")
 	expect("/get?k=before-kill", "kept")
-	t.Logf("restart of NextServer: Redis back on port %d, data intact", *redisNow().Port)
+	t.Logf("restart of WISP: Redis back on port %d, data intact", *redisNow().Port)
 
 	// 5. Turn off, deleting the data.
 	r, err = eng.DisableRedis(ctx, name, false)

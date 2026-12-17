@@ -14,14 +14,14 @@ import (
 	"sync/atomic"
 	"time"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/logs"
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/source"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
-	"nextserver/internal/tools"
+	"wisp/internal/detect"
+	"wisp/internal/logs"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/source"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
+	"wisp/internal/tools"
 )
 
 // Errors returned by Enqueue and Cancel.
@@ -36,7 +36,7 @@ var (
 )
 
 // errShutdown is the cancel cause when the deployer closes.
-var errShutdown = errors.New("NextServer is shutting down")
+var errShutdown = errors.New("WISP is shutting down")
 
 // errUserCancel is the cancel cause of Cancel.
 var errUserCancel = errors.New("cancelled by the user")
@@ -495,7 +495,7 @@ func (d *Deployer) Recover(ctx context.Context) (int, error) {
 					m.Steps[i].Status, m.Steps[i].FinishedAt = StepFailed, time.Now().UTC()
 				}
 			}
-			msg := "NextServer restarted during this deploy."
+			msg := "WISP restarted during this deploy."
 			if site.CurrentReleaseID != 0 {
 				msg += " The previous version is still running."
 			}

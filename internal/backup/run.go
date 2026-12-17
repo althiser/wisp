@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
 )
 
 var errNotExist = os.ErrNotExist
@@ -113,7 +113,7 @@ type settingsPayload struct {
 	Env     map[string]string `json:"env"`
 }
 
-const settingsFormat = "nextserver-site-settings"
+const settingsFormat = "wisp-site-settings"
 
 // ---- backup -------------------------------------------------------------------
 
@@ -198,7 +198,7 @@ func (m *Manager) doBackup(ctx context.Context, j *job, run *store.BackupRun, on
 	if stamp.IsZero() {
 		stamp = m.now()
 	}
-	mf := &Manifest{Format: archiveFormat, Version: archiveVersion, NextServer: m.o.Version, Site: s.Name, Kind: run.Kind, CreatedAt: stamp.UTC()}
+	mf := &Manifest{Format: archiveFormat, Version: archiveVersion, WISP: m.o.Version, Site: s.Name, Kind: run.Kind, CreatedAt: stamp.UTC()}
 
 	// 1. Redis, then the database right after it, so the two are close.
 	rdb := filepath.Join(work, "redis.rdb")
@@ -394,7 +394,7 @@ func (m *Manager) doBackup(ctx context.Context, j *job, run *store.BackupRun, on
 // parsePath checks a full path to a backup file chosen by the user.
 func (m *Manager) parsePath(raw string) (Destination, string, string) {
 	p := strings.TrimSpace(raw)
-	const msg = `Enter the full path of a .nsbackup file, like D:\Backups\nextserver-shop-20261115T030000Z.nsbackup.`
+	const msg = `Enter the full path of a .nsbackup file, like D:\Backups\wisp-shop-20261115T030000Z.nsbackup.`
 	p = strings.ReplaceAll(p, "/", `\`)
 	i := strings.LastIndex(p, `\`)
 	if i <= 0 {
@@ -484,7 +484,7 @@ func (m *Manager) openSettings(ctx context.Context, mf *Manifest, sealed []byte,
 // damagedProblem is the refusal of a file that is not a usable backup.
 func damagedProblem(err error) *Problem {
 	if errors.Is(err, errNewerFormat) {
-		return problem(CodeBadFile, "That backup was made by a newer NextServer. Update NextServer first.")
+		return problem(CodeBadFile, "That backup was made by a newer WISP. Update WISP first.")
 	}
 	return problem(CodeBadFile, "That backup file is damaged or was changed, so nothing was changed.")
 }
@@ -532,7 +532,7 @@ func (m *Manager) readPlan(ctx context.Context, dest Destination, name string, c
 		}
 		defer a.Close()
 		mf := &a.mf
-		plan.Format, plan.CreatedAt, plan.SizeBytes, plan.Site, plan.NextServer = FormatSite, mf.CreatedAt, fi.Size(), mf.Site, mf.NextServer
+		plan.Format, plan.CreatedAt, plan.SizeBytes, plan.Site, plan.WISP = FormatSite, mf.CreatedAt, fi.Size(), mf.Site, mf.WISP
 		for _, p := range mf.Parts {
 			pp := PlanPart{Part: p.Name, SizeBytes: p.Size}
 			if p.Name == PartStorage {
@@ -1242,7 +1242,7 @@ func (m *Manager) TestDestination(ctx context.Context, raw string) TestResult {
 		}
 		var rnd [6]byte
 		rand.Read(rnd[:])
-		p := filepath.Join(dest.Path, ".nextserver-test-"+hex.EncodeToString(rnd[:])+".tmp")
+		p := filepath.Join(dest.Path, ".wisp-test-"+hex.EncodeToString(rnd[:])+".tmp")
 		data := make([]byte, 64<<10)
 		rand.Read(data)
 		f, err := os.OpenFile(p, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
@@ -1265,7 +1265,7 @@ func (m *Manager) TestDestination(ctx context.Context, raw string) TestResult {
 			return problem(CodeCopyFailed, "A test file written to "+dest.Path+" didn't read back the same.")
 		}
 		if err := os.Remove(p); err != nil {
-			return problem(CodeNoPermission, "NextServer can write to "+dest.Path+" but not delete files there, so old backups couldn't be removed.")
+			return problem(CodeNoPermission, "WISP can write to "+dest.Path+" but not delete files there, so old backups couldn't be removed.")
 		}
 		return nil
 	})

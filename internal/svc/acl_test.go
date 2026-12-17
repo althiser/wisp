@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 // testRoot builds an install root in a temporary folder, locks it down with
@@ -20,7 +20,7 @@ import (
 // works), and returns it with that user's SID.
 func testRoot(t *testing.T) (paths.Layout, *windows.SID) {
 	t.Helper()
-	l, err := paths.New(filepath.Join(t.TempDir(), "NextServer"))
+	l, err := paths.New(filepath.Join(t.TempDir(), "WISP"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -360,7 +360,7 @@ func mustDescribe(t *testing.T, p string) string {
 
 // TestPrepareSiteConcurrent verifies that preparing several sites at the
 // same time (as happens right after an upgrade when the service boots) never
-// clobbers another site's ACE on shared paths (root, sites\, nextserver.exe).
+// clobbers another site's ACE on shared paths (root, sites\, WISP.exe).
 func TestPrepareSiteConcurrent(t *testing.T) {
 	l, _ := testRoot(t)
 	sites := []string{"site-a", "site-b", "site-c", "site-d", "site-e", "site-f"}

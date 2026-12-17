@@ -19,7 +19,7 @@ import (
 // so no site path is taken over.
 
 // IdentityPath is the path prefix the proxy answers itself.
-const IdentityPath = "/.well-known/nextserver-check/"
+const IdentityPath = "/.well-known/wisp-check/"
 
 // IdentityTTL is how long an issued token is answered.
 const IdentityTTL = 5 * time.Minute

@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 // The fake's Redis turns on at once (a running website gets a pending

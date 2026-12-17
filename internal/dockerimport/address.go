@@ -225,9 +225,9 @@ func (b *builder) noteAddress(name string, r hostRef, other *ctr) {
 	if other != nil {
 		a.Container = other.name
 		a.Message = name + " points at " + a.Address + ", which the container " + other.name +
-			" publishes. It isn't PostgreSQL, so NextServer can't copy that database."
+			" publishes. It isn't PostgreSQL, so WISP can't copy that database."
 	} else {
-		a.Message = name + " points at " + a.Address + ", which isn't a container on this PC. NextServer can't copy that database."
+		a.Message = name + " points at " + a.Address + ", which isn't a container on this PC. WISP can't copy that database."
 	}
 	b.unmatched = a
 }

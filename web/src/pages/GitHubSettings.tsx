@@ -362,7 +362,7 @@ function Connected({ g }: { g: GitHub }) {
           <RateLimit g={g} />
           {noRepos && (
             <div className="flex flex-col gap-3 rounded-control border border-line bg-accent-soft px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-[13.5px] font-medium">NextServer can't read any repos yet.</p>
+              <p className="text-[13.5px] font-medium">WISP can't read any repos yet.</p>
               <div className="flex shrink-0 flex-wrap gap-2">
                 <ButtonLink href={g.installUrl} external size="sm" variant="primary" icon={<ArrowUpRight aria-hidden className="size-3.5" />}>
                   Choose your repos

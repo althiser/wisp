@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"strings"
 
-	"nextserver/internal/github"
-	"nextserver/internal/store"
+	"wisp/internal/github"
+	"wisp/internal/store"
 )
 
 // Following tags (SPEC section 7, "Triggers"; docs/api.md 5.1 and 12.4): a
@@ -47,7 +47,7 @@ func (e *Engine) newestTag(ctx context.Context, repo, pattern string) (Tag, erro
 
 func (e *Engine) listTags(ctx context.Context, repo, pattern string) ([]Tag, error) {
 	if e.o.GitHub == nil {
-		return nil, errf(CodeInvalidState, "NextServer can't read tags from GitHub in this mode.")
+		return nil, errf(CodeInvalidState, "WISP can't read tags from GitHub in this mode.")
 	}
 	owner, name, _ := strings.Cut(repo, "/")
 	l, err := e.o.GitHub.ListTags(ctx, owner, name, pattern)

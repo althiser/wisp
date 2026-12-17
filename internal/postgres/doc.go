@@ -1,4 +1,4 @@
-// Package postgres runs NextServer's managed PostgreSQL server and the
+// Package postgres runs WISP's managed PostgreSQL server and the
 // sites' databases (SPEC section 9, docs/api.md section 10).
 //
 // [Manager] owns one server. [Manager.Enable] checks the data folder and
@@ -22,7 +22,7 @@
 // five failures in two minutes leave it crashed.
 //
 // [Host] is who the server runs as: in console mode this process (the
-// runner is proc.Direct), in service mode the NextServer-postgres worker
+// runner is proc.Direct), in service mode the WISP-postgres worker
 // service (a worker.Runner whose launcher is svc.PostgresLauncher, with
 // Prepare granting that account its folders). initdb, postgres and pg_ctl
 // always run through the Host; psql and pg_isready are clients and run as

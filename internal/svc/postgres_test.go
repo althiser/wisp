@@ -6,14 +6,14 @@ import (
 	"path/filepath"
 	"testing"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 func TestPostgresServiceIdentity(t *testing.T) {
 	if _, ok := SiteFromWorkerServiceName(PostgresServiceName); ok {
 		t.Fatal("the PostgreSQL service is taken for a site's worker")
 	}
-	if got := workerSites([]string{PostgresServiceName, "NextServer-site-shop", "NextServer"}); len(got) != 1 || got[0] != "shop" {
+	if got := workerSites([]string{PostgresServiceName, "WISP-site-shop", "WISP"}); len(got) != 1 || got[0] != "shop" {
 		t.Fatalf("workerSites %v", got)
 	}
 	sid, err := PostgresSID()
@@ -24,23 +24,23 @@ func TestPostgresServiceIdentity(t *testing.T) {
 	if site == sid.String() {
 		t.Fatal("a site named postgres shares the PostgreSQL account")
 	}
-	if c := postgresConfig(); c.ServiceStartName != `NT SERVICE\NextServer-postgres` || c.StartType != 3 {
+	if c := postgresConfig(); c.ServiceStartName != `NT SERVICE\WISP-postgres` || c.StartType != 3 {
 		t.Fatalf("config %+v", c)
 	}
 }
 
 func TestPostgresPlan(t *testing.T) {
-	l, _ := paths.New(`C:\NextServer`)
+	l, _ := paths.New(`C:\WISP`)
 	sid, _ := PostgresSID()
 	rules := PostgresPlan(l, `D:\pgdata`, sid)
 	want := map[string]struct {
 		mask    uint32
 		inherit uint32
 	}{
-		`C:\NextServer`:                {MaskReadAttr, InheritNone},
-		`C:\NextServer\postgres`:       {MaskModify, InheritAll},
-		`D:\pgdata`:                    {MaskModify, InheritAll},
-		`C:\NextServer\nextserver.exe`: {MaskRX, InheritNone},
+		`C:\WISP`:          {MaskReadAttr, InheritNone},
+		`C:\WISP\postgres`: {MaskModify, InheritAll},
+		`D:\pgdata`:        {MaskModify, InheritAll},
+		`C:\WISP\WISP.exe`: {MaskRX, InheritNone},
 	}
 	if len(rules) != len(want) {
 		t.Fatalf("rules %v", rules)
@@ -56,7 +56,7 @@ func TestPostgresPlan(t *testing.T) {
 			}
 		}
 	}
-	if !within(l.Root(), filepath.Join(l.Root(), "pgdata")) || within(l.Root(), `D:\pgdata`) || within(l.Root(), `C:\NextServerX`) {
+	if !within(l.Root(), filepath.Join(l.Root(), "pgdata")) || within(l.Root(), `D:\pgdata`) || within(l.Root(), `C:\WISPX`) {
 		t.Fatal("within")
 	}
 }

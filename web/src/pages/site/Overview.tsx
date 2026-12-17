@@ -67,7 +67,7 @@ export function Overview({ site }: { site: Site }) {
       {s === "crashed" && (
         <div className="flex flex-col gap-2">
           <Problem
-            message="This site kept crashing, so NextServer stopped trying."
+            message="This site kept crashing, so WISP stopped trying."
             action="Restart"
             busy={act.busy === "restart"}
             onAction={() => void call("restart", () => api.restart(site.name))}

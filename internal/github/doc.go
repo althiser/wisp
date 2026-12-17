@@ -1,4 +1,4 @@
-// Package github connects NextServer to GitHub (SPEC section 7, "GitHub
+// Package github connects WISP to GitHub (SPEC section 7, "GitHub
 // connection"; docs/api.md section 12).
 //
 // The publisher registered one GitHub App; its client ID and short name are
@@ -7,7 +7,7 @@
 // [Client] is the HTTP side: the device flow and token renewal on
 // github.com, and the REST calls on api.github.com. Every request goes over
 // HTTPS with certificate verification (Go's defaults; tests point the base
-// URLs at a local fake), carries the generic User-Agent "NextServer" and no
+// URLs at a local fake), carries the generic User-Agent "WISP" and no
 // other identity, and records the rate-limit headers. Pagination follows
 // Link rel="next" only on the API's own host. Errors are *[APIError] with a
 // [Kind] the callers switch on (rate limited with its reset time, signed
@@ -23,7 +23,7 @@
 //   - [Manager.ConnectToken] checks a pasted fine-grained personal access
 //     token (GET /user, then the repository list) before saving it.
 //   - Tokens are sealed with package secrets in one settings row
-//     ("github.token", additional data "nextserver/github.token"): access
+//     ("github.token", additional data "wisp/github.token"): access
 //     token, refresh token and both expiry times together, so a single row
 //     write replaces the pair atomically. The token never appears in a log,
 //     event, API answer or error.

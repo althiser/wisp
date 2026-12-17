@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const relRoot = `C:\NextServer\sites\shop\releases`
+const relRoot = `C:\WISP\sites\shop\releases`
 
 func dbEndpoints() []Endpoint {
 	return Endpoints(map[string]string{
@@ -130,14 +130,14 @@ func TestSuggestProgram(t *testing.T) {
 }
 
 func TestSuggestNotBuilt(t *testing.T) {
-	line := `Error: Cannot find module 'C:\NextServer\sites\shop\releases\abc1234\apps\server\dist\index.js'`
+	line := `Error: Cannot find module 'C:\WISP\sites\shop\releases\abc1234\apps\server\dist\index.js'`
 	in := SuggestInput{Output: []string{"node:internal/modules/cjs/loader:1228", line, "  code: 'MODULE_NOT_FOUND'"}, Step: StepHealth,
 		ReleasesDir: relRoot, BuildCommand: `pnpm --filter "server..." run build`}
 	s := one(t, Suggest(in), SuggestNotBuilt)
 	if s.Path != "apps/server/dist/index.js" || s.Action != ActionBuildSettings || s.Command != "" || s.Line != line {
 		t.Fatalf("%+v", s)
 	}
-	if want := "The start expects apps/server/dist/index.js, which the build didn't make. NextServer built with `pnpm --filter \"server...\" run build`."; s.Message != want {
+	if want := "The start expects apps/server/dist/index.js, which the build didn't make. WISP built with `pnpm --filter \"server...\" run build`."; s.Message != want {
 		t.Fatalf("message %q", s.Message)
 	}
 
@@ -145,7 +145,7 @@ func TestSuggestNotBuilt(t *testing.T) {
 	in.DockerBuildCommand = "pnpm build"
 	s = one(t, Suggest(in), SuggestNotBuilt)
 	if s.Action != ActionUseDockerCommand || s.Command != "pnpm build" ||
-		!strings.HasSuffix(s.Message, "Docker built with `pnpm build`; NextServer built with `pnpm --filter \"server...\" run build`.") {
+		!strings.HasSuffix(s.Message, "Docker built with `pnpm build`; WISP built with `pnpm --filter \"server...\" run build`.") {
 		t.Fatalf("%+v", s)
 	}
 	// The same command: nothing to switch to.
@@ -155,7 +155,7 @@ func TestSuggestNotBuilt(t *testing.T) {
 	}
 
 	// ENOENT with forward slashes, in the release command.
-	s = one(t, Suggest(SuggestInput{Output: []string{`Error: ENOENT: no such file or directory, open 'C:/NextServer/sites/shop/releases/abc1234/.next/BUILD_ID'`},
+	s = one(t, Suggest(SuggestInput{Output: []string{`Error: ENOENT: no such file or directory, open 'C:/WISP/sites/shop/releases/abc1234/.next/BUILD_ID'`},
 		Step: StepRelease, ReleasesDir: relRoot}), SuggestNotBuilt)
 	if s.Path != ".next/BUILD_ID" || !strings.HasPrefix(s.Message, "The release command expects .next/BUILD_ID") || !strings.Contains(s.Message, "no build command") {
 		t.Fatalf("%+v", s)
@@ -166,11 +166,11 @@ func TestSuggestNotBuilt(t *testing.T) {
 		line, step string
 	}{
 		"package":       {"Error: Cannot find module 'express'", StepHealth},
-		"node_modules":  {`Error: Cannot find module 'C:\NextServer\sites\shop\releases\abc1234\node_modules\sharp\lib\index.js'`, StepHealth},
+		"node_modules":  {`Error: Cannot find module 'C:\WISP\sites\shop\releases\abc1234\node_modules\sharp\lib\index.js'`, StepHealth},
 		"other folder":  {`Error: Cannot find module 'C:\Users\me\app\dist\index.js'`, StepHealth},
-		"other site":    {`Error: Cannot find module 'C:\NextServer\sites\shopping\releases\abc\dist\index.js'`, StepHealth},
-		"releases root": {`Error: ENOENT: no such file or directory, open 'C:\NextServer\sites\shop\releases\abc1234'`, StepHealth},
-		"during build":  {`Error: Cannot find module 'C:\NextServer\sites\shop\releases\abc1234\dist\gen.js'`, StepBuild},
+		"other site":    {`Error: Cannot find module 'C:\WISP\sites\shopping\releases\abc\dist\index.js'`, StepHealth},
+		"releases root": {`Error: ENOENT: no such file or directory, open 'C:\WISP\sites\shop\releases\abc1234'`, StepHealth},
+		"during build":  {`Error: Cannot find module 'C:\WISP\sites\shop\releases\abc1234\dist\gen.js'`, StepBuild},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if got := Suggest(SuggestInput{Output: []string{c.line}, Step: c.step, ReleasesDir: relRoot}); len(got) != 0 {

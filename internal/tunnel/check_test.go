@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/proxy"
+	"wisp/internal/proxy"
 )
 
 // checkWorld is a fake resolver and a TLS server standing in for
@@ -90,22 +90,22 @@ func TestCheckerIdentity(t *testing.T) {
 	// httptest's certificate is for example.com.
 	const host = "example.com"
 
-	// NextServer's proxy answers: passes.
+	// WISP's proxy answers: passes.
 	cw.serve(p)
 	if err := cw.c.Check(ctx, host); err != nil {
-		t.Fatalf("NextServer answered: %v", err)
+		t.Fatalf("WISP answered: %v", err)
 	}
-	// A site that answers 200 to everything: not NextServer.
+	// A site that answers 200 to everything: not WISP.
 	cw.serve(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "hello from another app") }))
-	wantCode(t, cw.c.Check(ctx, host), ProblemNotNextServer)
-	// Another NextServer (its own key): not this one.
+	wantCode(t, cw.c.Check(ctx, host), ProblemNotWISP)
+	// Another WISP (its own key): not this one.
 	cw.serve(proxy.New(proxy.Options{}))
-	wantCode(t, cw.c.Check(ctx, host), ProblemNotNextServer)
+	wantCode(t, cw.c.Check(ctx, host), ProblemNotWISP)
 	// An answer that echoes the token is not the HMAC.
 	cw.serve(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, strings.TrimPrefix(r.URL.Path, CheckPath))
 	}))
-	wantCode(t, cw.c.Check(ctx, host), ProblemNotNextServer)
+	wantCode(t, cw.c.Check(ctx, host), ProblemNotWISP)
 	// Cloudflare: tunnel not connected.
 	cw.serve(cfPage(530, "1033"))
 	wantCode(t, cw.c.Check(ctx, host), ProblemTunnelDown)

@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/docker"
-	"nextserver/internal/dockerimport"
+	"wisp/internal/docker"
+	"wisp/internal/dockerimport"
 )
 
 // Copying data out of Docker: the database through the container's own

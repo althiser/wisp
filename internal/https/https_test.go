@@ -22,13 +22,13 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/certstore"
-	"nextserver/internal/iis"
-	"nextserver/internal/proc"
-	"nextserver/internal/proc/proctest"
-	"nextserver/internal/proxy"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
+	"wisp/internal/certstore"
+	"wisp/internal/iis"
+	"wisp/internal/proc"
+	"wisp/internal/proc/proctest"
+	"wisp/internal/proxy"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
 )
 
 // ---- certificates ----
@@ -151,7 +151,7 @@ func newHarness(t *testing.T) *harness {
 	// certmagic's background attempts may still write lock files for a
 	// moment after Close, so this folder is removed on a best-effort basis
 	// rather than through t.TempDir (whose cleanup fails the test).
-	certs, err := os.MkdirTemp("", "nextserver-https-test-")
+	certs, err := os.MkdirTemp("", "wisp-https-test-")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +159,7 @@ func newHarness(t *testing.T) *harness {
 		time.Sleep(100 * time.Millisecond)
 		os.RemoveAll(certs)
 	})
-	m, err := New(Options{Store: st, Secrets: box, Proxy: h.px, CertsDir: certs, Commands: h.netsh, Program: `C:\NextServer\nextserver.exe`,
+	m, err := New(Options{Store: st, Secrets: box, Proxy: h.px, CertsDir: certs, Commands: h.netsh, Program: `C:\WISP\WISP.exe`,
 		Netsh: `C:\Windows\System32\netsh.exe`, SitesPort: func() int { return 8081 }, CertStore: h.cs,
 		Addresses:  func() []string { return []string{"127.0.0.1"} },
 		PortHolder: func(int) string { return h.holder },
@@ -295,7 +295,7 @@ func TestStoreSourceFollowsRenewals(t *testing.T) {
 		t.Fatalf("alerts after renewal = %+v", st.Alerts)
 	}
 
-	// The certificate disappears from the store and NextServer restarts.
+	// The certificate disappears from the store and WISP restarts.
 	h.cs.mu.Lock()
 	delete(h.cs.certs, newThumb)
 	delete(h.cs.certs, oldThumb)
@@ -400,7 +400,7 @@ func TestPortTakenNamesIIS(t *testing.T) {
 	if !errors.As(err, &he) || he.Kind != KindPortInUse {
 		t.Fatalf("err = %v", err)
 	}
-	want := "Port " + strconv.Itoa(port) + " is used by IIS site Default Web Site. Remove its HTTPS binding in IIS Manager, or give NextServer its own IP address."
+	want := "Port " + strconv.Itoa(port) + " is used by IIS site Default Web Site. Remove its HTTPS binding in IIS Manager, or give WISP its own IP address."
 	if he.Message != want || len(he.Problem.SSLBindings) != 1 {
 		t.Fatalf("message = %q (want %q), problem %+v", he.Message, want, he.Problem)
 	}
@@ -428,8 +428,8 @@ func TestEnableDisableFirewall(t *testing.T) {
 	ctx := context.Background()
 	port := h.enable(t)
 	calls := strings.Join(h.netsh.Calls(), "\n")
-	for _, want := range []string{"name=NextServer HTTPS dir=in action=allow protocol=TCP localport=" + strconv.Itoa(port),
-		"name=NextServer HTTP dir=in action=allow protocol=TCP localport=8081"} {
+	for _, want := range []string{"name=WISP HTTPS dir=in action=allow protocol=TCP localport=" + strconv.Itoa(port),
+		"name=WISP HTTP dir=in action=allow protocol=TCP localport=8081"} {
 		if !strings.Contains(calls, want) {
 			t.Errorf("calls lack %q:\n%s", want, calls)
 		}
@@ -443,7 +443,7 @@ func TestEnableDisableFirewall(t *testing.T) {
 	if st, err := h.m.Update(ctx, Patch{Enabled: &off}); err != nil || st.Enabled || st.Listening || st.Firewall.State != FirewallOff {
 		t.Fatalf("off: %+v %v", st, err)
 	}
-	if calls := h.netsh.Calls(); len(calls) != 2 || !strings.Contains(calls[0], "delete rule name=NextServer HTTPS") {
+	if calls := h.netsh.Calls(); len(calls) != 2 || !strings.Contains(calls[0], "delete rule name=WISP HTTPS") {
 		t.Fatalf("calls = %q", calls)
 	}
 	if _, err := net.DialTimeout("tcp", "127.0.0.1:"+strconv.Itoa(port), time.Second); err == nil {

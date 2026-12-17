@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/deploy"
-	"nextserver/internal/source"
-	"nextserver/internal/store"
+	"wisp/internal/deploy"
+	"wisp/internal/source"
+	"wisp/internal/store"
 )
 
 // DefaultFolderPollInterval is how often watched local folders are scanned
@@ -209,7 +209,7 @@ func (fw *folderWatcher) check(s store.Site) {
 			msg = se.Message
 		}
 		prev := w.err
-		w.err = fmt.Sprintf("%s NextServer tries again at %s.", strings.TrimSuffix(msg, "."), next.Local().Format("15:04"))
+		w.err = fmt.Sprintf("%s WISP tries again at %s.", strings.TrimSuffix(msg, "."), next.Local().Format("15:04"))
 		fw.mu.Unlock()
 		fw.e.log.Warn("folder auto-deploy check failed", "site", s.Name, "failures", w.failures, "err", err)
 		if prev != w.err {

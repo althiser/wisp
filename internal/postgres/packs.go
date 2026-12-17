@@ -309,4 +309,4 @@ func copyPlain(src, dst string) error {
 }
 
 // packMarker is written last into an unpacked pack's folder.
-const packMarker = ".nextserver-pack.json"
+const packMarker = ".wisp-pack.json"

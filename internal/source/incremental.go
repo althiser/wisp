@@ -129,7 +129,7 @@ func (g *GitHub) Fetch(ctx context.Context, rev Revision, dest string, opt Fetch
 }
 
 // archiveManifest is the plan's file list if the extracted archive holds
-// exactly the plan's files (else nil: NextServer's reading of the repo's
+// exactly the plan's files (else nil: WISP's reading of the repo's
 // .gitattributes differs from GitHub's, so later deploys download the
 // whole archive).
 func archiveManifest(plan *treePlan, rev Revision, dest string, st *ExtractStats) *TreeManifest {
@@ -322,11 +322,11 @@ func (g *GitHub) incremental(ctx context.Context, rev Revision, dest string, opt
 		return Result{}, why, err
 	}
 	if err := os.MkdirAll(dest, 0o755); err != nil {
-		return giveUp("", &Error{Code: CodeFetchFailed, Message: "NextServer could not write the new release folder.", Err: err})
+		return giveUp("", &Error{Code: CodeFetchFailed, Message: "WISP could not write the new release folder.", Err: err})
 	}
 	for _, d := range plan.dirs {
 		if err := os.MkdirAll(filepath.Join(dest, filepath.FromSlash(d)), 0o755); err != nil {
-			return giveUp("", &Error{Code: CodeFetchFailed, Message: "NextServer could not write the new release folder.", Err: err})
+			return giveUp("", &Error{Code: CodeFetchFailed, Message: "WISP could not write the new release folder.", Err: err})
 		}
 	}
 
@@ -390,7 +390,7 @@ func (g *GitHub) incremental(ctx context.Context, rev Revision, dest string, opt
 		return giveUp("", ctx.Err())
 	}
 	if writeErr != nil {
-		return giveUp("", &Error{Code: CodeFetchFailed, Message: "NextServer could not write the new release folder.", Err: writeErr})
+		return giveUp("", &Error{Code: CodeFetchFailed, Message: "WISP could not write the new release folder.", Err: writeErr})
 	}
 	if why := checkLimits(); why != "" {
 		return giveUp(why, nil)
@@ -449,7 +449,7 @@ func (g *GitHub) incremental(ctx context.Context, rev Revision, dest string, opt
 	if fetchErr != nil {
 		var we *writeError
 		if errors.As(fetchErr, &we) {
-			return giveUp("", &Error{Code: CodeFetchFailed, Message: "NextServer could not write the new release folder.", Err: we.err})
+			return giveUp("", &Error{Code: CodeFetchFailed, Message: "WISP could not write the new release folder.", Err: we.err})
 		}
 		return giveUp("a changed file could not be downloaded", nil)
 	}

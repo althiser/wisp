@@ -3,7 +3,7 @@ package api_test
 import (
 	"testing"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 func TestLiveFolderSetting(t *testing.T) {

@@ -23,10 +23,10 @@ import (
 // handshakes and an HTTP/2 request signed by the key in place. The
 // certificates and keys are deleted afterwards.
 //
-// Opt in with NEXTSERVER_LIVE_CERTSTORE=1.
+// Opt in with WISP_LIVE_CERTSTORE=1.
 func TestLiveNonExportableKey(t *testing.T) {
-	if os.Getenv("NEXTSERVER_LIVE_CERTSTORE") != "1" {
-		t.Skip("set NEXTSERVER_LIVE_CERTSTORE=1 to run")
+	if os.Getenv("WISP_LIVE_CERTSTORE") != "1" {
+		t.Skip("set WISP_LIVE_CERTSTORE=1 to run")
 	}
 	cases := []struct {
 		name string
@@ -39,7 +39,7 @@ func TestLiveNonExportableKey(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			host := fmt.Sprintf("nextserver-live-%s-%d.test", tc.name, time.Now().UnixNano()%1e6)
+			host := fmt.Sprintf("wisp-live-%s-%d.test", tc.name, time.Now().UnixNano()%1e6)
 			script := fmt.Sprintf(`$c = New-SelfSignedCertificate -DnsName '%s' -CertStoreLocation Cert:\CurrentUser\My -KeyExportPolicy NonExportable -NotAfter (Get-Date).AddDays(2) %s; $c.Thumbprint`, host, tc.args)
 			out, err := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", script).CombinedOutput()
 			if err != nil {

@@ -175,7 +175,7 @@ export function BackupPasswordSettings() {
           : "Settings (environment variables) are kept in backups only when they are encrypted with this password. Until you set one, backups leave the settings out."}
       </p>
       <form onSubmit={save} noValidate className="flex flex-col gap-4">
-        <input type="text" autoComplete="username" value="nextserver-backups" readOnly hidden />
+        <input type="text" autoComplete="username" value="wisp-backups" readOnly hidden />
         <Field label="Backup password" hint={`At least ${min} characters.`} error={error} className="max-w-sm">
           {(p) => (
             <PasswordInput
@@ -204,7 +204,7 @@ export function BackupPasswordSettings() {
       </form>
       <div className="flex flex-col gap-2 text-[13.5px]">
         <p className="font-medium text-text">
-          Keep this password somewhere safe. If it's lost, the settings in backups made with it can't be recovered, and NextServer can't reset it.
+          Keep this password somewhere safe. If it's lost, the settings in backups made with it can't be recovered, and WISP can't reset it.
         </p>
         {pw.set && <p className="text-muted">A new password is used for new backups only. Restoring an older backup asks for the password it was made with.</p>}
       </div>
@@ -340,7 +340,7 @@ export function RestoreSiteFromFile() {
       <form onSubmit={read} noValidate className="flex flex-col gap-4">
         <Field
           label="Backup file"
-          hint={"A .nsbackup file on this PC or in a network folder, like \\\\nas\\backups\\nextserver-shop-20261115T030000Z.nsbackup."}
+          hint={"A .nsbackup file on this PC or in a network folder, like \\\\nas\\backups\\wisp-shop-20261115T030000Z.nsbackup."}
           error={errors.path}
         >
           {(p) => (

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Builds bin\nextserver.exe; with -Test also runs go vet and go test.
+  Builds bin\WISP.exe; with -Test also runs go vet and go test.
 
 .DESCRIPTION
   Requires go on PATH (and pnpm or npm when -Web is passed).
@@ -24,7 +24,7 @@
   (ignored when -Version is passed).
 
 .PARAMETER Version
-  Version string embedded in the binary (nextserver version) and in its
+  Version string embedded in the binary (WISP.exe version) and in its
   Windows file details.
 #>
 [CmdletBinding()]
@@ -56,13 +56,13 @@ if (-not $Version) {
 }
 
 # Publisher shown in the exe's file details (CompanyName, LegalCopyright).
-$Publisher = 'NextServer'
-# Build-time tool that turns cmd\nextserver\winres\winres.json into a .syso;
+$Publisher = 'WISP'
+# Build-time tool that turns cmd\wisp\winres\winres.json into a .syso;
 # run with "go run", so it is not a dependency in go.mod.
 $GoWinres = 'github.com/tc-hib/go-winres@v0.3.3'
 
 $saved = @{}
-$touched = 'GOROOT', 'GOPATH', 'GOMODCACHE', 'GOCACHE', 'GOENV', 'GOTOOLCHAIN', 'PATH', 'CGO_ENABLED', 'GOOS', 'GOARCH', 'NEXTSERVER_LIVE_TESTS'
+$touched = 'GOROOT', 'GOPATH', 'GOMODCACHE', 'GOCACHE', 'GOENV', 'GOTOOLCHAIN', 'PATH', 'CGO_ENABLED', 'GOOS', 'GOARCH', 'WISP_LIVE_TESTS'
 foreach ($name in $touched) { $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 
 # Native tools write progress to stderr. Windows PowerShell turns that into
@@ -104,20 +104,22 @@ function Build-Web([string]$WebDir) {
     return $dist
 }
 
-# Writes cmd\nextserver\rsrc_windows_amd64.syso (version details and
-# manifest) from winres\winres.json, filled in with this build's version.
+# Writes cmd\wisp\rsrc_windows_amd64.syso (app icon, version details
+# and manifest) from winres\winres.json, filled in with this build's version.
 function Build-Resources([string]$CmdDir) {
     $syso = Join-Path $CmdDir 'rsrc_windows_amd64.syso'
     if (Test-Path $syso) { Remove-Item -Force $syso }
     $m = [regex]::Match($Version, '^\D*(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.(\d+))?')
     if (-not $m.Success) { throw "-Version $Version does not start with a number" }
     $numeric = (1..4 | ForEach-Object { if ($m.Groups[$_].Success) { [int]$m.Groups[$_].Value } else { 0 } }) -join '.'
-    $json = [IO.File]::ReadAllText((Join-Path $CmdDir 'winres\winres.json'))
+    $resourceDir = Join-Path $CmdDir 'winres'
+    $json = [IO.File]::ReadAllText((Join-Path $resourceDir 'winres.json'))
     $build = "Built $BuildTime"
     if ($Commit) { $build += ", commit $Commit" }
     $values = @{ version = $Version; numeric = $numeric; year = (Get-Date).Year; publisher = $Publisher; build = $build }
     foreach ($k in $values.Keys) { $json = $json.Replace("{{$k}}", ($values[$k] -replace '[\\"]', '\$0')) }
-    $tmp = Join-Path ([IO.Path]::GetTempPath()) ("nextserver-winres-" + [guid]::NewGuid().ToString('N') + '.json')
+    # go-winres resolves the icon path relative to the input JSON.
+    $tmp = Join-Path $resourceDir (".winres-" + [guid]::NewGuid().ToString('N') + '.json')
     [IO.File]::WriteAllText($tmp, $json, (New-Object Text.UTF8Encoding $false))
     try {
         Write-Host "go-winres -> $syso (file version $numeric)"
@@ -137,7 +139,7 @@ try {
     $env:GOARCH = 'amd64'
 
     # Build stamp: development builds share a version string, so the
-    # NextServer window compares build time (and commit) to tell an update
+    # WISP window compares build time (and commit) to tell an update
     # from the installed build.
     $BuildTime = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
     $Commit = ''
@@ -163,26 +165,30 @@ try {
 
     $bin = Join-Path $root 'bin'
     New-Item -ItemType Directory -Force -Path $bin | Out-Null
-    $out = Join-Path $bin 'nextserver.exe'
+    $out = Join-Path $bin 'WISP.exe'
     $embedDir = Join-Path $root 'internal\webui\dist'
     $backup = $null
     try {
         if ($Web) {
             $dist = Build-Web (Join-Path $root 'web')
             # Keep the placeholder aside, put the real bundle in its place.
-            $backup = Join-Path ([IO.Path]::GetTempPath()) ("nextserver-webui-" + [guid]::NewGuid().ToString('N'))
+            $backup = Join-Path ([IO.Path]::GetTempPath()) ("wisp-webui-" + [guid]::NewGuid().ToString('N'))
             Copy-Item -Recurse -Force $embedDir $backup
             Get-ChildItem -Force $embedDir | Where-Object { $_.Name -ne '.gitignore' } | Remove-Item -Recurse -Force
             Copy-Item -Recurse -Force (Join-Path $dist '*') $embedDir
             Write-Host "embedded UI from $dist"
         }
-        Build-Resources (Join-Path $root 'cmd\nextserver')
+        Build-Resources (Join-Path $root 'cmd\wisp')
         Write-Host "go build -> $out (version $Version, built $BuildTime, commit $Commit)"
         # Intentionally omit "-s -w": stripping Go symbol tables frequently triggers
         # Windows Defender ML false positives (e.g. Trojan:Win32/Bearfoos.A!ml).
         $ldFlags = "-X main.version=$Version -X main.buildTime=$BuildTime -X main.commit=$Commit"
         if ($ReleaseRepo) { $ldFlags += " -X main.releaseRepo=$ReleaseRepo" }
-        Invoke-Go @('build', '-trimpath', '-ldflags', $ldFlags, '-o', $out, './cmd/nextserver')
+        if ($env:WISP_GITHUB_APP_SLUG) {
+            if ($env:WISP_GITHUB_APP_SLUG -notmatch '^[a-zA-Z0-9-]+$') { throw 'Invalid WISP_GITHUB_APP_SLUG' }
+            $ldFlags += " -X wisp/internal/github.AppSlug=$env:WISP_GITHUB_APP_SLUG"
+        }
+        Invoke-Go @('build', '-trimpath', '-ldflags', $ldFlags, '-o', $out, './cmd/wisp')
     }
     finally {
         if ($backup) {
@@ -194,7 +200,7 @@ try {
     }
 
     if ($Test) {
-        if ($Live) { $env:NEXTSERVER_LIVE_TESTS = '1' }
+        if ($Live) { $env:WISP_LIVE_TESTS = '1' }
         Write-Host 'go vet ./...'
         Invoke-Go @('vet', './...')
         Write-Host 'go test ./...'

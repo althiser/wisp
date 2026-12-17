@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"nextserver/internal/dotenv"
+	"wisp/internal/dotenv"
 )
 
 // A Create React App project (react-scripts 3, webpack 4) is a static site:
@@ -101,7 +101,7 @@ func TestWorkspaceCreateReactApp(t *testing.T) {
 }
 
 // Example files of the app and the workspace top are both read; names the
-// project's own .env files set, and names NextServer sets, are not needed.
+// project's own .env files set, and names WISP sets, are not needed.
 func TestEnvNeeded(t *testing.T) {
 	dir := write(t, t.TempDir(), map[string]string{
 		"package.json":                    `{"name":"top","workspaces":["apps/*"]}`,

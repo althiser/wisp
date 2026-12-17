@@ -14,11 +14,11 @@ import (
 	"time"
 )
 
-// OfficialAPI is Cloudflare's API. Every API call NextServer makes goes
+// OfficialAPI is Cloudflare's API. Every API call WISP makes goes
 // there, over HTTPS with certificate verification.
 const OfficialAPI = "https://api.cloudflare.com/client/v4"
 
-// API is the part of Cloudflare's API NextServer uses, with one token (an
+// API is the part of Cloudflare's API WISP uses, with one token (an
 // API token, or the token inside a sign-in certificate). Tests use a fake
 // server through NewClient.
 type API interface {
@@ -314,9 +314,9 @@ func (c *Client) CreateCNAME(ctx context.Context, zoneID, name, target string) (
 	return DNSRecord(r), err
 }
 
-// RecordComment marks the records NextServer creates (for people looking
+// RecordComment marks the records WISP creates (for people looking
 // at the zone; ownership is decided by the stored record ID, not this).
-const RecordComment = "managed by NextServer"
+const RecordComment = "managed by WISP"
 
 // DeleteRecord implements API.
 func (c *Client) DeleteRecord(ctx context.Context, zoneID, recordID string) error {
@@ -330,7 +330,7 @@ func (c *Client) DeleteRecord(ctx context.Context, zoneID, recordID string) erro
 // error (400); nothing is ever created.
 func (c *Client) CanEditDNS(ctx context.Context, zoneID string) error {
 	_, err := c.do(ctx, http.MethodPost, "/zones/"+url.PathEscape(zoneID)+"/dns_records", map[string]any{
-		"type": "NEXTSERVER-PERMISSION-CHECK", "name": "", "content": "",
+		"type": "WISP-PERMISSION-CHECK", "name": "", "content": "",
 	}, nil)
 	var ae *APIError
 	switch {

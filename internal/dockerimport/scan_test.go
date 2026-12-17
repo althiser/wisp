@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/docker"
+	"wisp/internal/docker"
 )
 
 // ---------- scenarios ----------
@@ -183,8 +183,8 @@ func withDB(e *env, project, image string, env []string, pg *pgFake) docker.Cont
 func TestS9FixturePlan(t *testing.T) {
 	e := newEnv()
 	s9Fixture(t, e)
-	p := e.plan(t, "nextserver-s9")
-	if p.Verdict != VerdictImportable || p.Name != "nextserver-s9" {
+	p := e.plan(t, "wisp-s9")
+	if p.Verdict != VerdictImportable || p.Name != "wisp-s9" {
 		t.Fatalf("verdict %s %q, name %q", p.Verdict, p.Reason, p.Name)
 	}
 	if p.Web == nil || p.Web.Service != "app" || p.Web.Command != "node server.js" || p.Web.CommandFrom != "image" || p.Web.RestartPolicy != "unless-stopped" {
@@ -225,21 +225,21 @@ func TestS9FixturePlan(t *testing.T) {
 		t.Fatalf("domains %v", hosts)
 	}
 	db := p.Database
-	if db == nil || db.Container != "nextserver-s9-db-1" || db.Name != "s9app" || db.User != "app" || db.SettingUser != "app" ||
+	if db == nil || db.Container != "wisp-s9-db-1" || db.Name != "s9app" || db.User != "app" || db.SettingUser != "app" ||
 		db.Host != "db" || db.ServerVersion != "16.14 (Debian 16.14-1.pgdg120+1)" || db.ServerMajor != 16 || db.ManagedMajor != 18 ||
 		db.SizeBytes != 48000000 || !reflect.DeepEqual(db.Extensions, []string{"pgcrypto", "plpgsql"}) || len(db.MissingInBuild) != 0 ||
 		db.Verdict != DBOK || db.Shared {
 		t.Fatalf("database %+v", db)
 	}
-	if !reflect.DeepEqual(e.dk.execs, []string{"nextserver-s9-db-1: postgres --version", "nextserver-s9-db-1: psql (server version)",
-		"nextserver-s9-db-1: psql (databases)", "nextserver-s9-db-1: psql (extensions)"}) {
+	if !reflect.DeepEqual(e.dk.execs, []string{"wisp-s9-db-1: postgres --version", "wisp-s9-db-1: psql (server version)",
+		"wisp-s9-db-1: psql (databases)", "wisp-s9-db-1: psql (extensions)"}) {
 		t.Fatalf("execs %v", e.dk.execs)
 	}
-	if len(p.Volumes) != 1 || p.Volumes[0].Name != "nextserver-s9_s9-uploads" || p.Volumes[0].SizeBytes != 24576 || !p.Volumes[0].Copy ||
+	if len(p.Volumes) != 1 || p.Volumes[0].Name != "wisp-s9_s9-uploads" || p.Volumes[0].SizeBytes != 24576 || !p.Volumes[0].Copy ||
 		p.Volumes[0].Destination != "/app/uploads" || p.Volumes[0].ContainerID != p.Web.ContainerID {
 		t.Fatalf("volumes %+v", p.Volumes)
 	}
-	if got := stopNames(p); !reflect.DeepEqual(got, []string{"nextserver-s9-app-1/web/unless-stopped", "nextserver-s9-db-1/database/unless-stopped"}) {
+	if got := stopNames(p); !reflect.DeepEqual(got, []string{"wisp-s9-app-1/web/unless-stopped", "wisp-s9-db-1/database/unless-stopped"}) {
 		t.Fatalf("stop %v", got)
 	}
 	if p.Redis != nil || len(p.Background) != 0 || p.Release != nil || len(p.Missing) != 0 {
@@ -275,8 +275,8 @@ func TestShopTwoComposeFiles(t *testing.T) {
 		{"UPLOAD_DIR", "replaced", "storage_path", "path", "volume"},
 		{"SEARCH_URL", "attention", "", "", "container_host"},
 		{"PAYMENTS_API", "attention", "", "", "unknown_host"},
-		{"PORT", "dropped", "", "", "set_by_nextserver"},
-		{"HOST", "dropped", "", "", "set_by_nextserver"},
+		{"PORT", "dropped", "", "", "set_by_wisp"},
+		{"HOST", "dropped", "", "", "set_by_wisp"},
 		{"STRIPE_SECRET_KEY", "kept", "", "", ""},
 		{"NEXT_PUBLIC_SITE_URL", "kept", "", "", ""},
 		{"PATH", "dropped", "", "", "image_default"},
@@ -495,7 +495,7 @@ func TestOverview(t *testing.T) {
 	for _, p := range ov.Projects {
 		got[p.Project] = string(p.Verdict) + "/" + p.Web
 	}
-	want := map[string]string{"nextserver-s9": "importable/app", "shop": "importable/web", "blog": "importable/web",
+	want := map[string]string{"wisp-s9": "importable/app", "shop": "importable/web", "blog": "importable/web",
 		"notes": "importable/web", "infra": "cannot_import/", "api": "needs_repo/api"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got  %v\nwant %v", got, want)
@@ -523,7 +523,7 @@ func TestValuesAndChangedSinceReview(t *testing.T) {
 	e := newEnv()
 	s9Fixture(t, e)
 	s := e.scanner(t)
-	p := e.plan(t, "nextserver-s9")
+	p := e.plan(t, "wisp-s9")
 	v, err := s.Values(context.Background(), p)
 	if err != nil {
 		t.Fatal(err)

@@ -1,9 +1,9 @@
-// Package proc is the single boundary through which NextServer runs anything
+// Package proc is the single boundary through which WISP runs anything
 // that touches site code: installs, builds, release commands and the site
 // processes themselves.
 //
 // Callers depend on the [Runner] interface, never on a concrete launcher.
-// In console mode ("nextserver run") the [Direct] runner starts processes as
+// In console mode ("wisp run") the [Direct] runner starts processes as
 // the current user. In service mode a worker-backed Runner (a later
 // milestone: a per-site worker service on a virtual account, spike S8) will
 // satisfy the same interface; [Spec.Site] exists so it can route each start
@@ -16,7 +16,7 @@
 // orphans would otherwise hold the port and the output pipes), and only then
 // does the process count as done.
 //
-// Children never inherit NextServer's environment. Build it with
+// Children never inherit WISP's environment. Build it with
 // [BuildEnv] (from-scratch environment per spike S1: SystemRoot, PATH with
 // the Node and pnpm folders, redirected USERPROFILE/APPDATA/LOCALAPPDATA/
 // TEMP/TMP, per-site pnpm and npm folders, NEXT_TELEMETRY_DISABLED=1, then

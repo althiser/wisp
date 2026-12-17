@@ -13,7 +13,7 @@ import { useAction } from "../lib/useAction";
 
 const stateLabel: Record<RequirementState, string> = {
   ready: "Ready",
-  provide: "NextServer can provide it",
+  provide: "WISP can provide it",
   install: "Install on this server",
   another_server: "Use another server",
   cant_run: "Can't run on Windows",
@@ -95,7 +95,7 @@ function WingetInstall({ line, onDone }: { line: RequirementLine; onDone?: () =>
       )}
       {asked && !run && (
         <div className="flex flex-col gap-2 rounded-control border border-line bg-subtle px-3 py-2.5">
-          <p className="text-[13px] text-muted">NextServer will run, as the service:</p>
+          <p className="text-[13px] text-muted">WISP will run, as the service:</p>
           <code className="break-all font-mono text-[12.5px]">{a.command}</code>
           <div className="flex gap-2">
             <Button size="sm" variant="primary" busy={act.busy === "install"} onClick={() => void start()}>

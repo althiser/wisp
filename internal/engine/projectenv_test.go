@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/deploy"
+	"wisp/internal/deploy"
 )
 
 // A folder site: the example file's variables appear in the site with

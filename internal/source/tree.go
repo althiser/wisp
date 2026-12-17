@@ -199,9 +199,9 @@ func planTree(entries []treeEntry, attrs map[string][]byte, lim ExtractLimits) (
 	}
 	switch {
 	case len(p.files) > lim.MaxFiles:
-		return nil, &Error{Code: CodeFetchFailed, Message: fmt.Sprintf("The repo has more than %s files, the most NextServer accepts.", countText(lim.MaxFiles))}
+		return nil, &Error{Code: CodeFetchFailed, Message: fmt.Sprintf("The repo has more than %s files, the most WISP accepts.", countText(lim.MaxFiles))}
 	case p.total > lim.MaxBytes:
-		return nil, &Error{Code: CodeFetchFailed, Message: fmt.Sprintf("The repo is %s, larger than NextServer allows (%s).", SizeText(p.total), SizeText(lim.MaxBytes))}
+		return nil, &Error{Code: CodeFetchFailed, Message: fmt.Sprintf("The repo is %s, larger than WISP allows (%s).", SizeText(p.total), SizeText(lim.MaxBytes))}
 	case submodules:
 		return nil, (&ExtractStats{Gitmodules: []string{".gitmodules"}}).Refusal()
 	case lfs:
@@ -378,7 +378,7 @@ type TreeFile struct {
 // kept: next to it, like ManifestPath.
 func TreeManifestPath(folder string) string { return strings.TrimRight(folder, `\/`) + ".tree" }
 
-const treeManifestVersion = "nextserver-tree 1"
+const treeManifestVersion = "wisp-tree 1"
 
 // WriteTreeManifest saves m (gzip-compressed JSON).
 func WriteTreeManifest(p string, m *TreeManifest) error {

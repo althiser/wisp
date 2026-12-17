@@ -14,18 +14,18 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // Environment of the opt-in live test against the real Cloudflare.
 const (
-	EnvLiveToken    = "NEXTSERVER_TEST_CF_API_TOKEN" // Tunnel: Edit, DNS: Edit, Zone: Read
-	EnvLiveZone     = "NEXTSERVER_TEST_CF_ZONE"      // example.com
-	EnvLiveHostname = "NEXTSERVER_TEST_CF_HOSTNAME"  // a name in the zone with no DNS record
+	EnvLiveToken    = "WISP_TEST_CF_API_TOKEN" // Tunnel: Edit, DNS: Edit, Zone: Read
+	EnvLiveZone     = "WISP_TEST_CF_ZONE"      // example.com
+	EnvLiveHostname = "WISP_TEST_CF_HOSTNAME"  // a name in the zone with no DNS record
 )
 
 func projectRoot(t *testing.T) string {
@@ -58,7 +58,7 @@ func TestLiveTokenTunnel(t *testing.T) {
 	ctx := context.Background()
 
 	// The local site: records the Host header of each request by path.
-	marker := "/nextserver-live-" + randHex(6)
+	marker := "/wisp-live-" + randHex(6)
 	var mu sync.Mutex
 	seen := map[string]string{}
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -69,7 +69,7 @@ func TestLiveTokenTunnel(t *testing.T) {
 		mu.Lock()
 		seen[r.URL.Path] = r.Host
 		mu.Unlock()
-		io.WriteString(w, "NextServer live tunnel test\n")
+		io.WriteString(w, "WISP live tunnel test\n")
 	})}
 	go origin.Serve(ln)
 	defer origin.Close()
@@ -200,12 +200,12 @@ func waitLive(t *testing.T, what string, d time.Duration, cond func() bool) {
 }
 
 // TestLiveSignInLink starts the real cloudflared's browser sign-in the way
-// NextServer does (HOME in its own folder, no cmd.exe on PATH) and checks
+// WISP does (HOME in its own folder, no cmd.exe on PATH) and checks
 // that the link is captured and no browser was opened, then cancels it.
 // Nothing is authorised and no account is needed; the link expires unused.
 func TestLiveSignInLink(t *testing.T) {
-	if os.Getenv("NEXTSERVER_LIVE_TESTS") != "1" {
-		t.Skip("set NEXTSERVER_LIVE_TESTS=1 to start (and cancel) a real cloudflared sign-in; no account needed")
+	if os.Getenv("WISP_LIVE_TESTS") != "1" {
+		t.Skip("set WISP_LIVE_TESTS=1 to start (and cancel) a real cloudflared sign-in; no account needed")
 	}
 	ctx := context.Background()
 	cache := filepath.Join(projectRoot(t), ".cache", "live-tools")

@@ -3,7 +3,7 @@ package apitest
 import (
 	"context"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 func (f *Fake) UpdateStatus(context.Context) (api.UpdateStatus, error) {
@@ -23,5 +23,5 @@ func (f *Fake) CheckUpdate(context.Context) (api.UpdateStatus, error) {
 }
 
 func (f *Fake) InstallUpdate(context.Context) (api.UpdateStatus, error) {
-	return api.UpdateStatus{}, api.NewError(409, api.CodeInvalidState, "NextServer is already up to date.")
+	return api.UpdateStatus{}, api.NewError(409, api.CodeInvalidState, "WISP is already up to date.")
 }

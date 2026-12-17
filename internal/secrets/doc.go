@@ -2,7 +2,7 @@
 // passwords) with AES-256-GCM under one 32-byte data key.
 //
 // The data key is generated once and stored in data/secrets.key wrapped by
-// Windows DPAPI in the scope of the account NextServer runs as (never
+// Windows DPAPI in the scope of the account WISP runs as (never
 // CRYPTPROTECT_LOCAL_MACHINE, which any local user could unwrap). The key
 // file is created with a protected DACL granting only that account, SYSTEM
 // and Administrators, and is put in place with an atomic rename so two

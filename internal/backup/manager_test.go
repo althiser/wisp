@@ -21,9 +21,9 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
+	"wisp/internal/paths"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
 )
 
 // ---- fakes -------------------------------------------------------------
@@ -420,7 +420,7 @@ func TestBackupHoldsEveryPart(t *testing.T) {
 	}
 	file := filepath.Join(h.dest, want)
 	mf := readManifest(t, file)
-	if mf.Site != "shop" || mf.Version != archiveVersion || mf.NextServer != "0.1.0" || mf.Postgres != "18.7.0" || mf.Redis != "8.10.3" ||
+	if mf.Site != "shop" || mf.Version != archiveVersion || mf.WISP != "0.1.0" || mf.Postgres != "18.7.0" || mf.Redis != "8.10.3" ||
 		mf.Database != "shop" || mf.KeyID == "" || len(mf.Storage) != 2 || !slices.Contains(mf.Folders, "empty") || mf.Kind != KindManual {
 		t.Fatalf("manifest %+v", mf)
 	}
@@ -729,10 +729,10 @@ func TestRetentionOnlyTouchesOwnFiles(t *testing.T) {
 	b, _ := os.ReadFile(filepath.Join(h.dest, blogFile))
 	os.WriteFile(filepath.Join(h.dest, renamed), b, 0o600)
 	foreign := map[string]string{
-		"nextserver-shop-20260601T030000Z.nsbackup.partial": "partial",
-		"nextserver-shop-2026-06-01.nsbackup":               "other shape",
+		"wisp-shop-20260601T030000Z.nsbackup.partial": "partial",
+		"wisp-shop-2026-06-01.nsbackup":               "other shape",
 		"important.nsbackup":                                "user file",
-		"NEXTSERVER-SHOP-20260601T020000Z.NSBACKUP":         "case",
+		"WISP-SHOP-20260601T020000Z.NSBACKUP":         "case",
 		SiteFileName("shop", day(4).Add(time.Hour)):         "not a zip",
 		FileName("shop", day(2).Add(time.Hour)):             "legacy without sidecar",
 	}
@@ -778,32 +778,32 @@ func TestRetentionOnlyTouchesOwnFiles(t *testing.T) {
 
 func TestFileNames(t *testing.T) {
 	ts := time.Date(2026, 11, 14, 9, 30, 12, 512, time.FixedZone("x", 3600))
-	if n := FileName("shop_db", ts); n != "nextserver-shop_db-20261114T083012Z.dump" {
+	if n := FileName("shop_db", ts); n != "wisp-shop_db-20261114T083012Z.dump" {
 		t.Fatalf("name %s", n)
 	}
-	if n := SiteFileName("my-shop", ts); n != "nextserver-my-shop-20261114T083012Z.nsbackup" {
+	if n := SiteFileName("my-shop", ts); n != "wisp-my-shop-20261114T083012Z.nsbackup" {
 		t.Fatalf("site name %s", n)
 	}
-	if _, ok := parseSiteFileName("my", "nextserver-my-shop-20261114T083012Z.nsbackup"); ok {
+	if _, ok := parseSiteFileName("my", "wisp-my-shop-20261114T083012Z.nsbackup"); ok {
 		t.Error("my matched my-shop's file")
 	}
-	if site, _, ok := parseAnySiteFileName("nextserver-my-shop-20261114T083012Z.nsbackup"); !ok || site != "my-shop" {
+	if site, _, ok := parseAnySiteFileName("wisp-my-shop-20261114T083012Z.nsbackup"); !ok || site != "my-shop" {
 		t.Errorf("any: %q %v", site, ok)
 	}
-	for _, bad := range []string{`..\nextserver-shop-20261114T083012Z.nsbackup`, "nextserver--20261114T083012Z.nsbackup", "nextserver-Shop-20261114T083012Z.nsbackup", "nextserver-shop-20261114T083012Z.nsbackupx"} {
+	for _, bad := range []string{`..\wisp-shop-20261114T083012Z.nsbackup`, "wisp--20261114T083012Z.nsbackup", "wisp-Shop-20261114T083012Z.nsbackup", "wisp-shop-20261114T083012Z.nsbackupx"} {
 		if _, _, ok := parseAnySiteFileName(bad); ok {
 			t.Errorf("accepted %q", bad)
 		}
 	}
-	good := "nextserver-shop-20261114T083012Z.dump"
+	good := "wisp-shop-20261114T083012Z.dump"
 	if !ValidFileName("shop", good) {
 		t.Error("good name refused")
 	}
 	for _, bad := range []string{
-		`..\nextserver-shop-20261114T083012Z.dump`,
-		"nextserver-shop-20261114T083012Z.dump.json",
-		"nextserver-shop-20261114T253012Z.dump",
-		"nextserver-shop_x-20261114T083012Z.dump",
+		`..\wisp-shop-20261114T083012Z.dump`,
+		"wisp-shop-20261114T083012Z.dump.json",
+		"wisp-shop-20261114T253012Z.dump",
+		"wisp-shop_x-20261114T083012Z.dump",
 		"",
 	} {
 		if ValidFileName("shop", bad) {
@@ -1250,9 +1250,9 @@ func TestSigninNeverLeaks(t *testing.T) {
 			t.Fatalf("password stored in the clear under %s", k)
 		}
 	}
-	dest := `\\127.0.0.1\nextserver-no-such-share`
+	dest := `\\127.0.0.1\wisp-no-such-share`
 	h.m.SetOverride(ctx, "shop", Override{Destination: &dest}, nil)
-	res := h.m.TestDestination(ctx, `\\127.0.0.1\nextserver-no-such-share\x`)
+	res := h.m.TestDestination(ctx, `\\127.0.0.1\wisp-no-such-share\x`)
 	h.runJob(t, &job{site: "shop", kind: KindManual})
 	h.net.err = &NetError{Op: "connect", Code: errLogonFailure}
 	res2 := h.m.TestDestination(ctx, dest)

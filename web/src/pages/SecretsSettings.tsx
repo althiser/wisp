@@ -141,7 +141,7 @@ function ExportDialog({ open, onClose }: { open: boolean; onClose: () => void })
           ) : (
             <Skeleton className="h-16" />
           )}
-          <input type="text" autoComplete="username" value="nextserver-secrets" readOnly hidden />
+          <input type="text" autoComplete="username" value="wisp-secrets" readOnly hidden />
           <Field
             label="Passphrase"
             error={errors.pass}
@@ -314,7 +314,7 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
             void run("preview");
           }}
         >
-          <input type="text" autoComplete="username" value="nextserver-secrets" readOnly hidden />
+          <input type="text" autoComplete="username" value="wisp-secrets" readOnly hidden />
           <Field label="File" error={errors.file}>
             {(p) => (
               <input

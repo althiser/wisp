@@ -11,9 +11,9 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/dotenv"
-	"nextserver/internal/proc"
-	"nextserver/internal/tools"
+	"wisp/internal/dotenv"
+	"wisp/internal/proc"
+	"wisp/internal/tools"
 )
 
 // Type is how a site runs. The values match store.SiteType and docs/api.md.
@@ -104,14 +104,14 @@ type Result struct {
 	BuildCommandFrom    string
 	PackageBuildCommand string
 	StartCommand        string // "" for static
-	OutputDir      string // static only
-	HealthPath     string
+	OutputDir           string // static only
+	HealthPath          string
 
 	// EnvKeys are the names listed in the project's example files (app
 	// folder and source top, sorted); EnvExample is the example file the
 	// environment page mirrors (nil when there is none); EnvNeeded are its
 	// names the site must set itself (not in the project's own .env files
-	// in the app folder, not set by NextServer), in form order.
+	// in the app folder, not set by WISP), in form order.
 	EnvKeys    []string
 	EnvExample *EnvExample
 	EnvNeeded  []string
@@ -300,7 +300,7 @@ func DetectFS(fsys FS, srcDir, rootDir string, ov Overrides) (Result, error) {
 		if rd != "" {
 			where = rd
 		}
-		res.add(ProblemNoPackageJSON, true, fmt.Sprintf("There is no package.json in %s, so NextServer can't tell how to build this site.", where))
+		res.add(ProblemNoPackageJSON, true, fmt.Sprintf("There is no package.json in %s, so WISP can't tell how to build this site.", where))
 		return res, nil
 	case err != nil && strings.HasPrefix(err.Error(), "parse package.json"):
 		res.add(ProblemNoPackageJSON, true, "package.json is not valid JSON.")
@@ -383,10 +383,10 @@ func detectPackageManager(fsys FS, res *Result, dir, srcDir string, pkg *package
 	hasPnpm, hasNpm := lock("pnpm-lock.yaml"), lock("package-lock.json") || lock("npm-shrinkwrap.json")
 	switch {
 	case pmName == "yarn" || (lock("yarn.lock") && !hasPnpm && !hasNpm):
-		res.add(ProblemYarn, true, "This project uses Yarn, which NextServer doesn't support yet; use pnpm or npm instead.")
+		res.add(ProblemYarn, true, "This project uses Yarn, which WISP doesn't support yet; use pnpm or npm instead.")
 		return false
 	case pmName == "bun" || ((lock("bun.lock") || lock("bun.lockb")) && !hasPnpm && !hasNpm):
-		res.add(ProblemBun, true, "This project uses Bun, which NextServer doesn't support yet; use pnpm or npm instead.")
+		res.add(ProblemBun, true, "This project uses Bun, which WISP doesn't support yet; use pnpm or npm instead.")
 		return false
 	}
 	// A monorepo keeps its lockfile at the repository top; pnpm finds it
@@ -400,7 +400,7 @@ func detectPackageManager(fsys FS, res *Result, dir, srcDir string, pkg *package
 		pm, err = detectPM(fsys, dir)
 	}
 	if err != nil {
-		res.add(ProblemPackageManager, true, "The packageManager field in package.json is not a pnpm or npm version NextServer can use.")
+		res.add(ProblemPackageManager, true, "The packageManager field in package.json is not a pnpm or npm version WISP can use.")
 		return false
 	}
 	res.PackageManager, res.PackageManagerVersion, res.PackageManagerFrom = pm.Name, pm.Version, pm.Source
@@ -557,7 +557,7 @@ func detectCommands(fsys FS, res *Result, dir string, pkg *packageJSON, ov Overr
 		}
 		if inv, err := planStart(fsys, dir, dir, res.StartCommand, 0); err == nil && inv.Degraded {
 			res.add(ProblemStartViaPM, false, fmt.Sprintf(
-				"The start command is not a plain node command, so NextServer runs it through %s and stopping the site may cut requests off.", inv.Wrapper()))
+				"The start command is not a plain node command, so WISP runs it through %s and stopping the site may cut requests off.", inv.Wrapper()))
 		}
 	}
 }
@@ -786,7 +786,7 @@ func envFileKeys(fsys FS, names []string, dirs ...string) []string {
 // neededEnv returns the names of the example that a site must set itself:
 // not set by the project's own env files in dir (.env, .env.production,
 // .env.local, .env.production.local, which Next.js, Vite and dotenv load)
-// and not provided by NextServer (PORT, NODE_ENV, HOSTNAME, its reserved
+// and not provided by WISP (PORT, NODE_ENV, HOSTNAME, its reserved
 // names).
 func neededEnv(fsys FS, x *EnvExample, dir string) []string {
 	own := map[string]bool{}
@@ -802,7 +802,7 @@ func neededEnv(fsys FS, x *EnvExample, dir string) []string {
 	return out
 }
 
-// ProvidedEnv reports whether NextServer sets k for every site, so a
+// ProvidedEnv reports whether WISP sets k for every site, so a
 // project's example file listing it does not mean the site must set it.
 func ProvidedEnv(k string) bool {
 	switch strings.ToUpper(k) {
@@ -910,4 +910,3 @@ func hasStaticHTML(fsys FS, dir string, ov Overrides) (bool, string) {
 	}
 	return false, ""
 }
-

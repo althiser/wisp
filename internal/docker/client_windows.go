@@ -24,7 +24,7 @@ import (
 
 // Engine pipes Docker Desktop creates. The Windows-containers pipe
 // (dockerDesktopWindowsEngine) is never tried: it answers HTTP 500 while
-// Windows containers are switched off (S9 check 1a), and NextServer does not
+// Windows containers are switched off (S9 check 1a), and WISP does not
 // import Windows containers.
 const (
 	PipeEngine      = `\\.\pipe\docker_engine`
@@ -103,7 +103,7 @@ func New(o Options) (*Client, error) {
 
 // DefaultPipes is where the engine is looked for: DOCKER_HOST if it is an
 // npipe:// URL for a local pipe, else [PipeEngine] then [PipeLinuxEngine].
-// Other DOCKER_HOST forms (tcp://, ssh://) are ignored: NextServer supports
+// Other DOCKER_HOST forms (tcp://, ssh://) are ignored: WISP supports
 // only the engine on this PC. The service runs as LocalSystem, whose
 // environment normally has no DOCKER_HOST.
 func DefaultPipes() []string { return pipesFor(os.Getenv("DOCKER_HOST")) }

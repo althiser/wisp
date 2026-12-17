@@ -15,28 +15,28 @@ import (
 	"time"
 )
 
-// Backup files. NextServer writes, at a destination, only files named
+// Backup files. WISP writes, at a destination, only files named
 //
-//	nextserver-<site>-<UTC yyyyMMddTHHmmssZ>.nsbackup   (whole-site backups)
+//	wisp-<site>-<UTC yyyyMMddTHHmmssZ>.nsbackup   (whole-site backups)
 //
 // and, before whole-site backups, it wrote
 //
-//	nextserver-<database>-<UTC yyyyMMddTHHmmssZ>.dump   with a <name>.json sidecar
+//	wisp-<database>-<UTC yyyyMMddTHHmmssZ>.dump   with a <name>.json sidecar
 //
-// A file is NextServer's own only when its name matches one pattern exactly
+// A file is WISP's own only when its name matches one pattern exactly
 // for this site (or its database) and its manifest (or sidecar) agrees
 // (ownFiles). Listing, restore and retention all go through ownFiles, so
 // nothing else in a folder, however it is named, is ever offered, read or
 // deleted.
 
 const (
-	filePrefix   = "nextserver-"
+	filePrefix   = "wisp-"
 	fileExt      = ".dump"
 	siteExt      = ".nsbackup"
 	sidecarExt   = ".json"
 	partialExt   = ".partial"
 	stampLayout  = "20060102T150405Z"
-	sidecarProd  = "NextServer"
+	sidecarProd  = "WISP"
 	sidecarLimit = 64 << 10
 )
 

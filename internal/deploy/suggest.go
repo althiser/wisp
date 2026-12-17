@@ -27,7 +27,7 @@ type SuggestInput struct {
 	// ReleasesDir is the folder holding the site's release folders
 	// (paths.Layout.ReleasesDir); "" turns the not_built rule off.
 	ReleasesDir string
-	// BuildCommand is the build command NextServer ran ("" for none).
+	// BuildCommand is the build command WISP ran ("" for none).
 	BuildCommand string
 	// DockerBuildCommand is the build command the project's Dockerfile
 	// ran, when the site came from a Docker import that recorded it.
@@ -202,12 +202,12 @@ func notBuiltSuggestion(in SuggestInput, rel, line string) Suggestion {
 		} else {
 			ours = "`" + ours + "`"
 		}
-		s.Message += fmt.Sprintf(" Docker built with `%s`; NextServer built with %s.", docker, ours)
+		s.Message += fmt.Sprintf(" Docker built with `%s`; WISP built with %s.", docker, ours)
 		s.Action, s.Command = ActionUseDockerCommand, docker
 	case ours != "":
-		s.Message += fmt.Sprintf(" NextServer built with `%s`.", ours)
+		s.Message += fmt.Sprintf(" WISP built with `%s`.", ours)
 	default:
-		s.Message += " NextServer ran no build command."
+		s.Message += " WISP ran no build command."
 	}
 	return s
 }

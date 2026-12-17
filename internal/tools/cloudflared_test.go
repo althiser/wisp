@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 func TestEnsureCloudflared(t *testing.T) {

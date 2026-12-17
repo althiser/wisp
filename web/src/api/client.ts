@@ -130,7 +130,7 @@ async function parseError(res: Response): Promise<ApiError> {
     // fall through
   }
   if (res.status === 502 || res.status === 503 || res.status === 504) {
-    return new ApiError(res.status, "unreachable", "NextServer isn't responding.");
+    return new ApiError(res.status, "unreachable", "WISP isn't responding.");
   }
   return new ApiError(res.status, "internal", "Something went wrong.");
 }
@@ -153,7 +153,7 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
     if (e instanceof DOMException && e.name === "AbortError") {
       throw new ApiError(0, "cancelled", "Query stopped.");
     }
-    throw new ApiError(0, "unreachable", "Can't reach NextServer.");
+    throw new ApiError(0, "unreachable", "Can't reach WISP.");
   }
 
   if (!res.ok) {
@@ -418,7 +418,7 @@ export const api = {
 
   exportSummary: () => get<ExportSummary>("/secrets/export"),
   /** Builds the encrypted file and saves it as a download. The passphrase is never kept. */
-  exportSecrets: (passphrase: string) => postDownload("/secrets/export", { passphrase }, "nextserver-secrets.nxsecrets"),
+  exportSecrets: (passphrase: string) => postDownload("/secrets/export", { passphrase }, "wisp-secrets.nxsecrets"),
   /** `file` is the export's bytes in base64. Changes nothing. */
   previewImport: (file: string, passphrase: string) => post<ImportPreview>("/secrets/import/preview", { file, passphrase }),
   applyImport: (file: string, passphrase: string) => post<ImportPreview>("/secrets/import", { file, passphrase }),
@@ -442,7 +442,7 @@ export const api = {
   retryImport: (id: string) => post<Import>(`/imports/${enc(id)}/retry`),
   /** "Check again": checks a switched import's domains once more (waits for the checks). */
   checkImport: (id: string) => post<Import>(`/imports/${enc(id)}/check`),
-  /** "Done with Docker" / "Done with IIS": forgets the record. Nothing in Docker, IIS, PM2 or NextServer changes. */
+  /** "Done with Docker" / "Done with IIS": forgets the record. Nothing in Docker, IIS, PM2 or WISP changes. */
   doneWithDocker: (id: string) => post<void>(`/imports/${enc(id)}/done`),
   /** "Remove this import": deletes the site the import made and its database. Docker is not touched. */
   removeImport: (id: string, confirm: string) => request<void>("DELETE", `/imports/${enc(id)}`, { confirm }),
@@ -497,7 +497,7 @@ export const api = {
         body: form,
       });
     } catch {
-      throw new ApiError(0, "unreachable", "Can't reach NextServer.");
+      throw new ApiError(0, "unreachable", "Can't reach WISP.");
     }
     if (!res.ok) {
       const err = await parseError(res);
@@ -531,7 +531,7 @@ async function postDownload(path: string, body: unknown, fallbackName: string): 
       body: JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, "unreachable", "Can't reach NextServer.");
+    throw new ApiError(0, "unreachable", "Can't reach WISP.");
   }
   if (!res.ok) {
     const err = await parseError(res);

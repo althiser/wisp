@@ -9,13 +9,13 @@ import { Dialog } from "./overlay";
 /**
  * Saving a site's domains (SPEC section 16): names added under a connected
  * Cloudflare domain get a "Route <new> through Cloudflare" box, ticked when
- * the save also removes a name NextServer routed (a rename); removed routed
+ * the save also removes a name WISP routed (a rename); removed routed
  * names are listed as no longer working on the internet.
  */
 export interface DomainPlan {
   /** New names under a connected domain, with their box's default. */
   added: { hostname: string; route: boolean }[];
-  /** Names NextServer routed that the save removes. */
+  /** Names WISP routed that the save removes. */
   removed: string[];
 }
 

@@ -45,13 +45,13 @@ export function DockerSites() {
 const fallbackMessage: Record<string, string> = {
   not_running: "Docker isn't running on this PC. Start Docker Desktop and try again.",
   not_answering: "Docker isn't answering yet. It may still be starting.",
-  access_denied: "NextServer isn't allowed to use Docker on this PC.",
-  too_old: "This version of Docker is too old for NextServer.",
-  unavailable: "This NextServer can't import from Docker.",
+  access_denied: "WISP isn't allowed to use Docker on this PC.",
+  too_old: "This version of Docker is too old for WISP.",
+  unavailable: "This WISP can't import from Docker.",
 };
 
 function NotRunning({ status, checking, onCheck }: { status: DockerStatus; checking: boolean; onCheck: () => void }) {
-  const message = status.message ?? fallbackMessage[status.state] ?? "NextServer can't reach Docker.";
+  const message = status.message ?? fallbackMessage[status.state] ?? "WISP can't reach Docker.";
   // The engine's own sentence usually says this already.
   const note = status.state !== "unavailable" && !/signed in/i.test(message);
   return (

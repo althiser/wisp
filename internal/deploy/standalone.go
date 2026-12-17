@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 // Next.js output: "standalone" (SPEC section 7, "Next.js specifics"): the
@@ -20,7 +20,7 @@ import (
 // Docker images; on this host the whole project and its node_modules are
 // on disk, so it brings little, and it breaks apps that find files at run
 // time (the server runs in its own folder, without what file tracing
-// missed). So a site starts with next start by default, and NextServer
+// missed). So a site starts with next start by default, and WISP
 // only records where server.js is. The standalone server is used when
 // the site's "Start from the standalone build" setting (store.Site.
 // Standalone) is on, or once as a fallback when next start does not come
@@ -102,18 +102,18 @@ func (j *job) prepareStandalone(b *built) {
 	b.rel.Meta = b.rm.encode()
 	if err := j.d.o.Store.UpdateRelease(context.Background(), b.rel); err != nil {
 		b.rm.Standalone = ""
-		j.sys("The build made a standalone server (output: \"standalone\"), but NextServer could not record it (%v); the site starts with next start.", err)
+		j.sys("The build made a standalone server (output: \"standalone\"), but WISP could not record it (%v); the site starts with next start.", err)
 		return
 	}
 	if !j.site.Standalone {
-		j.sys("The build made a standalone server (output: \"standalone\" in the Next.js config). NextServer starts the site with next start, which works for every app, and keeps the standalone server in case next start does not.")
+		j.sys("The build made a standalone server (output: \"standalone\" in the Next.js config). WISP starts the site with next start, which works for every app, and keeps the standalone server in case next start does not.")
 		return
 	}
 	if err := prepareStandaloneAssets(b.project, server); err != nil {
-		j.sys("The build made a standalone server, but NextServer could not copy .next/static and public next to it (%v), so the site starts with next start.", err)
+		j.sys("The build made a standalone server, but WISP could not copy .next/static and public next to it (%v), so the site starts with next start.", err)
 		return
 	}
-	j.sys("The build made a standalone server (output: \"standalone\" in the Next.js config). \"Start from the standalone build\" is on for this site, so NextServer copied .next/static and public next to it and starts the site with node %s.", b.rm.Standalone)
+	j.sys("The build made a standalone server (output: \"standalone\" in the Next.js config). \"Start from the standalone build\" is on for this site, so WISP copied .next/static and public next to it and starts the site with node %s.", b.rm.Standalone)
 }
 
 // prepareStandaloneAssets copies project's .next/static and public next
@@ -128,7 +128,7 @@ func prepareStandaloneAssets(project, server string) error {
 		if _, err := os.Stat(dst); err == nil {
 			continue
 		}
-		tmp := dst + ".nextserver-copy"
+		tmp := dst + ".wisp-copy"
 		os.RemoveAll(tmp)
 		if err := copyTreeNew(filepath.Join(project, sub), tmp); err != nil {
 			os.RemoveAll(tmp)

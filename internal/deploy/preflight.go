@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/store"
+	"wisp/internal/detect"
+	"wisp/internal/store"
 )
 
 // Checking the release command and background processes before anything

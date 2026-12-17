@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nextserver/internal/proc"
+	"wisp/internal/proc"
 )
 
 // Older build tools (SPEC section 7, "Older build tools"): webpack 4, and
@@ -16,7 +16,7 @@ import (
 // hash with MD4, which the OpenSSL 3 in Node 17 and later turns off. Their
 // build fails with "error:0308010C:digital envelope routines::unsupported"
 // (ERR_OSSL_EVP_UNSUPPORTED). Node's --openssl-legacy-provider turns it back
-// on. NextServer adds it to NODE_OPTIONS and runs the build once more; if
+// on. WISP adds it to NODE_OPTIONS and runs the build once more; if
 // that works, the site keeps the setting (store.Site.LegacyOpenSSL) and
 // later deploys use it from the start.
 
@@ -82,7 +82,7 @@ func (j *job) legacyOpenSSLRecovery(b *built) recovery {
 			return true
 		},
 		start: "This project uses an older build tool (such as webpack 4) that Node " + strings.TrimPrefix(b.ts.node.Version, "v") +
-			" refuses to run as it is; NextServer is running the build again with NODE_OPTIONS=" + LegacyOpenSSLOption + ", which lets it work.",
+			" refuses to run as it is; WISP is running the build again with NODE_OPTIONS=" + LegacyOpenSSLOption + ", which lets it work.",
 		prepare: func(ctx context.Context) error {
 			env := b.env.Clone()
 			withLegacyOpenSSL(env)
@@ -92,7 +92,7 @@ func (j *job) legacyOpenSSLRecovery(b *built) recovery {
 			}
 			return nil
 		},
-		couldNot: "NextServer could not prepare the build again",
+		couldNot: "WISP could not prepare the build again",
 		remember: j.legacyOpenSSLFromNowOn,
 	}
 }

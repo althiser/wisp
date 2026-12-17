@@ -10,23 +10,23 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/auth"
+	"wisp/internal/api"
+	"wisp/internal/auth"
 )
 
 // TestDevServer serves the embedded UI and the API against the fake
-// backend until interrupted. It runs only when NEXTSERVER_DEV_ADDR is set,
+// backend until interrupted. It runs only when WISP_DEV_ADDR is set,
 // for example:
 //
-//	NEXTSERVER_DEV_ADDR=127.0.0.1:7080 go test ./internal/api/apitest -run TestDevServer -timeout 0 -v
+//	WISP_DEV_ADDR=127.0.0.1:7080 go test ./internal/api/apitest -run TestDevServer -timeout 0 -v
 //
-// With NEXTSERVER_DEV_UI set to a folder (such as web/dist), that folder is
+// With WISP_DEV_UI set to a folder (such as web/dist), that folder is
 // served instead of the embedded bundle. The password store is in memory,
 // so first-run setup appears on every start.
 func TestDevServer(t *testing.T) {
-	addr := os.Getenv("NEXTSERVER_DEV_ADDR")
+	addr := os.Getenv("WISP_DEV_ADDR")
 	if addr == "" {
-		t.Skip("set NEXTSERVER_DEV_ADDR to run the development server")
+		t.Skip("set WISP_DEV_ADDR to run the development server")
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
@@ -38,7 +38,7 @@ func TestDevServer(t *testing.T) {
 	fake := New(Options{})
 	defer fake.Close()
 	opts := api.Options{Version: "0.1.0-dev"}
-	if dir := os.Getenv("NEXTSERVER_DEV_UI"); dir != "" {
+	if dir := os.Getenv("WISP_DEV_UI"); dir != "" {
 		opts.UI = devUI(dir)
 	}
 	h := api.New(fake, a, log, opts)

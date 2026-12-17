@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"nextserver/internal/tools"
+	"wisp/internal/tools"
 )
 
 func TestExtensionsIn(t *testing.T) {

@@ -13,7 +13,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 // fakeOps records every service and permission operation.
@@ -116,7 +116,7 @@ func (q *fakeQueue) Forget(sid string) error {
 
 func newTestLauncher(t *testing.T) (*SiteLauncher, *fakeOps, *fakeQueue, paths.Layout) {
 	t.Helper()
-	l, err := paths.New(`C:\NextServerTest`)
+	l, err := paths.New(`C:\WISPTest`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +135,7 @@ func TestSiteLauncherFirstUseThenRelaunch(t *testing.T) {
 	if err != nil || pid != 101 {
 		t.Fatalf("Launch = %d, %v", pid, err)
 	}
-	want := []string{"prepare blog " + sid, "ensure blog nextserver.exe", "stop blog", `start blog \\.\pipe\p1`}
+	want := []string{"prepare blog " + sid, "ensure blog WISP.exe", "stop blog", `start blog \\.\pipe\p1`}
 	if got := ops.take(); strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Errorf("first launch:\n got %q\nwant %q", got, want)
 	}
@@ -172,7 +172,7 @@ func TestSiteLauncherErrors(t *testing.T) {
 	if _, err := s.Launch(context.Background(), "Bad Name", `\\.\pipe\p`); err == nil {
 		t.Error("invalid site name launched")
 	}
-	ops.startErr = errors.New("service NextServer-site-blog stopped while starting")
+	ops.startErr = errors.New("service WISP-site-blog stopped while starting")
 	if _, err := s.Launch(context.Background(), "blog", `\\.\pipe\p`); err == nil || !strings.Contains(err.Error(), "stopped while starting") {
 		t.Errorf("start failure: %v", err)
 	}
@@ -191,7 +191,7 @@ func TestSiteLauncherRemoveSite(t *testing.T) {
 		t.Errorf("remove: %q", got)
 	}
 	sid, _ := SiteSIDString("shop")
-	if q.queued[sid] != `NT SERVICE\NextServer-site-shop` {
+	if q.queued[sid] != `NT SERVICE\WISP-site-shop` {
 		t.Errorf("profile not queued: %v", q.queued)
 	}
 	var paths []string
@@ -231,15 +231,15 @@ func TestSiteLauncherSweep(t *testing.T) {
 	// blog is in the store; old was deleted but its cleanup failed.
 	ops.workers = []string{"blog", "old"}
 	ops.left = []Leftover{
-		{Name: "NextServer-site-blog", Service: "NextServer-site-blog", Site: "blog"},
-		{Name: "NextServer-site-gone", Service: "NextServer-site-gone", Site: "gone"},
-		{Name: "NextServer-site-gone.000", Service: "NextServer-site-gone"},
+		{Name: "WISP-site-blog", Service: "WISP-site-blog", Site: "blog"},
+		{Name: "WISP-site-gone", Service: "WISP-site-gone", Site: "gone"},
+		{Name: "WISP-site-gone.000", Service: "WISP-site-gone"},
 		// The PostgreSQL account's folder (its service is gone) has no site.
-		{Name: "NextServer-postgres", Service: "NextServer-postgres"},
+		{Name: "WISP-postgres", Service: "WISP-postgres"},
 	}
 	stored := func(_ context.Context, site string) (bool, error) { return site == "blog", nil }
 	s.Sweep(context.Background(), stored)
-	want := []string{"delete old", "rules", "remove folder NextServer-site-gone", "remove folder NextServer-site-gone.000", "remove folder NextServer-postgres"}
+	want := []string{"delete old", "rules", "remove folder WISP-site-gone", "remove folder WISP-site-gone.000", "remove folder WISP-postgres"}
 	if got := ops.take(); strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Errorf("sweep: got %q, want %q", got, want)
 	}
@@ -249,7 +249,7 @@ func TestSiteLauncherSweep(t *testing.T) {
 	}
 	// A store that cannot be read keeps everything.
 	s.Sweep(context.Background(), func(context.Context, string) (bool, error) { return false, errors.New("locked") })
-	if got := ops.take(); strings.Join(got, "|") != "remove folder NextServer-site-gone.000|remove folder NextServer-postgres" {
+	if got := ops.take(); strings.Join(got, "|") != "remove folder WISP-site-gone.000|remove folder WISP-postgres" {
 		t.Errorf("sweep with a failing store: %q", got)
 	}
 }

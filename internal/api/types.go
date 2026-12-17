@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"nextserver/internal/requirements"
+	"wisp/internal/requirements"
 )
 
 // Time is a timestamp in the contract's format: RFC 3339 UTC with

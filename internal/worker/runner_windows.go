@@ -17,9 +17,9 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/winjob"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/winjob"
 )
 
 // startTimeout bounds each step of a start (worker creates the process,
@@ -43,7 +43,7 @@ type Config struct {
 	Launcher Launcher
 	// Log may be nil.
 	Log *slog.Logger
-	// Unowned runs specs with an empty Site (NextServer's own helpers). nil
+	// Unowned runs specs with an empty Site (WISP's own helpers). nil
 	// rejects them.
 	Unowned proc.Runner
 	// ConnectTimeout bounds how long a launched worker has to connect and
@@ -249,7 +249,7 @@ func (r *Runner) worker(ctx context.Context, site string) (*workerConn, error) {
 func (r *Runner) launch(ctx context.Context, site string) (*workerConn, error) {
 	var rnd [8]byte
 	rand.Read(rnd[:])
-	name := `\\.\pipe\nextserver-worker-` + site + "-" + hex.EncodeToString(rnd[:])
+	name := `\\.\pipe\wisp-worker-` + site + "-" + hex.EncodeToString(rnd[:])
 	log := r.log.With("site", site)
 	l := r.cfg.Launcher
 

@@ -55,7 +55,7 @@ type ManifestFile struct {
 // it, so nothing is added to the site's own files.
 func ManifestPath(folder string) string { return strings.TrimRight(folder, `\/`) + ".files" }
 
-const manifestHeader = "nextserver-files 1"
+const manifestHeader = "wisp-files 1"
 
 // WriteManifest saves m (gzip-compressed lines of size, time, hash, path).
 func WriteManifest(p string, m *Manifest) error {

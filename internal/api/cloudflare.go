@@ -160,7 +160,7 @@ type CloudflareDiagnostics struct {
 	Text            string                  `json:"text"`
 }
 
-// CloudflareRecord is a DNS record NextServer created.
+// CloudflareRecord is a DNS record WISP created.
 type CloudflareRecord struct {
 	Hostname string `json:"hostname"`
 	Site     string `json:"site"`
@@ -194,12 +194,12 @@ type PublicHost struct {
 	CheckedAt Time               `json:"checkedAt"`
 	Error     *CloudflareProblem `json:"error"`
 	// HTTPSSettingsURL: the zone's SSL/TLS page in Cloudflare's dashboard
-	// while NextServer has a record for the name; HTTPSTip marks the
+	// while WISP has a record for the name; HTTPSTip marks the
 	// zone's first public hostname (show the "Always Use HTTPS" tip there).
 	HTTPSSettingsURL *string `json:"httpsSettingsUrl"`
 	HTTPSTip         bool    `json:"httpsTip"`
 	// CoveredBy: what answers for the name at Cloudflare right now, when
-	// NextServer has no record for it (state "available"); null when
+	// WISP has no record for it (state "available"); null when
 	// nothing does or it could not be read.
 	CoveredBy *CoveredBy `json:"coveredBy"`
 	// LiveTip: the name just passed its first check (show the "can take a
@@ -219,7 +219,7 @@ type CoveredBy struct {
 	Tunnel     *OtherTunnel `json:"tunnel"`
 }
 
-// OtherTunnel is a Cloudflare tunnel that is not NextServer's; name and
+// OtherTunnel is a Cloudflare tunnel that is not WISP's; name and
 // service are null when they could not be read.
 type OtherTunnel struct {
 	ID      string  `json:"id"`
@@ -241,10 +241,10 @@ type CloudflareRoute struct {
 	Hostname string  `json:"hostname"`
 	Domain   string  `json:"domain"`
 	Site     *string `json:"site"`
-	// CreatedByNextServer: NextServer made the record; Missing: it made
+	// CreatedByWISP: WISP made the record; Missing: it made
 	// one, but Cloudflare no longer has it.
-	CreatedByNextServer bool `json:"createdByNextServer"`
-	Missing             bool `json:"missing"`
+	CreatedByWISP bool `json:"createdByWISP"`
+	Missing       bool `json:"missing"`
 }
 
 // CloudflareOther is a wildcard record or a record pointing at another

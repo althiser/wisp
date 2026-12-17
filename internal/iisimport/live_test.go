@@ -7,16 +7,16 @@ import (
 	"os"
 	"testing"
 
-	"nextserver/internal/iis"
-	"nextserver/internal/proc"
+	"wisp/internal/iis"
+	"wisp/internal/proc"
 )
 
 // TestLiveIIS scans this server's real IIS and PM2 (read only) and runs
 // "appcmd list site" for each site. It runs only when IIS is installed and
-// NEXTSERVER_LIVE_IIS=1; nothing in IIS or PM2 is changed.
+// WISP_LIVE_IIS=1; nothing in IIS or PM2 is changed.
 func TestLiveIIS(t *testing.T) {
-	if os.Getenv("NEXTSERVER_LIVE_IIS") != "1" {
-		t.Skip("set NEXTSERVER_LIVE_IIS=1 to scan this server's IIS")
+	if os.Getenv("WISP_LIVE_IIS") != "1" {
+		t.Skip("set WISP_LIVE_IIS=1 to scan this server's IIS")
 	}
 	if _, err := os.Stat(iis.DefaultPath()); err != nil {
 		t.Skip("IIS isn't installed here: ", err)

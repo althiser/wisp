@@ -8,13 +8,13 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/source"
+	"wisp/internal/detect"
+	"wisp/internal/source"
 )
 
 func live(t *testing.T) {
-	if os.Getenv("NEXTSERVER_LIVE_TESTS") != "1" {
-		t.Skip("set NEXTSERVER_LIVE_TESTS=1 to talk to github.com")
+	if os.Getenv("WISP_LIVE_TESTS") != "1" {
+		t.Skip("set WISP_LIVE_TESTS=1 to talk to github.com")
 	}
 }
 

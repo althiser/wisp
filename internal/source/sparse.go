@@ -141,7 +141,7 @@ func (g *GitHub) tree(ctx context.Context, rev Revision) ([]treeEntry, error) {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		return nil, &Error{Code: CodeFetchFailed, Message: "GitHub sent a response NextServer could not read.", Err: err}
+		return nil, &Error{Code: CodeFetchFailed, Message: "GitHub sent a response WISP could not read.", Err: err}
 	}
 	if body.Truncated {
 		return nil, ErrTreeTruncated

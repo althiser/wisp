@@ -154,7 +154,7 @@ export function AddSite() {
     return null;
   })();
 
-  // The project uses Redis: offer one for the site (ticked); REDIS_URL is then NextServer's to set.
+  // The project uses Redis: offer one for the site (ticked); REDIS_URL is then WISP's to set.
   const redisOffered = !blocking && !!inspection?.needsRedis;
   const redisOn = redisOffered && useRedis;
   const liveOffered = !blocking && !!inspection && canServeLive(inspection.type, inspection.source, config.buildCommand);
@@ -405,7 +405,7 @@ export function AddSite() {
               <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-accent" checked={useRedis} onChange={(e) => setUseRedis(e.target.checked)} />
               <span className="flex flex-col gap-0.5">
                 <span className="text-[14px] font-medium">This project uses Redis. Set one up for this site.</span>
-                <span className="text-[13px] text-muted">Redis is a small, fast database apps use for queues, caching and sign-in sessions. NextServer runs one just for this site.</span>
+                <span className="text-[13px] text-muted">Redis is a small, fast database apps use for queues, caching and sign-in sessions. WISP runs one just for this site.</span>
               </span>
             </label>
           )}
@@ -655,7 +655,7 @@ const looksTyped = (q: string) => /^([a-z]:|\\\\|https?:|git@|(www\.)?github\.co
 
 /**
  * The source field while GitHub is connected: typing searches the repos
- * NextServer may read (a suggestion list), and a folder path or link can
+ * WISP may read (a suggestion list), and a folder path or link can
  * still be typed as before.
  */
 export function RepoSearch({

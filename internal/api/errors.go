@@ -118,10 +118,10 @@ var (
 	errCSRF            = NewError(http.StatusForbidden, CodeCSRFFailed, "This request could not be verified. Reload the page and try again.")
 	errSetupDone       = NewError(http.StatusConflict, CodeSetupDone, "A password has already been set. Sign in instead.")
 	errInternal        = NewError(http.StatusInternalServerError, CodeInternal, "Something went wrong. Details are in the service log.")
-	errBadHost         = NewError(http.StatusMisdirectedRequest, CodeBadHost, "This address can't be used to reach NextServer.")
+	errBadHost         = NewError(http.StatusMisdirectedRequest, CodeBadHost, "This address can't be used to reach WISP.")
 	errRouteNotFound   = NewError(http.StatusNotFound, CodeNotFound, "There's nothing here.")
 	errMethod          = NewError(http.StatusMethodNotAllowed, CodeMethodNotAllowed, "This request method isn't supported here.")
-	errShuttingDown    = NewError(http.StatusServiceUnavailable, CodeInternal, "NextServer is shutting down.")
+	errShuttingDown    = NewError(http.StatusServiceUnavailable, CodeInternal, "WISP is shutting down.")
 )
 
 func badRequest(message string) *Error {

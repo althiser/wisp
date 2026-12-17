@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/proc"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
-	"nextserver/internal/supervisor/fakerunner"
+	"wisp/internal/proc"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
+	"wisp/internal/supervisor/fakerunner"
 )
 
 // appStarts lists the app processes started so far: "next" for next

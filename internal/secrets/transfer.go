@@ -27,7 +27,7 @@ import (
 //	16  uint8  threads
 //	17  uint8  saltLen    = 16
 //	18  salt[16]
-//	34  check[16]         HMAC-SHA256(checkKey, "nextserver passphrase check")[:16]
+//	34  check[16]         HMAC-SHA256(checkKey, "wisp passphrase check")[:16]
 //	50  nonce[12]
 //	62  AES-256-GCM(payload), additional data = bytes 0..61
 //
@@ -54,8 +54,8 @@ const (
 // Export errors.
 var (
 	ErrWrongPassphrase = errors.New("the passphrase is wrong")
-	ErrCorruptExport   = errors.New("the file is not a NextServer secrets export, or it is damaged")
-	ErrExportVersion   = errors.New("the file was made by a newer NextServer")
+	ErrCorruptExport   = errors.New("the file is not a WISP secrets export, or it is damaged")
+	ErrExportVersion   = errors.New("the file was made by a newer WISP")
 	ErrWeakPassphrase  = fmt.Errorf("use a passphrase of at least %d characters", MinPassphraseLength)
 )
 
@@ -81,7 +81,7 @@ func (p ExportParams) withDefaults() ExportParams {
 func deriveExportKeys(pass string, salt []byte, p ExportParams) (enc, check []byte) {
 	k := argon2.IDKey([]byte(pass), salt, p.Time, p.Memory, p.Threads, 64)
 	mac := hmac.New(sha256.New, k[32:])
-	mac.Write([]byte("nextserver passphrase check"))
+	mac.Write([]byte("wisp passphrase check"))
 	return k[:32], mac.Sum(nil)[:16]
 }
 

@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/detect"
+	"wisp/internal/detect"
 )
 
 // MissingPath is a path from a Linux or Docker setup that a failed build,

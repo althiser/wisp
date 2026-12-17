@@ -518,7 +518,7 @@ function FormRow({
 }) {
   const empty = !r || (r.isNew && (r.value ?? "") === "");
   const supplied = line.provided && !r;
-  // REDIS_URL with no value while the site's Redis is off: NextServer can run one.
+  // REDIS_URL with no value while the site's Redis is off: WISP can run one.
   const redisOffer = line.name === "REDIS_URL" && empty && !hidden && site.type !== "static" && site.redis.state === "off";
   return (
     <div
@@ -536,7 +536,7 @@ function FormRow({
         <Tags r={r} buildTime={buildTime} />
       </div>
       {supplied ? (
-        <p className="col-start-2 row-start-1 flex h-8 items-center text-[12.5px] text-faint sm:col-start-auto sm:row-start-auto sm:px-3">Set by NextServer</p>
+        <p className="col-start-2 row-start-1 flex h-8 items-center text-[12.5px] text-faint sm:col-start-auto sm:row-start-auto sm:px-3">Set by WISP</p>
       ) : (
         <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:row-start-auto">
           <ValueField name={line.name} r={r} placeholder={line.example} onReveal={onReveal} onChange={onType} />
@@ -586,7 +586,7 @@ function FormRow({
       )}
       {redisOffer && (
         <div className="col-span-full flex flex-wrap items-center gap-x-2 gap-y-1 pb-1.5 text-[12.5px] text-muted">
-          <span>Or let NextServer run Redis for this site and set this for you.</span>
+          <span>Or let WISP run Redis for this site and set this for you.</span>
           <TurnOnRedis site={site} />
         </div>
       )}
@@ -791,7 +791,7 @@ function StorageLine({ path, bytes, complete }: { path: string; bytes: number; c
         </span>
       </p>
       <div className="flex min-w-0 items-center gap-1 pl-5.5">
-        <code ref={code} title="Every process of the site gets this path as NEXTSERVER_STORAGE." className="min-w-0 font-mono text-[13px] break-all text-text">
+        <code ref={code} title="Every process of the site gets this path as WISP_STORAGE." className="min-w-0 font-mono text-[13px] break-all text-text">
           {path}
         </code>
         <Button

@@ -18,7 +18,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/winjob"
+	"wisp/internal/winjob"
 )
 
 // Launcher starts and stops site workers for a [Runner]. The production
@@ -35,7 +35,7 @@ type Launcher interface {
 	// administrator).
 	Account(site string) (*windows.SID, error)
 	// Launch starts the site's worker so that it runs Serve with the given
-	// pipe name (for example "nextserver.exe worker --site <site> --pipe
+	// pipe name (for example "WISP.exe worker --site <site> --pipe
 	// <pipe>"; see [WorkerArgs]) and returns the worker's process ID once
 	// the process exists. Only a client with exactly this process ID may
 	// connect. If a previous worker for the site is still running, Launch

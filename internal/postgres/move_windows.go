@@ -53,7 +53,7 @@ func (m *server) move(old config, dir string) {
 	t0 := time.Now()
 	rollback := func(why error) {
 		m.log.Warn("move the data folder", "to", dir, "err", why)
-		m.srvLog.WriteLine("system", "NextServer: moving the data folder failed: "+why.Error())
+		m.srvLog.WriteLine("system", "WISP: moving the data folder failed: "+why.Error())
 		os.RemoveAll(dir)
 		m.saveConfig(ctx, old)
 		m.startSession()

@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"strings"
 
-	"nextserver/internal/dockerimport"
-	"nextserver/internal/iisimport"
+	"wisp/internal/dockerimport"
+	"wisp/internal/iisimport"
 )
 
 // ImportsBackend is Import from Docker (docs/api.md section 15). No method
@@ -279,12 +279,12 @@ type ImportDNSChange struct {
 	Repointed      bool   `json:"repointed"`
 	Restored       bool   `json:"restored"`
 	// Wildcard is the wildcard record that covered a name with no record
-	// of its own; Switch over created NextServer's record for the name and
+	// of its own; Switch over created WISP's record for the name and
 	// Switch back deletes it. Null for a repointed record.
 	Wildcard *string `json:"wildcard"`
 }
 
-// ImportNameCheck is whether a domain reached NextServer after Switch
+// ImportNameCheck is whether a domain reached WISP after Switch
 // over (docs/api.md 15.3).
 type ImportNameCheck struct {
 	Hostname  string  `json:"hostname"`

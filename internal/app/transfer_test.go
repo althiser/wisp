@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/api"
-	"nextserver/internal/secrets"
+	"wisp/internal/api"
+	"wisp/internal/secrets"
 )
 
 func seal(t *testing.T, v any, pass string) []byte {

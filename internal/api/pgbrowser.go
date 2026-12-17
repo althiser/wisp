@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	"nextserver/internal/pgbrowser"
+	"wisp/internal/pgbrowser"
 )
 
 // DatabaseBrowserBackend serves the database browser, query tool, and
@@ -143,7 +143,7 @@ func (s *Server) backupSingleDatabase(b DatabaseBrowserBackend, w http.ResponseW
 		ext = ".sql"
 		ctype = "application/sql; charset=utf-8"
 	}
-	tmp, err := os.CreateTemp("", "nextserver-db-backup-*"+ext)
+	tmp, err := os.CreateTemp("", "wisp-db-backup-*"+ext)
 	if err != nil {
 		return err
 	}

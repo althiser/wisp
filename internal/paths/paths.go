@@ -11,10 +11,10 @@ import (
 )
 
 // EnvRoot is the environment variable consulted when no --root flag is given.
-const EnvRoot = "NEXTSERVER_ROOT"
+const EnvRoot = "WISP_ROOT"
 
 // ResolveRoot returns the absolute, cleaned root folder. Precedence: flagValue
-// (from --root), then the NEXTSERVER_ROOT variable from getenv, then the
+// (from --root), then the WISP_ROOT variable from getenv, then the
 // folder that contains the running executable. getenv may be nil, in which
 // case os.Getenv is used.
 func ResolveRoot(flagValue string, getenv func(string) string) (string, error) {
@@ -42,7 +42,7 @@ func ResolveRoot(flagValue string, getenv func(string) string) (string, error) {
 	return filepath.Clean(abs), nil
 }
 
-// Layout maps the NextServer root to every location in the folder layout.
+// Layout maps the WISP root to every location in the folder layout.
 // The zero value is not usable; construct it with [New].
 type Layout struct {
 	root string
@@ -56,7 +56,7 @@ func New(root string) (Layout, error) {
 	return Layout{root: filepath.Clean(root)}, nil
 }
 
-// Root is the NextServer root folder.
+// Root is the WISP root folder.
 func (l Layout) Root() string { return l.root }
 
 func (l Layout) join(parts ...string) string {
@@ -160,7 +160,7 @@ func (l Layout) SiteRedisDir(site string) string { return l.join("sites", site, 
 // SiteStorage is the site's storage folder: files the site keeps between
 // deploys (uploads, generated secrets, an SQLite file), what a Docker
 // project keeps in a volume. Every process of the site gets its path as
-// NEXTSERVER_STORAGE. It lives in the site folder, so the site's account can
+// WISP_STORAGE. It lives in the site folder, so the site's account can
 // write it and deleting the site deletes it; no release pruning, cache
 // trimming or deploy cleanup touches it.
 func (l Layout) SiteStorage(site string) string { return l.join("sites", site, "storage") }
@@ -173,7 +173,7 @@ func (l Layout) SiteRedisLog(site string) string { return l.join("logs", site, "
 // LogsDir contains the service log and one folder per site.
 func (l Layout) LogsDir() string { return l.join("logs") }
 
-// ServiceLog is NextServer's own log file.
+// ServiceLog is WISP's own log file.
 func (l Layout) ServiceLog() string { return l.join("logs", "service.log") }
 
 // SiteLogsDir is the log folder of one site.

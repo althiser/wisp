@@ -10,7 +10,7 @@ import (
 )
 
 func TestRenderConfig(t *testing.T) {
-	c := Config{Port: 6380, Password: "pw", Dir: `C:\NextServer\sites\my shop\redis`}
+	c := Config{Port: 6380, Password: "pw", Dir: `C:\WISP\sites\my shop\redis`}
 	got, err := RenderConfig(c)
 	if err != nil {
 		t.Fatal(err)
@@ -21,8 +21,8 @@ func TestRenderConfig(t *testing.T) {
 		"port 6380\n",
 		"daemonize no\n",
 		`logfile ""` + "\n",
-		`aclfile "C:/NextServer/sites/my shop/redis/users.acl"` + "\n",
-		`dir "C:/NextServer/sites/my shop/redis/data"` + "\n",
+		`aclfile "C:/WISP/sites/my shop/redis/users.acl"` + "\n",
+		`dir "C:/WISP/sites/my shop/redis/data"` + "\n",
 		"appendonly yes\n",
 		"appendfsync everysec\n",
 		"maxmemory 268435456\n",

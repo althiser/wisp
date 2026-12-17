@@ -255,7 +255,7 @@ export interface Site {
   envFiles: EnvFileInfo[];
   /** The site's Redis in short (docs/api.md 5.1, 10.4). */
   redis: SiteRedisSummary;
-  /** The site's import from Docker while NextServer keeps its record (section 15); null otherwise. */
+  /** The site's import from Docker while WISP keeps its record (section 15); null otherwise. */
   import: ImportSummary | null;
   /** A folder site imported from Docker: the GitHub repo its folder was cloned from, to link for automatic deploys (section 5.1). */
   suggestedRepo: { repo: string; branch: string | null } | null;
@@ -308,7 +308,7 @@ export interface EnvVarLine {
   asked: boolean;
   /** Hidden by the user (only while it has no value). */
   hidden: boolean;
-  /** NextServer sets it (NODE_ENV, PORT, HOSTNAME, reserved names, DATABASE_URL with a managed database, REDIS_URL while Redis is on). */
+  /** WISP sets it (NODE_ENV, PORT, HOSTNAME, reserved names, DATABASE_URL with a managed database, REDIS_URL while Redis is on). */
   provided: boolean;
 }
 
@@ -936,7 +936,7 @@ export interface RestorePlan {
   path: string;
   createdAt: string;
   site: string;
-  nextServerVersion: string | null;
+  wispVersion: string | null;
   sizeBytes: number;
   parts: { part: BackupPart; sizeBytes: number | null; files: number | null }[];
   settings: RestorePlanSettings | null;
@@ -1123,7 +1123,7 @@ export interface PublicHost {
   createdAt: string | null;
   checkedAt: string | null;
   error: CloudflareProblem | null;
-  /** The zone's SSL/TLS page in Cloudflare (Always Use HTTPS) while NextServer has a record for the name. */
+  /** The zone's SSL/TLS page in Cloudflare (Always Use HTTPS) while WISP has a record for the name. */
   httpsSettingsUrl: string | null;
   /** The zone's first public hostname: show the Always Use HTTPS tip here. */
   httpsTip: boolean;
@@ -1133,7 +1133,7 @@ export interface PublicHost {
   liveTip: boolean;
 }
 
-/** A Cloudflare tunnel that isn't NextServer's; name and service are null when they couldn't be read. */
+/** A Cloudflare tunnel that isn't WISP's; name and service are null when they couldn't be read. */
 export interface OtherTunnel {
   id: string;
   name: string | null;
@@ -1148,7 +1148,7 @@ export interface CoveredBy {
   type: string;
   content: string;
   proxied: boolean;
-  /** A CNAME to NextServer's own tunnel. */
+  /** A CNAME to WISP's own tunnel. */
   thisTunnel: boolean;
   /** Set for a CNAME to another tunnel. */
   tunnel: OtherTunnel | null;
@@ -1162,8 +1162,8 @@ export interface CloudflareRoutes {
     hostname: string;
     domain: string;
     site: string | null;
-    createdByNextServer: boolean;
-    /** NextServer made the record, but Cloudflare no longer has it. */
+    createdByWISP: boolean;
+    /** WISP made the record, but Cloudflare no longer has it. */
     missing: boolean;
   }[];
   elsewhere: {
@@ -1596,12 +1596,12 @@ export interface ImportSummary {
 export interface ImportSwitch {
   containers: { id: string; name: string; role: string; restartPolicy: string; wasRunning: boolean; stopped: boolean; policyChanged: boolean; ports: number[] | null }[];
   domains: string[] | null;
-  /** `wildcard`: the name had no record of its own and this wildcard covered it; NextServer created a record (Switch back deletes it). */
+  /** `wildcard`: the name had no record of its own and this wildcard covered it; WISP created a record (Switch back deletes it). */
   dns: { hostname: string; originalTarget: string; repointed: boolean; restored: boolean; wildcard?: string | null }[] | null;
   hints: string[] | null;
   /** The last checks of the domains under a connected Cloudflare domain (section 15.3, `reach`). */
   checks?: ImportNameCheck[] | null;
-  /** A checked domain did not reach NextServer. */
+  /** A checked domain did not reach WISP. */
   warning?: boolean;
   /** What Switch over changed in PM2, IIS and HTTPS on this server (imports from IIS; null for Docker). */
   iis?: IISSwitch | null;
@@ -1617,7 +1617,7 @@ export interface IISSwitch {
 export interface ImportNameCheck {
   hostname: string;
   ok: boolean;
-  code: "tunnel_down" | "other_server" | "not_nextserver" | "unreachable" | (string & {}) | null;
+  code: "tunnel_down" | "other_server" | "not_wisp" | "unreachable" | (string & {}) | null;
   message: string | null;
   details: string | null;
   checkedAt: string | null;
@@ -1762,7 +1762,7 @@ export interface IISCertificate {
 export interface IISSetting {
   name: string;
   decision: "kept" | "dropped" | (string & {});
-  reason?: "machine" | "windows" | "pm2" | "port" | "nextserver" | "invalid" | (string & {});
+  reason?: "machine" | "windows" | "pm2" | "port" | "wisp" | "invalid" | (string & {});
   secret?: boolean;
 }
 

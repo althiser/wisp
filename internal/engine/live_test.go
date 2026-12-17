@@ -17,19 +17,19 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/secrets"
-	"nextserver/internal/shim"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/secrets"
+	"wisp/internal/shim"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // EnvLiveTests enables the end-to-end test that installs, builds and runs
 // the real Next.js fixture with the real Direct runner. Tools are cached in
 // <project>/.cache/live-tools (shared with package tools' live test), sites
 // and state live in <project>/.cache/live-engine and are reset each run.
-const EnvLiveTests = "NEXTSERVER_LIVE_TESTS"
+const EnvLiveTests = "WISP_LIVE_TESTS"
 
 func projectRoot(t *testing.T) string {
 	dir, _ := os.Getwd()
@@ -108,7 +108,7 @@ func TestLiveEndToEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	if os.Getenv("NEXTSERVER_LIVE_VERBOSE") == "1" {
+	if os.Getenv("WISP_LIVE_VERBOSE") == "1" {
 		logger = slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	}
 	port := freePort(t)

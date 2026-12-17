@@ -7,9 +7,9 @@ import (
 	"errors"
 	"net/http"
 
-	"nextserver/internal/api"
-	"nextserver/internal/engine"
-	"nextserver/internal/tunnel"
+	"wisp/internal/api"
+	"wisp/internal/engine"
+	"wisp/internal/tunnel"
 )
 
 // tunnelSites gives the tunnel manager each site's domains.
@@ -18,7 +18,7 @@ type tunnelSites struct{ a *App }
 func (s tunnelSites) SiteDomains(ctx context.Context, site string) ([]string, error) {
 	e := s.a.engine()
 	if e == nil {
-		return nil, errors.New("NextServer is stopping")
+		return nil, errors.New("WISP is stopping")
 	}
 	st, err := e.GetSite(ctx, site)
 	var ee *engine.Error
@@ -34,7 +34,7 @@ func (s tunnelSites) SiteDomains(ctx context.Context, site string) ([]string, er
 func (s tunnelSites) AllDomains(ctx context.Context) (map[string][]string, error) {
 	e := s.a.engine()
 	if e == nil {
-		return nil, errors.New("NextServer is stopping")
+		return nil, errors.New("WISP is stopping")
 	}
 	sites, err := e.ListSites(ctx)
 	if err != nil {
@@ -244,7 +244,7 @@ func (b *backend) CloudflareRoutes(ctx context.Context) (api.CloudflareRoutes, e
 		Names: []api.CloudflareRoute{}, Elsewhere: []api.CloudflareOther{}, Unreadable: []api.UnreadableDomain{}}
 	for _, n := range r.Names {
 		out.Names = append(out.Names, api.CloudflareRoute{Hostname: n.Hostname, Domain: n.Domain, Site: strPtr(n.Site),
-			CreatedByNextServer: n.Ours, Missing: n.Missing})
+			CreatedByWISP: n.Ours, Missing: n.Missing})
 	}
 	for _, o := range r.Elsewhere {
 		out.Elsewhere = append(out.Elsewhere, api.CloudflareOther{Hostname: o.Hostname, Domain: o.Domain, Type: o.Type,

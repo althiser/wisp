@@ -15,7 +15,7 @@ const (
 	StateFailed       = "failed"
 )
 
-// How NextServer is connected to Cloudflare.
+// How WISP is connected to Cloudflare.
 const (
 	MethodSignIn = "signin" // browser sign-in (cloudflared tunnel login)
 	MethodToken  = "token"  // a pasted API token
@@ -48,17 +48,17 @@ const (
 	ProblemZoneInactive  = "zone_inactive"
 	ProblemRateLimited   = "rate_limited"
 	ProblemNetwork       = "network"
-	// ProblemTunnelGone: Cloudflare no longer has NextServer's tunnel.
+	// ProblemTunnelGone: Cloudflare no longer has WISP's tunnel.
 	ProblemTunnelGone = "tunnel_gone"
 	// The check's reasons (state unreachable): Cloudflare answered 530
 	// (the tunnel isn't connected); a Cloudflare error page such as 502 or
 	// 1033 (the name reaches another server); an answer that isn't
-	// NextServer's identity reply; a TLS handshake or certificate failure
+	// WISP's identity reply; a TLS handshake or certificate failure
 	// (deep_subdomain when the name is two or more levels under the zone,
 	// outside Cloudflare's free Universal SSL; tls_error otherwise).
 	ProblemTunnelDown    = "tunnel_down"
 	ProblemOtherServer   = "other_server"
-	ProblemNotNextServer = "not_nextserver"
+	ProblemNotWISP       = "not_wisp"
 	ProblemDeepSubdomain = "deep_subdomain"
 	ProblemTLS           = "tls_error"
 )
@@ -170,14 +170,14 @@ type Problem struct {
 
 func (p *Problem) Error() string { return p.Code + ": " + p.Message }
 
-// RecordInfo is a DNS record NextServer created.
+// RecordInfo is a DNS record WISP created.
 type RecordInfo struct {
 	Hostname string
 	Site     string
 	Domain   string
 }
 
-// Leftover is something NextServer could not remove at Cloudflare.
+// Leftover is something WISP could not remove at Cloudflare.
 type Leftover struct {
 	Kind         string // LeftoverRecord or LeftoverTunnel
 	Name         string // hostname or tunnel name
@@ -196,15 +196,15 @@ type PublicHost struct {
 	CheckedAt time.Time
 	Error     *Problem
 	// HTTPSSettingsURL is the zone's SSL/TLS page in Cloudflare's dashboard
-	// (where "Always Use HTTPS" is), set while NextServer has a record for
+	// (where "Always Use HTTPS" is), set while WISP has a record for
 	// the hostname. HTTPSTip marks the zone's first such hostname: the UI
 	// shows the tip about that setting there once. Neither credential
-	// NextServer holds is documented to change zone settings, so it never
+	// WISP holds is documented to change zone settings, so it never
 	// changes it itself.
 	HTTPSSettingsURL string
 	HTTPSTip         bool
 	// CoveredBy is what answers for the name at Cloudflare right now when
-	// NextServer has no record for it (state available), nil when nothing
+	// WISP has no record for it (state available), nil when nothing
 	// does or it could not be read. Read-only, cached for a minute.
 	CoveredBy *CoveredBy
 	// LiveTip marks a name that just passed the check for the first time:

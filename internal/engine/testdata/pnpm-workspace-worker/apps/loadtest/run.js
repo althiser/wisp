@@ -1,3 +1,3 @@
 // A load generator: has a start script, but must never run on a server.
-console.error("loadtest must not be started by NextServer");
+console.error("loadtest must not be started by WISP");
 process.exit(1);

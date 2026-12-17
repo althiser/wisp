@@ -23,9 +23,9 @@ import (
 // caching an earlier "not found" (spike S4).
 const DoHURL = "https://1.1.1.1/dns-query"
 
-// CheckPath is where the proxy answers NextServer's identity check
+// CheckPath is where the proxy answers WISP's identity check
 // (package proxy, identity.go): GET CheckPath + token.
-const CheckPath = "/.well-known/nextserver-check/"
+const CheckPath = "/.well-known/wisp-check/"
 
 // Identity issues one-time check tokens and the reply the proxy will
 // give for each (normally the engine's proxy).
@@ -35,8 +35,8 @@ type Identity interface {
 	IssueCheckToken() (token, want string)
 }
 
-// CheckError is a check that got an answer, but not NextServer's: Code is
-// one of ProblemTunnelDown, ProblemOtherServer, ProblemNotNextServer.
+// CheckError is a check that got an answer, but not WISP's: Code is
+// one of ProblemTunnelDown, ProblemOtherServer, ProblemNotWISP.
 type CheckError struct {
 	Code    string
 	Message string
@@ -47,11 +47,11 @@ func (e *CheckError) Error() string { return e.Code + ": " + e.Message + " (" + 
 
 // The sentences for each reason (SPEC section 16).
 const (
-	msgTunnelDown    = "Cloudflare reached this name, but the tunnel isn't connected."
-	msgOtherServer   = "This name reaches a different server, not NextServer."
-	msgNotNextServer = "Something other than NextServer answered for this name."
-	msgNoAnswer      = "It doesn't answer yet. This can take a few minutes, longer if you opened it before it was public."
-	msgTLS           = "Cloudflare couldn't complete HTTPS for this name (SSL/TLS handshake failed). Check SSL/TLS settings in Cloudflare, then try again."
+	msgTunnelDown  = "Cloudflare reached this name, but the tunnel isn't connected."
+	msgOtherServer = "This name reaches a different server, not WISP."
+	msgNotWISP     = "Something other than WISP answered for this name."
+	msgNoAnswer    = "It doesn't answer yet. This can take a few minutes, longer if you opened it before it was public."
+	msgTLS         = "Cloudflare couldn't complete HTTPS for this name (SSL/TLS handshake failed). Check SSL/TLS settings in Cloudflare, then try again."
 )
 
 // isDeepSubdomain reports whether hostname is two or more levels below zone
@@ -131,10 +131,10 @@ func checkProblemFor(err error, hostname, zone string) *Problem {
 }
 
 // HTTPSChecker is the real Checker: resolve the hostname through DoHURL,
-// then fetch https://<hostname>/.well-known/nextserver-check/<token> from
+// then fetch https://<hostname>/.well-known/wisp-check/<token> from
 // that address with normal certificate verification. It passes only when
 // the body is the reply Identity expects: proof the request reached this
-// NextServer. Without Identity (tests) any answer but a Cloudflare error
+// WISP. Without Identity (tests) any answer but a Cloudflare error
 // passes.
 type HTTPSChecker struct {
 	DoH      string
@@ -151,7 +151,7 @@ type HTTPSChecker struct {
 func NewChecker() *HTTPSChecker { return &HTTPSChecker{DoH: DoHURL, Timeout: 15 * time.Second} }
 
 // NewIdentityChecker returns the real Checker that proves the answer came
-// from this NextServer.
+// from this WISP.
 func NewIdentityChecker(id Identity) *HTTPSChecker {
 	c := NewChecker()
 	c.Identity = id
@@ -196,7 +196,7 @@ func (c *HTTPSChecker) Check(ctx context.Context, hostname string) error {
 		return err
 	}
 	req.Header.Set("Cache-Control", "no-cache")
-	req.Header.Set("User-Agent", "NextServer-check")
+	req.Header.Set("User-Agent", "WISP-check")
 	resp, err := hc.Do(req)
 	if err != nil {
 		return err
@@ -208,7 +208,7 @@ func (c *HTTPSChecker) Check(ctx context.Context, hostname string) error {
 
 var cfErrorCode = regexp.MustCompile(`(?i)error(?: code)?:?\s*(1\d{3}|5\d{2})\b`)
 
-// classifyAnswer decides whether an answer is NextServer's. With an
+// classifyAnswer decides whether an answer is WISP's. With an
 // identity check, only 200 with exactly want passes.
 func classifyAnswer(resp *http.Response, body []byte, identity bool, want string) error {
 	details := fmt.Sprintf("HTTP %d", resp.StatusCode)
@@ -223,7 +223,7 @@ func classifyAnswer(resp *http.Response, body []byte, identity bool, want string
 	if resp.StatusCode == 530 {
 		// Cloudflare found no running connector for the tunnel the name's
 		// record points at (often with error 1033); the check runs only
-		// after NextServer's own record exists, so that is this tunnel.
+		// after WISP's own record exists, so that is this tunnel.
 		return &CheckError{Code: ProblemTunnelDown, Message: msgTunnelDown, Details: details}
 	}
 	cfPage := strings.EqualFold(resp.Header.Get("Server"), "cloudflare") &&
@@ -238,7 +238,7 @@ func classifyAnswer(resp *http.Response, body []byte, identity bool, want string
 	if resp.StatusCode == http.StatusOK && subtle.ConstantTimeCompare([]byte(got), []byte(want)) == 1 {
 		return nil
 	}
-	return &CheckError{Code: ProblemNotNextServer, Message: msgNotNextServer, Details: details}
+	return &CheckError{Code: ProblemNotWISP, Message: msgNotWISP, Details: details}
 }
 
 // resolve asks the public resolver for an A record, then AAAA.

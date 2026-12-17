@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/logs"
-	"nextserver/internal/proc"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor/fakerunner"
+	"wisp/internal/logs"
+	"wisp/internal/proc"
+	"wisp/internal/store"
+	"wisp/internal/supervisor/fakerunner"
 )
 
 // bgTracker records every fake background process's life and fails on two
@@ -46,11 +46,11 @@ func (b *bgTracker) snapshot() ([]string, []string) {
 // runs background processes until they are terminated; a process named in
 // crash exits at once with code 2 after printing a line to stderr.
 func (b *bgTracker) decide(spec proc.Spec) fakerunner.Behavior {
-	name := fakerunner.Env(spec, "NEXTSERVER_PROCESS")
+	name := fakerunner.Env(spec, "WISP_PROCESS")
 	if name == "" {
 		if fakerunner.Env(spec, "PORT") != "" {
 			page, _ := os.ReadFile(filepath.Join(spec.Dir, "page.txt"))
-			rel := fakerunner.Env(spec, "NEXTSERVER_RELEASE_ID")
+			rel := fakerunner.Env(spec, "WISP_RELEASE_ID")
 			return fakerunner.Behavior{Serve: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if strings.TrimSpace(string(page)) == "unhealthy" {
 					w.WriteHeader(500)
@@ -60,7 +60,7 @@ func (b *bgTracker) decide(spec proc.Spec) fakerunner.Behavior {
 		}
 		return behave(spec)
 	}
-	rel := fakerunner.Env(spec, "NEXTSERVER_RELEASE_ID")
+	rel := fakerunner.Env(spec, "WISP_RELEASE_ID")
 	return fakerunner.Behavior{Run: func(ctx context.Context, spec proc.Spec, stdout, stderr io.Writer) int {
 		b.mu.Lock()
 		crash := b.crash[name]
@@ -184,13 +184,13 @@ func TestEngineBackgroundProcesses(t *testing.T) {
 	w1 := en.waitProcess("mono", "worker", "running")
 	var wspec *proc.Spec
 	for _, s := range en.run.Specs() {
-		if fakerunner.Env(s, "NEXTSERVER_PROCESS") == "worker" {
+		if fakerunner.Env(s, "WISP_PROCESS") == "worker" {
 			s := s
 			wspec = &s
 		}
 	}
 	if wspec == nil || fakerunner.Env(*wspec, "PORT") != "" || filepath.Base(wspec.Dir) != "worker" ||
-		strings.Join(wspec.Args, " ") != "dist/index.js" || fakerunner.Env(*wspec, "NEXTSERVER_RELEASE_ID") == "" {
+		strings.Join(wspec.Args, " ") != "dist/index.js" || fakerunner.Env(*wspec, "WISP_RELEASE_ID") == "" {
 		t.Fatalf("worker spec %+v", wspec)
 	}
 	status, body := en.get("mono.localhost", "/")

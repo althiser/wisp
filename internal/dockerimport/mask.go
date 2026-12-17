@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 // secretSubstrings: an upper-cased name containing any of these is secret.

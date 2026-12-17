@@ -14,8 +14,8 @@ import (
 	"time"
 	"unsafe"
 
-	"nextserver/internal/proc"
-	"nextserver/internal/store"
+	"wisp/internal/proc"
+	"wisp/internal/store"
 )
 
 var copyFileW = syscall.NewLazyDLL("kernel32.dll").NewProc("CopyFileW")

@@ -13,7 +13,7 @@
 //     (ntdll!NtResumeProcess), so the child cannot create a process before it
 //     is a member. This is the only supported way to launch into a job.
 //   - [PlaceSelfInJob] is for main: it puts the current process in a new
-//     kill-on-close job so every child dies with NextServer, even on a crash.
+//     kill-on-close job so every child dies with WISP, even on a crash.
 //   - [Job.Stats] (one cheap call pair: CPU, process counts, commit) and
 //     [Job.WorkingSet] (per-process enumeration, still well under 1 ms for
 //     tens of processes) for dashboard polling; [Job.PIDs].

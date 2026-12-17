@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/docker"
-	"nextserver/internal/requirements"
+	"wisp/internal/detect"
+	"wisp/internal/docker"
+	"wisp/internal/requirements"
 )
 
 // Options configure a [Scanner].
@@ -24,7 +24,7 @@ type Options struct {
 	// Inspect inspects a build folder; nil is [DetectInspector].
 	Inspect Inspector
 	// WSLDistros are the WSL distributions to try for bare Linux paths. The
-	// NextServer service sees none (S9), so this is usually empty and such
+	// WISP service sees none (S9), so this is usually empty and such
 	// paths are unreadable.
 	WSLDistros []string
 	// ManagedPostgresMajor is the managed PostgreSQL's major version (18);
@@ -421,7 +421,7 @@ func (b *builder) composeNotes() {
 	}
 	if p := set.proj; p != nil {
 		if p.Include {
-			b.attend(Attention{Kind: "include", Message: "The compose file uses include:, which NextServer does not follow; services defined in included files are read from their containers only."})
+			b.attend(Attention{Kind: "include", Message: "The compose file uses include:, which WISP does not follow; services defined in included files are read from their containers only."})
 		}
 		if len(p.Secrets) > 0 {
 			b.attend(Attention{Kind: "secrets", Message: "The compose file defines secrets (" + strings.Join(p.Secrets, ", ") + "); secret files are not carried over."})
@@ -454,7 +454,7 @@ func (b *builder) composeNotes() {
 	}
 	msg := "The services of this project were started from different folders: " + strings.Join(parts, ", and ") + "."
 	if b.web != nil && first != "" {
-		msg += " NextServer reads each service from its own folder, so the website's code comes from " + first + "."
+		msg += " WISP reads each service from its own folder, so the website's code comes from " + first + "."
 	}
 	b.attend(Attention{Kind: "project_folders", Message: msg})
 }
@@ -681,19 +681,19 @@ func (b *builder) findSource() {
 		missing(b.composeWhy + " Choose the GitHub repo for this site.")
 		return
 	case cs == nil:
-		missing("The service " + b.web.name + " is not in the compose files NextServer read. Choose the GitHub repo for this site.")
+		missing("The service " + b.web.name + " is not in the compose files WISP read. Choose the GitHub repo for this site.")
 		return
 	case !cs.HasBuild:
 		missing("The service " + b.web.name + " runs the image " + b.web.rep.imageRef() + " and has no build folder, so its code was not found. Choose the GitHub repo for this site.")
-		b.attend(Attention{Kind: "image_only", Service: b.web.name, Message: "The web service " + b.web.name + " runs a ready-made image (" + b.web.rep.imageRef() + "); NextServer needs its source code."})
+		b.attend(Attention{Kind: "image_only", Service: b.web.name, Message: "The web service " + b.web.name + " runs a ready-made image (" + b.web.rep.imageRef() + "); WISP needs its source code."})
 		return
 	case containsStr(cs.Interpolated, "build context"):
-		missing("The build folder of " + b.web.name + " is written with ${...} (" + cs.ContextRaw + "), which NextServer does not resolve. Choose the GitHub repo for this site.")
-		b.attend(Attention{Kind: "interpolation", Service: b.web.name, Message: "The build folder of " + b.web.name + " uses ${...}, which NextServer does not resolve."})
+		missing("The build folder of " + b.web.name + " is written with ${...} (" + cs.ContextRaw + "), which WISP does not resolve. Choose the GitHub repo for this site.")
+		b.attend(Attention{Kind: "interpolation", Service: b.web.name, Message: "The build folder of " + b.web.name + " uses ${...}, which WISP does not resolve."})
 		return
 	}
 	if cs.Extends {
-		b.attend(Attention{Kind: "extends", Service: b.web.name, Message: "The service " + b.web.name + " uses extends:, which NextServer does not follow; its build folder is taken as written."})
+		b.attend(Attention{Kind: "extends", Service: b.web.name, Message: "The service " + b.web.name + " uses extends:, which WISP does not follow; its build folder is taken as written."})
 	}
 	src.BuildFolder = cs.Context
 	if cs.GitContext {
@@ -819,9 +819,9 @@ func (b *builder) otherServices() {
 		case v.family == famRedis:
 			b.attend(Attention{Kind: "not_carried_over", Service: n, Message: "The Redis service " + n + " is not named in the web service's settings, so built-in Redis is not turned on for it."})
 		case v.family == famOtherDB:
-			b.attend(Attention{Kind: "other_database", Service: n, Message: "The service " + n + " runs " + dbProduct(img) + ", which NextServer does not import."})
+			b.attend(Attention{Kind: "other_database", Service: n, Message: "The service " + n + " runs " + dbProduct(img) + ", which WISP does not import."})
 		case v.family == famInfra:
-			b.attend(Attention{Kind: "not_carried_over", Service: n, Message: "The service " + n + " (" + img + ") is a proxy or tool that NextServer replaces or does not need; it is not carried over."})
+			b.attend(Attention{Kind: "not_carried_over", Service: n, Message: "The service " + n + " (" + img + ") is a proxy or tool that WISP replaces or does not need; it is not carried over."})
 		case !v.hasBuild():
 			b.attend(Attention{Kind: "image_only", Service: n, Message: "The service " + n + " runs a ready-made image (" + img + "); it is not carried over."})
 		default:
@@ -835,7 +835,7 @@ func (b *builder) otherServices() {
 				continue
 			}
 			if role != RoleWeb && cs.Extends {
-				b.attend(Attention{Kind: "extends", Service: n, Message: "The service " + n + " uses extends:, which NextServer does not follow."})
+				b.attend(Attention{Kind: "extends", Service: n, Message: "The service " + n + " uses extends:, which WISP does not follow."})
 			}
 			if len(cs.Secrets) > 0 {
 				b.attend(Attention{Kind: "secrets", Service: n, Message: "The service " + n + " reads secrets (" + strings.Join(cs.Secrets, ", ") + "); secret files are not carried over."})
@@ -927,7 +927,7 @@ func (b *builder) detect() {
 	}
 	res, err := b.s.inspect(top, root)
 	if err != nil {
-		b.attend(Attention{Kind: "build_unreadable", Message: "NextServer couldn't inspect the build folder " + top + "."})
+		b.attend(Attention{Kind: "build_unreadable", Message: "WISP couldn't inspect the build folder " + top + "."})
 		return
 	}
 	b.ws = res.Workspace

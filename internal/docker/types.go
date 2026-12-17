@@ -6,7 +6,7 @@ import (
 )
 
 // API versions. Calls go to /v<version>/..., where version is the engine's
-// own ApiVersion capped at MaxAPIVersion (the newest NextServer was tested
+// own ApiVersion capped at MaxAPIVersion (the newest WISP was tested
 // against: Docker Desktop 4.75, engine 29.5.2, in S9). An engine older than
 // MinAPIVersion (Docker Engine 25, January 2024; engine 29 itself refuses
 // older clients) is refused with KindTooOld.
@@ -15,7 +15,7 @@ const (
 	MaxAPIVersion = "1.54"
 )
 
-// The engine's JSON answers, trimmed to the fields NextServer reads. Field
+// The engine's JSON answers, trimmed to the fields WISP reads. Field
 // names follow the Engine API so encoding/json maps them without tags where
 // it can.
 

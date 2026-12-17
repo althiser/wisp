@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-// WebConfig is what NextServer reads from a site's root web.config (SPEC
+// WebConfig is what WISP reads from a site's root web.config (SPEC
 // section 18): the URL Rewrite rules and the handlers that say what runs
 // the site.
 type WebConfig struct {

@@ -17,8 +17,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
 )
 
 const systemNode = `C:\Program Files\nodejs\node.exe`
@@ -41,7 +41,7 @@ func TestInstallAndNodeOptions(t *testing.T) {
 		t.Fatal("stale copy was not replaced")
 	}
 	opt := NodeOptionsRequire(p)
-	if strings.Contains(opt, `\`) || !strings.HasPrefix(opt, `--require "`) || !strings.HasSuffix(opt, `nextserver-shim.cjs"`) {
+	if strings.Contains(opt, `\`) || !strings.HasPrefix(opt, `--require "`) || !strings.HasSuffix(opt, `wisp-shim.cjs"`) {
 		t.Fatalf("NODE_OPTIONS fragment %q", opt)
 	}
 	env := proc.NewEnv()
@@ -55,7 +55,7 @@ func TestInstallAndNodeOptions(t *testing.T) {
 	if v, _ := env.Get("NODE_OPTIONS"); v != "--max-old-space-size=256 "+opt {
 		t.Fatalf("NODE_OPTIONS %q", v)
 	}
-	if v, _ := env.Get(EnvPipe); v != pp.Name() || !strings.HasPrefix(v, `\\.\pipe\nextserver-blog-`) {
+	if v, _ := env.Get(EnvPipe); v != pp.Name() || !strings.HasPrefix(v, `\\.\pipe\wisp-blog-`) {
 		t.Fatalf("pipe var %q", v)
 	}
 }
@@ -292,7 +292,7 @@ const { spawn } = require('child_process');
 // A grandchild node inherits NODE_OPTIONS (shim loads) but not the pipe name.
 const child = spawn(process.execPath, ['-e', 'setTimeout(()=>{}, 60000)'], { stdio: 'inherit' });
 process.on('SIGTERM', (sig) => {
-  console.log('graceful ' + sig + ' pipe-var=' + (process.env.NEXTSERVER_SHUTDOWN_PIPE === undefined ? 'stripped' : 'present'));
+  console.log('graceful ' + sig + ' pipe-var=' + (process.env.WISP_SHUTDOWN_PIPE === undefined ? 'stripped' : 'present'));
   child.kill();
   setTimeout(() => process.exit(0), 50);
 });

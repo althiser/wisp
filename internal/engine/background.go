@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"strings"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
+	"wisp/internal/detect"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
 )
 
 // maxBackground is how many background processes a site may have.
@@ -178,7 +178,7 @@ func processesView(s store.Site, snap supervisor.State) ([]SiteProcess, *SiteWar
 		case b.Status == supervisor.StatusCrashed && b.Crash != nil:
 			if warn == nil || warn.Code != WarningBackgroundCrashed {
 				warn = &SiteWarning{Code: WarningBackgroundCrashed, Process: b.Name,
-					Message: fmt.Sprintf("It failed %d times in a row, so NextServer stopped restarting it.", b.Crash.Count)}
+					Message: fmt.Sprintf("It failed %d times in a row, so WISP stopped restarting it.", b.Crash.Count)}
 			}
 		case b.Status == supervisor.StatusStarting && b.Crash != nil && !b.Crash.RetryAt.IsZero():
 			if warn == nil {

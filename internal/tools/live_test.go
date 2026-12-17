@@ -11,13 +11,13 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
 )
 
 // EnvLiveTests enables tests that download real Node and pnpm builds. The
 // downloads are cached under <project>/.cache/live-tools so they happen once.
-const EnvLiveTests = "NEXTSERVER_LIVE_TESTS"
+const EnvLiveTests = "WISP_LIVE_TESTS"
 
 func projectRoot(t *testing.T) string {
 	dir, _ := os.Getwd()

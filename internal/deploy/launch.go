@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/proc"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
-	"nextserver/internal/tools"
+	"wisp/internal/detect"
+	"wisp/internal/proc"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
+	"wisp/internal/tools"
 )
 
 // Toolchain is the part of *tools.Manager the deployer uses.
@@ -37,7 +37,7 @@ type EnvSource interface {
 	// HiddenEnv returns the example-file names the user hid on the
 	// environment page (left out of the "no value yet" sentence).
 	HiddenEnv(ctx context.Context, site store.Site) []string
-	// SuppliedEnv returns variables NextServer supplies to the site besides
+	// SuppliedEnv returns variables WISP supplies to the site besides
 	// its own (REDIS_URL while the site's Redis is on; plaintext, never
 	// logged). A site variable of the same name wins. With start, what they
 	// point at is started first if it is not running (the site's Redis
@@ -50,7 +50,7 @@ type EnvSource interface {
 const EnvActionsKey = "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY"
 
 // EnvReleaseID carries the release ID to the app.
-const EnvReleaseID = "NEXTSERVER_RELEASE_ID"
+const EnvReleaseID = "WISP_RELEASE_ID"
 
 // toolset is the resolved tools for one release.
 type toolset struct {
@@ -89,7 +89,7 @@ func hoistedNext(inv detect.Invocation, dir, top string) detect.Invocation {
 }
 
 // env builds a child environment for the site: from-scratch base, the
-// site's variables, then NextServer's own variables.
+// site's variables, then WISP's own variables.
 func (d *Deployer) env(ctx context.Context, site store.Site, rel store.Release, ts toolset) (*proc.Env, []string, error) {
 	vars, err := d.o.Env.SiteVars(ctx, site)
 	if err != nil {
@@ -128,7 +128,7 @@ func (d *Deployer) env(ctx context.Context, site store.Site, rel store.Release, 
 	}
 	supplied, err := d.o.Env.SuppliedEnv(ctx, site, true)
 	if err != nil {
-		return nil, nil, fmt.Errorf("read the variables NextServer supplies: %w", err)
+		return nil, nil, fmt.Errorf("read the variables WISP supplies: %w", err)
 	}
 	for k, v := range supplied {
 		if _, ok := env.Get(k); !ok {
@@ -201,7 +201,7 @@ const pnpmCheckTimeout = 2 * time.Minute
 // pnpmFor ensures pnpm version and checks that it runs: pnpm --version, in
 // the site's deploy environment and through the deploy's runner, must print
 // the version. A folder that fails (for example a pnpm 11 folder left
-// incomplete by an older NextServer) is removed and installed once more; if
+// incomplete by an older WISP) is removed and installed once more; if
 // that fails too it is removed again and a plain step error is returned. A
 // passing check is remembered per site and version until restart.
 func (d *Deployer) pnpmFor(ctx context.Context, ts toolset, version string, progress tools.ProgressFunc) (tools.Pnpm, error) {
@@ -230,9 +230,9 @@ func (d *Deployer) pnpmFor(ctx context.Context, ts toolset, version string, prog
 			}
 			continue
 		}
-		msg := fmt.Sprintf("pnpm %s was installed but does not run, so NextServer removed it again.", p.Version)
+		msg := fmt.Sprintf("pnpm %s was installed but does not run, so WISP removed it again.", p.Version)
 		if rerr != nil {
-			msg = fmt.Sprintf("pnpm %s was installed but does not run, and NextServer could not remove its folder %s.", p.Version, p.Dir)
+			msg = fmt.Sprintf("pnpm %s was installed but does not run, and WISP could not remove its folder %s.", p.Version, p.Dir)
 		}
 		return tools.Pnpm{}, fail(ErrToolDownloadFailed, msg, errors.Join(cerr, rerr))
 	}
@@ -350,11 +350,11 @@ func (d *Deployer) Launch(ctx context.Context, siteName string, releaseID int64)
 }
 
 // EnvProcess names a background process to itself (SPEC section 5).
-const EnvProcess = "NEXTSERVER_PROCESS"
+const EnvProcess = "WISP_PROCESS"
 
 // LaunchBackground implements supervisor.BackgroundResolver: how to run a
 // site's background process from a built release, with the site's current
-// command for it and its variables plus NEXTSERVER_PROCESS. There is no
+// command for it and its variables plus WISP_PROCESS. There is no
 // PORT.
 func (d *Deployer) LaunchBackground(ctx context.Context, siteName, process string, releaseID int64) (supervisor.Launch, error) {
 	site, err := d.o.Store.GetSiteByName(ctx, siteName)

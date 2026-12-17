@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/proc"
-	"nextserver/internal/proc/proctest"
-	"nextserver/internal/requirements"
+	"wisp/internal/proc"
+	"wisp/internal/proc/proctest"
+	"wisp/internal/requirements"
 )
 
 // What an app needs (SPEC section 21), end to end in the engine: found on

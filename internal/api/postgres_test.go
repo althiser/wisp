@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 func TestPostgresRoutes(t *testing.T) {

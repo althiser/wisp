@@ -32,7 +32,7 @@ type Pnpm struct {
 // pnpm-lock.yaml exists or packageManager names pnpm, otherwise npm. The
 // pnpm version comes from packageManager ("pnpm@12.18.0+sha512..."), else
 // DefaultPnpmVersion. The corepack hash suffix is ignored: it covers the
-// JavaScript "pnpm" package, not the standalone exe NextServer installs,
+// JavaScript "pnpm" package, not the standalone exe WISP installs,
 // which is verified against the registry's integrity value instead.
 func DetectPackageManager(projectDir string) (PackageManager, error) {
 	b, err := os.ReadFile(filepath.Join(projectDir, "package.json"))
@@ -304,11 +304,11 @@ func assemblePnpm(dir, platDir, mainTgz, platTgz, plat string, v version) error 
 		return err
 	}
 	if len(extra) > 0 {
-		return fmt.Errorf("%s@%s ships files besides pnpm.exe (%s); NextServer does not know this pnpm layout", plat, v, strings.Join(extra, ", "))
+		return fmt.Errorf("%s@%s ships files besides pnpm.exe (%s); WISP does not know this pnpm layout", plat, v, strings.Join(extra, ", "))
 	}
 	exe := filepath.Join(dir, "pnpm.exe")
 	if _, err := os.Lstat(exe); err == nil {
-		return fmt.Errorf("%s@%s already contains pnpm.exe; NextServer does not know this pnpm layout", pnpmMainPackage, v)
+		return fmt.Errorf("%s@%s already contains pnpm.exe; WISP does not know this pnpm layout", pnpmMainPackage, v)
 	}
 	if err := os.Rename(filepath.Join(platDir, "pnpm.exe"), exe); err != nil {
 		return fmt.Errorf("%s@%s has no pnpm.exe", plat, v)

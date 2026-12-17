@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/proc"
-	"nextserver/internal/tools"
+	"wisp/internal/proc"
+	"wisp/internal/tools"
 )
 
 // signInRun is a browser sign-in in progress.
@@ -68,7 +68,7 @@ func (m *Manager) Connect(ctx context.Context, req ConnectRequest) (Status, erro
 		switch cur.State {
 		case StateOff, StateFailed, StateSigningIn:
 		default:
-			return cur, invalidState("Wait until NextServer has finished connecting.")
+			return cur, invalidState("Wait until WISP has finished connecting.")
 		}
 	case c.Method == MethodSignIn && c.TunnelID != "":
 		switch cur.State {
@@ -248,7 +248,7 @@ func (m *Manager) afterHostSignIn(s *signInRun, zone string, problem *Problem) {
 	if _, err := m.MakePublic(m.bgCtx, s.site, s.host, ""); err != nil {
 		m.log.Warn("make the hostname public after the sign-in", "hostname", s.host, "err", err)
 		var te *Error
-		msg := "NextServer couldn't make it public. Try Make public again."
+		msg := "WISP couldn't make it public. Try Make public again."
 		if errors.As(err, &te) {
 			msg = te.Message
 		}
@@ -264,7 +264,7 @@ func (m *Manager) login(ctx context.Context, s *signInRun, cf tools.Cloudflared)
 	dir, err := m.workDir("login")
 	if err != nil {
 		m.log.Warn("prepare the sign-in", "err", err)
-		return nil, &Problem{Code: ProblemSignIn, Message: "NextServer couldn't start the sign-in. Try again."}
+		return nil, &Problem{Code: ProblemSignIn, Message: "WISP couldn't start the sign-in. Try again."}
 	}
 	defer os.RemoveAll(dir)
 	m.mu.Lock()
@@ -286,7 +286,7 @@ func (m *Manager) login(ctx context.Context, s *signInRun, cf tools.Cloudflared)
 		Dir: dir, Env: cloudflaredEnv(cf.Exe, dir, dir), Stdout: out, Stderr: out})
 	if err != nil {
 		m.log.Warn("start the sign-in", "err", err)
-		return nil, &Problem{Code: ProblemSignIn, Message: "NextServer couldn't start the sign-in. Try again."}
+		return nil, &Problem{Code: ProblemSignIn, Message: "WISP couldn't start the sign-in. Try again."}
 	}
 	defer func() {
 		p.Terminate()
@@ -350,14 +350,14 @@ func (m *Manager) finishSignIn(ctx context.Context, s *signInRun, cf tools.Cloud
 	}
 	api, err := m.newAPI(cert.APIToken)
 	if err != nil {
-		return &Problem{Code: ProblemSignIn, Message: "NextServer couldn't read the domain from Cloudflare. Start again."}, ""
+		return &Problem{Code: ProblemSignIn, Message: "WISP couldn't read the domain from Cloudflare. Start again."}, ""
 	}
 	zone, err := api.Zone(ctx, cert.ZoneID)
 	if err != nil {
 		m.log.Warn("read the signed-in domain", "zoneId", cert.ZoneID, "err", err)
-		p := &Problem{Code: ProblemSignIn, Message: "NextServer couldn't read the domain from Cloudflare. Start again.", Details: m.detailsOf(err.Error())}
+		p := &Problem{Code: ProblemSignIn, Message: "WISP couldn't read the domain from Cloudflare. Start again.", Details: m.detailsOf(err.Error())}
 		if f := classify(err); f.Kind == failNetwork {
-			p.Message = "NextServer can't reach Cloudflare. Check this PC's internet connection, then start again."
+			p.Message = "WISP can't reach Cloudflare. Check this PC's internet connection, then start again."
 		}
 		return p, ""
 	}
@@ -393,13 +393,13 @@ func (m *Manager) finishSignIn(ctx context.Context, s *signInRun, cf tools.Cloud
 		if tz := c.tunnelZone(); tz.Name != "" {
 			first = tz.Name
 		}
-		return &Problem{Code: ProblemOtherAccount, Message: name + " is in a different Cloudflare account than NextServer's tunnel, which is in the account of " + first +
-			". NextServer uses one tunnel in one account, so it can't make names under " + name + " public. Move " + name + " into that account in Cloudflare, or disconnect and connect again with " + name + ".",
+		return &Problem{Code: ProblemOtherAccount, Message: name + " is in a different Cloudflare account than WISP's tunnel, which is in the account of " + first +
+			". WISP uses one tunnel in one account, so it can't make names under " + name + " public. Move " + name + " into that account in Cloudflare, or disconnect and connect again with " + name + ".",
 			Details: "tunnel account " + mask(c.AccountID) + ", " + name + " is in account " + mask(cert.AccountID)}, ""
 	}
 	if err := m.saveSecret(ctx, certKey(zone.ID), certPEM); err != nil {
 		m.log.Warn("save the sign-in certificate", "err", err)
-		return &Problem{Code: ProblemSignIn, Message: "NextServer couldn't save the sign-in. Start again."}, ""
+		return &Problem{Code: ProblemSignIn, Message: "WISP couldn't save the sign-in. Start again."}, ""
 	}
 	m.mu.Lock()
 	m.certTokens[zone.ID] = cert.APIToken
@@ -415,7 +415,7 @@ func (m *Manager) finishSignIn(ctx context.Context, s *signInRun, cf tools.Cloud
 	}
 	if c.TunnelID != "" {
 		if err := m.editConfig(ctx, addZone); err != nil {
-			return &Problem{Code: ProblemSignIn, Message: "NextServer couldn't save the sign-in. Start again."}, ""
+			return &Problem{Code: ProblemSignIn, Message: "WISP couldn't save the sign-in. Start again."}, ""
 		}
 		m.clearRefused(name)
 		m.log.Info("added a Cloudflare domain", "domain", name)
@@ -437,12 +437,12 @@ func (m *Manager) finishSignIn(ctx context.Context, s *signInRun, cf tools.Cloud
 	}
 	m.registerCreds(creds)
 	if err := m.saveSecret(ctx, settingTunnel, creds); err != nil {
-		return &Problem{Code: ProblemCreate, Message: "NextServer couldn't save the tunnel. Try again."}, ""
+		return &Problem{Code: ProblemCreate, Message: "WISP couldn't save the tunnel. Try again."}, ""
 	}
 	c.Method, c.AccountID, c.TunnelID, c.TunnelName, c.TunnelZoneID, c.Version = MethodSignIn, cert.AccountID, id, tname, zone.ID, cf.Version
 	addZone(&c)
 	if err := m.saveConfig(ctx, c); err != nil {
-		return &Problem{Code: ProblemCreate, Message: "NextServer couldn't save the tunnel. Try again."}, ""
+		return &Problem{Code: ProblemCreate, Message: "WISP couldn't save the tunnel. Try again."}, ""
 	}
 	m.log.Info("created the Cloudflare tunnel", "name", tname, "domain", name, "account", mask(cert.AccountID))
 	m.mu.Lock()
@@ -492,7 +492,7 @@ func (m *Manager) ConnectToken(ctx context.Context, token string) (Status, error
 	if err != nil {
 		return cur, err
 	}
-	unreachable := &Error{Kind: KindCloudflare, Message: "NextServer can't reach Cloudflare. Check the internet connection and try again."}
+	unreachable := &Error{Kind: KindCloudflare, Message: "WISP can't reach Cloudflare. Check the internet connection and try again."}
 	verifyErr := api.VerifyToken(ctx)
 	zones, err := api.Zones(ctx)
 	var ne *NetError
@@ -583,7 +583,7 @@ func (m *Manager) ConnectToken(ctx context.Context, token string) (Status, error
 	return m.Status(), nil
 }
 
-// Disconnect stops the client, removes the records NextServer created,
+// Disconnect stops the client, removes the records WISP created,
 // deletes the tunnel at Cloudflare and every local credential. What could
 // not be removed at Cloudflare is kept as a leftover with a link.
 func (m *Manager) Disconnect(ctx context.Context) (DisconnectResult, error) {

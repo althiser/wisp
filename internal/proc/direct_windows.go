@@ -17,7 +17,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/winjob"
+	"wisp/internal/winjob"
 )
 
 // drainTimeout bounds how long Done waits for output after the tree has been
@@ -114,7 +114,7 @@ func (d *Direct) Start(ctx context.Context, spec Spec) (Process, error) {
 		Dir:  spec.Dir,
 		Env:  spec.Env,
 		SysProcAttr: &syscall.SysProcAttr{
-			// No console window. Without a console Ctrl+C in NextServer's own
+			// No console window. Without a console Ctrl+C in WISP's own
 			// console never reaches the children; stop goes through the shim.
 			CreationFlags: windows.CREATE_NO_WINDOW,
 			HideWindow:    true,

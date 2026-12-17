@@ -187,7 +187,7 @@ func StorageFolders(storage string, vars map[string]string) []string {
 }
 
 // errLinkInStorage refuses to create a folder through a link: the site's
-// account can make links in its storage folder, and NextServer must never
+// account can make links in its storage folder, and WISP must never
 // create anything outside it.
 var errLinkInStorage = errors.New("a part of the path is a link")
 

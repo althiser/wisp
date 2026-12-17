@@ -21,7 +21,7 @@ import (
 	"strings"
 )
 
-// Config is what NextServer reads from applicationHost.config.
+// Config is what WISP reads from applicationHost.config.
 type Config struct {
 	Sites    []Site
 	AppPools []AppPool
@@ -231,7 +231,7 @@ type xmlConfig struct {
 }
 
 // ParseApplicationHost parses applicationHost.config. Sections other than
-// system.applicationHost are ignored, as are attributes NextServer does not
+// system.applicationHost are ignored, as are attributes WISP does not
 // use.
 func ParseApplicationHost(r io.Reader) (*Config, error) {
 	data, err := io.ReadAll(r)

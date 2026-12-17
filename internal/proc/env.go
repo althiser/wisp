@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 // Env is a case-insensitive environment (Windows semantics: "Path" and
@@ -70,7 +70,7 @@ func (e *Env) Slice() []string {
 	return out
 }
 
-// BaseEnv is the NextServer-controlled part of a child's environment.
+// BaseEnv is the WISP-controlled part of a child's environment.
 type BaseEnv struct {
 	SystemRoot   string   // "" means the real Windows folder (WindowsDir)
 	NodeDir      string   // folder holding node.exe; first on PATH
@@ -85,13 +85,13 @@ type BaseEnv struct {
 	PnpmState    string   // PNPM_CONFIG_STATE_DIR
 	PnpmHome     string   // PNPM_HOME (pnpm self-switch downloads)
 	NpmCache     string   // npm_config_cache
-	Storage      string   // NEXTSERVER_STORAGE (the site's storage folder)
+	Storage      string   // WISP_STORAGE (the site's storage folder)
 }
 
 // EnvStorage carries the site's storage folder (files kept between
-// deploys) to every process of the site. Like every NEXTSERVER_* name it
+// deploys) to every process of the site. Like every WISP_* name it
 // cannot be set as a site variable.
-const EnvStorage = "NEXTSERVER_STORAGE"
+const EnvStorage = "WISP_STORAGE"
 
 // SiteBaseEnv fills a BaseEnv with the site's folders from the layout.
 func SiteBaseEnv(l paths.Layout, site, nodeDir, pnpmDir string) BaseEnv {
@@ -111,9 +111,9 @@ func SiteBaseEnv(l paths.Layout, site, nodeDir, pnpmDir string) BaseEnv {
 	}
 }
 
-// IsReservedEnv reports whether k is controlled by NextServer and cannot be
+// IsReservedEnv reports whether k is controlled by WISP and cannot be
 // set as a site variable (BuildEnv skips such names and reports them).
-// Every NEXTSERVER_* name is reserved too.
+// Every WISP_* name is reserved too.
 func IsReservedEnv(k string) bool {
 	u := strings.ToUpper(k)
 	switch u {
@@ -124,7 +124,7 @@ func IsReservedEnv(k string) bool {
 		"TURBO_CACHE_DIR", "PORT":
 		return true
 	}
-	return strings.HasPrefix(u, "NEXTSERVER_")
+	return strings.HasPrefix(u, "WISP_")
 }
 
 // BuildEnv constructs a child environment from scratch: the base variables,

@@ -15,13 +15,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	"nextserver/internal/certstore"
-	"nextserver/internal/firewall"
-	"nextserver/internal/iis"
-	"nextserver/internal/proc"
-	"nextserver/internal/proxy"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
+	"wisp/internal/certstore"
+	"wisp/internal/firewall"
+	"wisp/internal/iis"
+	"wisp/internal/proc"
+	"wisp/internal/proxy"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
 )
 
 // CertStore is the Windows certificate store the store source reads
@@ -50,7 +50,7 @@ type Options struct {
 	// Commands runs netsh (firewall rules, "netsh http show sslcert"); nil
 	// means proc.NewDirect.
 	Commands proc.Runner
-	// Program is nextserver.exe for the firewall rules; "" means this
+	// Program is WISP.exe for the firewall rules; "" means this
 	// executable.
 	Program string
 	// SitesPort returns the plain HTTP sites port (firewall rule, ACME
@@ -104,10 +104,10 @@ type Manager struct {
 	entries     atomic.Pointer[map[string]*entry]
 	serverCerts atomic.Pointer[[]*serverCertEntry]
 	acme        atomic.Pointer[acmeRunner] // nil until a name is automatic; replaced under mu
-	acmeMu   sync.Mutex                 // guards acmeErr (certmagic calls in)
-	acmeErr  map[string]string
-	live     atomic.Bool // listening, for the pre-handler
-	livePort atomic.Int64
+	acmeMu      sync.Mutex                 // guards acmeErr (certmagic calls in)
+	acmeErr     map[string]string
+	live        atomic.Bool // listening, for the pre-handler
+	livePort    atomic.Int64
 
 	smu  sync.Mutex
 	subs map[*sub]struct{}
@@ -392,9 +392,9 @@ func (m *Manager) ensureFirewallLocked(ctx context.Context) {
 		err = m.fw.Ensure(ctx, firewall.Rule{Name: firewall.RuleHTTP, Port: httpPort})
 	}
 	if err != nil {
-		msg := "NextServer couldn't add its Windows Firewall rules. Allow ports " + strconv.Itoa(m.port) + " and " + strconv.Itoa(httpPort) + " in Windows Firewall."
+		msg := "WISP couldn't add its Windows Firewall rules. Allow ports " + strconv.Itoa(m.port) + " and " + strconv.Itoa(httpPort) + " in Windows Firewall."
 		if firewall.NeedsAdmin(err) {
-			msg = "Windows Firewall rules need administrator rights. Run NextServer as the service, or allow ports " + strconv.Itoa(m.port) + " and " + strconv.Itoa(httpPort) + " in Windows Firewall."
+			msg = "Windows Firewall rules need administrator rights. Run WISP as the service, or allow ports " + strconv.Itoa(m.port) + " and " + strconv.Itoa(httpPort) + " in Windows Firewall."
 		}
 		m.log.Warn("Windows Firewall rules", "err", err)
 		m.fwState = FirewallState{State: FirewallFailed, Message: msg}
@@ -526,5 +526,5 @@ func (m *Manager) certsDir() string {
 	if m.o.CertsDir != "" {
 		return m.o.CertsDir
 	}
-	return filepath.Join(os.TempDir(), "nextserver-certs")
+	return filepath.Join(os.TempDir(), "wisp-certs")
 }

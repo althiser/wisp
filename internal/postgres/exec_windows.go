@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/winjob"
+	"wisp/internal/winjob"
 )
 
 // Result is a finished client tool run.

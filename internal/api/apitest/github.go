@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 // fgh is the fake GitHub connection. A device sign-in shows a code and is
@@ -17,7 +17,7 @@ type fgh struct {
 	gen   int
 }
 
-const fakeInstallURL = "https://github.com/apps/windows-easy-next-server/installations/new"
+const fakeInstallURL = "https://github.com/apps/wisp/installations/new"
 
 func (f *Fake) ghLocked() *fgh {
 	if f.gh == nil {
@@ -236,5 +236,5 @@ func (f *Fake) GitHubBranches(_ context.Context, owner, repo string) (api.GitHub
 			return api.GitHubBranches{DefaultBranch: r.DefaultBranch, Branches: []string{r.DefaultBranch, "develop", "feature/new-header", "staging"}}, nil
 		}
 	}
-	return api.GitHubBranches{}, api.ErrNotFound("This repo does not exist, or NextServer may not read it.")
+	return api.GitHubBranches{}, api.ErrNotFound("This repo does not exist, or WISP may not read it.")
 }

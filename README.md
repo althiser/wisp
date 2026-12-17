@@ -1,11 +1,11 @@
-# NextServer
+# WISP
 
 A single Windows x64 executable that installs as a Windows service and hosts multiple Node.js, Next.js, and static React sites—replacing the manual PM2 + Caddy + `cloudflared` + Task Scheduler stack with one local web UI.
 
 ## Features
 
-- **Single executable, Windows-native:** Double-click `nextserver.exe` to install and manage the Windows service. No Docker, WSL, or global Node.js installation required.
-- **Per-site isolation:** Each site runs under its own passwordless Windows virtual account (`NT SERVICE\NextServer-site-<site>`) and Job Object so site code cannot write to system folders, read secrets, or touch other sites.
+- **Single executable, Windows-native:** Double-click `WISP.exe` to install and manage the Windows service. No Docker, WSL, or global Node.js installation required.
+- **Per-site isolation:** Each site runs under its own passwordless Windows virtual account (`NT SERVICE\WISP-site-<site>`) and Job Object so site code cannot write to system folders, read secrets, or touch other sites.
 - **Zero-downtime deploys & rollback:** Fetches code (GitHub branch polling or local folder), installs with a frozen lockfile, builds with per-site caching (Next.js / Turborepo), runs an optional release command, health-checks the new release on a fresh port, atomically swaps the reverse proxy, drains the old process, and keeps the last 3 releases for one-click rollback.
 - **GitHub sign-in & auto-deploy:** Connects via GitHub App device flow (or a fine-grained PAT) with read-only permissions (`Contents: read`, `Metadata: read`) and polls branches via ETag—no public webhook URL required.
 - **Reverse proxy, HTTPS & Cloudflare Tunnel:** Hostname-based HTTP/WebSocket reverse proxy with native HTTPS (Windows certificate store, PEM/PFX file, or ACME) and optional automated Cloudflare Tunnel & DNS management.
@@ -15,21 +15,21 @@ A single Windows x64 executable that installs as a Windows service and hosts mul
 
 ## Requirements
 
-- **Running NextServer:** Windows 10, Windows 11, or Windows Server (x64). Administrator privileges are requested once to install/uninstall the Windows service.
+- **Running WISP:** Windows 10, Windows 11, or Windows Server (x64). Administrator privileges are requested once to install/uninstall the Windows service.
 - **Building from source:** Go 1.27+ and Node.js with `pnpm` (or `npm`) for the embedded React admin UI.
 
 ## Quick Start
 
 ### From a release binary
 
-1. Download `nextserver.exe` (and verify its checksum against `SHA256SUMS.txt`) from the [Releases](../../releases) page.
-2. Double-click `nextserver.exe` and click **Install** to install it to `C:\NextServer` (or run `nextserver.exe install --dir C:\NextServer` from an elevated PowerShell prompt).
+1. Download `WISP.exe` (and verify its checksum against `SHA256SUMS.txt`) from the [Releases](../../releases) page.
+2. Double-click `WISP.exe` and click **Install** to install it to `C:\WISP` (or run `WISP.exe install --dir C:\WISP` from an elevated PowerShell prompt).
 3. Complete the one-time setup wizard in the browser to set an admin password and optionally connect GitHub, Cloudflare, or PostgreSQL.
 
 ### Build from source
 
 ```powershell
-# Build the embedded web UI and bin\nextserver.exe
+# Build the embedded web UI and bin\WISP.exe
 .\build.ps1 -Web
 
 # Build and run go vet + unit tests
@@ -39,7 +39,9 @@ A single Windows x64 executable that installs as a Windows service and hosts mul
 .\build.ps1 -Web -Test
 ```
 
-The compiled binary is written to `bin\nextserver.exe`.
+The compiled binary is written to `bin\WISP.exe`.
+
+To add a direct GitHub App installation link, set `WISP_GITHUB_APP_SLUG` to the registered app's slug before building. GitHub Actions releases read the same value from the repository's Actions variables.
 
 ### Local UI development
 
@@ -51,7 +53,7 @@ pnpm run dev        # Runs Vite against the built-in mock server
 
 ## On-Demand Portable Tools
 
-NextServer does not bundle external runtimes in this repository. When a feature is used for the first time, NextServer downloads and verifies the corresponding portable Windows x64 binary into its `tools/` directory:
+WISP does not bundle external runtimes in this repository. When a feature is used for the first time, WISP downloads and verifies the corresponding portable Windows x64 binary into its `tools/` directory:
 
 - **Node.js** (`nodejs.org/dist`, verified with `SHASUMS256.txt`)
 - **pnpm** (installed via portable Node's npm)

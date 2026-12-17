@@ -419,7 +419,7 @@ function seed() {
       pastDeploy(s, 21, { status: "succeeded", msAgo: 5 * DAY, commit: commit("Contact import from CSV", 5 * DAY + HOUR, "Sam Lee") }),
     ];
     add(s, ds, { DATABASE_URL: "postgres://crm:s3cr3t@localhost:5433/crm" }, mixedHistory(900, 4 * HOUR, ["worker", "scheduler"]));
-    // Its worker uses BullMQ through NextServer's Redis.
+    // Its worker uses BullMQ through WISP's Redis.
     s.redis.needed = true;
     s.redis.reason = "bullmq";
     redisOn(s, { usedMemoryBytes: 3_407_872, keys: 1284, startedAt: ago(2 * DAY + 3 * HOUR) });
@@ -439,7 +439,7 @@ function seed() {
       }),
       domains: ["billing.example.com"],
       process: { pid: 6630, port: 4071, startedAt: ago(7 * HOUR), memoryBytes: 151_519_232, cpuPercent: 0.7, restarts: 0 },
-      warning: { code: "background_crashed", process: "worker", message: "It crashed 5 times in 2 minutes, so NextServer stopped restarting it." },
+      warning: { code: "background_crashed", process: "worker", message: "It crashed 5 times in 2 minutes, so WISP stopped restarting it." },
     });
     s.processes = [
       bgProcess("worker", {
@@ -475,7 +475,7 @@ function seed() {
 
   // inventory: its DATABASE_URL points at a Postgres server this PC can't
   // reach (it lived in Docker on the developer's PC); the update waited and
-  // failed. The deploy page offers a NextServer database instead.
+  // failed. The deploy page offers a WISP database instead.
   {
     const s = mk({
       name: "inventory",
@@ -495,7 +495,7 @@ function seed() {
   }
 
   // jobs: a queue worker site whose own REDIS_URL names the Docker service
-  // "redis"; NextServer's Redis is off.
+  // "redis"; WISP's Redis is off.
   {
     const s = mk({
       name: "jobs",
@@ -786,7 +786,7 @@ const shouldFail = (site: Site) => site.name === "landing" || site.name.includes
 // A site whose own DATABASE_URL or REDIS_URL points anywhere but this PC
 // can't reach it: its health check waits, then fails, as the server reports
 // it. inventory (a LAN address that timed out) and jobs (the Docker name
-// "redis") start that way; setting up a database or using NextServer's
+// "redis") start that way; setting up a database or using WISP's
 // Redis from the deploy page fixes them.
 
 const INVENTORY_EXAMPLE = `DATABASE_URL=postgresql://postgres:postgres@db:5432/inventory
@@ -870,7 +870,7 @@ const SUGGEST_SCENARIOS = ["stall", "notbuilt", "program", "extension"];
 
 /** ?deploy=stall|notbuilt|program|extension at the health check. */
 async function failWithSuggestion(site: Site, d: Deploy, step: DeployStep, scenario: string) {
-  const rel = `C:\\NextServer\\sites\\${site.name}\\releases\\8c1e2a4`;
+  const rel = `C:\\WISP\\sites\\${site.name}\\releases\\8c1e2a4`;
   appendDeployLog(d, [sys("Started process 7712 on port 4093.")]);
   let output: string[];
   let message = "The app exited with code 1 before it answered.";
@@ -893,7 +893,7 @@ async function failWithSuggestion(site: Site, d: Deploy, step: DeployStep, scena
     const line = `Error: Cannot find module '${rel}\\apps\\server\\dist\\index.js'`;
     output = ["node:internal/modules/cjs/loader:1228", "  throw err;", "  ^", "", line, "    at Module._resolveFilename (node:internal/modules/cjs/loader:1225:15)", "  code: 'MODULE_NOT_FOUND',", "  requireStack: []"];
     const ours = site.config.buildCommand ?? "";
-    // From an import whose Dockerfile built more than NextServer did (the import
+    // From an import whose Dockerfile built more than WISP did (the import
     // records Docker's command once SPEC 21's recipe reading lands).
     const docker = site.import ? "pnpm build" : null;
     suggestions = [
@@ -902,7 +902,7 @@ async function failWithSuggestion(site: Site, d: Deploy, step: DeployStep, scena
         line,
         message:
           "The start expects apps/server/dist/index.js, which the build didn't make." +
-          (docker ? ` Docker built with \`${docker}\`; NextServer built with \`${ours || "no build command"}\`.` : ours ? ` NextServer built with \`${ours}\`.` : " NextServer ran no build command."),
+          (docker ? ` Docker built with \`${docker}\`; WISP built with \`${ours || "no build command"}\`.` : ours ? ` WISP built with \`${ours}\`.` : " WISP ran no build command."),
         action: docker ? "use_docker_command" : "build_settings",
         path: "apps/server/dist/index.js",
         command: docker,
@@ -975,7 +975,7 @@ const storageDb = new Map<string, { bytes: number; files: number }>([
   ["shop", { bytes: 734_003_200, files: 4_812 }],
   ["blog", { bytes: 18_350_080, files: 212 }],
 ]);
-const storagePath = (site: string) => `C:\\NextServer\\sites\\${site}\\storage`;
+const storagePath = (site: string) => `C:\\WISP\\sites\\${site}\\storage`;
 
 function mockMissingPath(site: Site): { output: string[]; mp: NonNullable<Deploy["error"]>["missingPath"] & object; message: string } | null {
   const env = db.env.get(site.name);
@@ -1188,12 +1188,12 @@ async function run(d: Deploy) {
       const message = `The packages canvas and gl have to be compiled on this PC, because no ready-made build of them exists for Node 26. Choose Node ${tryNode} in the site's settings, or install Python and the Visual Studio Build Tools (with "Desktop development with C++") on this PC, then deploy again.`;
       appendDeployLog(d, [
         err("npm error code 1"),
-        err("npm error path C:\\NextServer\\sites\\" + site.name + "\\releases\\1\\node_modules\\gl"),
+        err("npm error path C:\\WISP\\sites\\" + site.name + "\\releases\\1\\node_modules\\gl"),
         err("npm error command C:\\WINDOWS\\system32\\cmd.exe /d /s /c prebuild-install || node-gyp rebuild"),
         err("npm error prebuild-install warn install No prebuilt binaries found (target=26.13.1 runtime=node arch=x64 libc= platform=win32)"),
         err("npm error gyp ERR! configure error"),
         err("npm error gyp ERR! stack Error: Could not find any Python installation to use"),
-        err("npm error path C:\\NextServer\\sites\\" + site.name + "\\releases\\1\\node_modules\\canvas"),
+        err("npm error path C:\\WISP\\sites\\" + site.name + "\\releases\\1\\node_modules\\canvas"),
         err("npm error gyp ERR! not ok"),
         sys("node-gyp could not find Python (5 places checked)."),
         sys(message),
@@ -1578,8 +1578,8 @@ function inspectBase(source: SourceInput, rootDir: string | null): Inspection {
   const problems: Inspection["problems"] = [];
   if (/missing|nothere|private/.test(hint))
     problems.push({ code: "not_found", blocking: true, message: source.kind === "folder" ? "There's no folder at that path." : "That repo doesn't exist or isn't public." });
-  if (/submodule/.test(hint)) problems.push({ code: "submodules", blocking: true, message: "This repo uses Git submodules, which NextServer can't fetch." });
-  if (/yarn/.test(hint)) problems.push({ code: "yarn_not_supported", blocking: true, message: "This project uses Yarn. NextServer supports pnpm and npm." });
+  if (/submodule/.test(hint)) problems.push({ code: "submodules", blocking: true, message: "This repo uses Git submodules, which WISP can't fetch." });
+  if (/yarn/.test(hint)) problems.push({ code: "yarn_not_supported", blocking: true, message: "This project uses Yarn. WISP supports pnpm and npm." });
   if (/old-lock/.test(hint)) problems.push({ code: "lockfile_mismatch", blocking: false, message: "The lockfile was made with a different pnpm version, so installs may fail." });
 
   // A Turborepo workspace: "C:\Sites\monorepo" or any path or link with
@@ -1823,7 +1823,7 @@ function projectEnvFrom(file: string, text: string, others: { file: string; text
   return pe;
 }
 
-const PROVIDED = new Set(["NODE_ENV", "PORT", "HOSTNAME", "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY", "NEXTSERVER_PROCESS", "NEXTSERVER_RELEASE_ID", "NEXTSERVER_STORAGE"]);
+const PROVIDED = new Set(["NODE_ENV", "PORT", "HOSTNAME", "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY", "WISP_PROCESS", "WISP_RELEASE_ID", "WISP_STORAGE"]);
 
 /** Refreshes set / hidden / provided on the site's example lines from the stored variables (a name given a value is unhidden). */
 function syncProjectEnv(site: Site) {
@@ -1968,7 +1968,7 @@ route("POST", "/api/password", (_m, b) => {
 route("GET", "/api/system", () => systemInfo());
 route("GET", "/api/system/update", () => ({
   currentVersion: "0.5.3",
-  repo: "nextserver/nextserver",
+  repo: "wisp/wisp",
   state: "idle",
   checkedAt: null,
   latest: null,
@@ -1978,13 +1978,13 @@ route("GET", "/api/system/update", () => ({
 }));
 route("POST", "/api/system/update/check", () => ({
   currentVersion: "0.5.3",
-  repo: "nextserver/nextserver",
+  repo: "wisp/wisp",
   state: "available",
   checkedAt: new Date().toISOString(),
   latest: {
     version: "0.5.4",
     tag: "v0.5.4",
-    releaseUrl: "https://github.com/nextserver/nextserver/releases/tag/v0.5.4",
+    releaseUrl: "https://github.com/wisp/wisp/releases/tag/v0.5.4",
     publishedAt: new Date().toISOString(),
     notes: "- Automatic self-updates from GitHub Releases\n- Per-hostname Cloudflare cache purge\n- Drag-and-drop site grouping",
     sizeBytes: 22 * 1024 * 1024,
@@ -1996,13 +1996,13 @@ route("POST", "/api/system/update/check", () => ({
 }));
 route("POST", "/api/system/update/install", () => ({
   currentVersion: "0.5.3",
-  repo: "nextserver/nextserver",
+  repo: "wisp/wisp",
   state: "installing",
   checkedAt: new Date().toISOString(),
   latest: {
     version: "0.5.4",
     tag: "v0.5.4",
-    releaseUrl: "https://github.com/nextserver/nextserver/releases/tag/v0.5.4",
+    releaseUrl: "https://github.com/wisp/wisp/releases/tag/v0.5.4",
     publishedAt: new Date().toISOString(),
     notes: null,
     sizeBytes: 22 * 1024 * 1024,
@@ -2438,8 +2438,8 @@ route("PATCH", "/api/sites/([^/]+)/env", (m, b) => {
   const changed: string[] = [];
   for (const k of Object.keys(set)) if (!KEY_RE.test(k)) fail(400, "invalid_input", `“${k}” isn't a valid name.`, { [`set.${k}`]: "Not a valid name." });
   for (const k of Object.keys(set))
-    if (k.toUpperCase().startsWith("NEXTSERVER_"))
-      fail(400, "invalid_input", `NextServer sets ${k} itself; use another name.`, { [`set.${k}`]: `NextServer sets ${k} itself; use another name.` });
+    if (k.toUpperCase().startsWith("WISP_"))
+      fail(400, "invalid_input", `WISP sets ${k} itself; use another name.`, { [`set.${k}`]: `WISP sets ${k} itself; use another name.` });
   const now = new Date().toISOString();
   for (const [k, v] of Object.entries(set)) {
     if (env.get(k)?.value === v) continue;
@@ -2495,7 +2495,7 @@ route("POST", "/api/sites/([^/]+)/env/import-files", (m, b) => {
 
 // ---- PostgreSQL (section 10) --------------------------------------------
 
-const PG_DEFAULTS = { dataDir: "C:\\NextServer\\pgdata", port: 5433 };
+const PG_DEFAULTS = { dataDir: "C:\\WISP\\pgdata", port: 5433 };
 const PG_VERSION = "18.7.0";
 const PG_DOWNLOAD = 49_797_717;
 const PG_TOOL: Tool = { name: "postgres", version: PG_VERSION, sizeBytes: 88_604_672, usedBy: [] };
@@ -2659,7 +2659,7 @@ function checkDataDir(dir: unknown, forMove = false): string {
   const bad = (m: string) => fail(400, "invalid_input", m, { dataDir: m });
   if (/^\\\\/.test(p)) bad("Use a folder on this PC's own disk, not a network folder.");
   if (/^[a-z]:\\?$/i.test(p)) bad("Use a folder, not the whole drive.");
-  if (!isFullPath(p)) bad("Use a full folder path, like D:\\NextServer\\pgdata.");
+  if (!isFullPath(p)) bad("Use a full folder path, like D:\\WISP\\pgdata.");
   if (/^[a-z]:\\windows(\\|$)/i.test(p)) bad("Use a folder outside the Windows folder.");
   if (forMove && /notempty/i.test(p)) bad("This folder isn't empty. Pick an empty or new folder.");
   return p;
@@ -2681,7 +2681,7 @@ route("POST", "/api/postgres/enable", (_m, b) => {
   }
   const port = body.port ?? pgLast.port;
   if (!Number.isInteger(port) || port < 1024 || port > 65535) fields.port = "Use a number from 1024 to 65535.";
-  else if (port === db.settings.proxyPort || port === db.settings.adminPort) fields.port = "NextServer already uses this port. Pick another one.";
+  else if (port === db.settings.proxyPort || port === db.settings.adminPort) fields.port = "WISP already uses this port. Pick another one.";
   if (Object.keys(fields).length) fail(400, "invalid_input", "Check the highlighted fields.", fields);
   if (port === 5432) fail(409, "port_in_use", "Port 5432 is in use by postgres.exe.", { port: "Port 5432 is in use by postgres.exe. Pick another one, like 5433." });
   if (pg.state === "runtime_missing") runtimeInstalled = true; // the user installed it in the meantime
@@ -2761,7 +2761,7 @@ route("POST", "/api/sites/([^/]+)/database", (m, b) => {
   const env = db.env.get(site.name) ?? new Map();
   const bad = (msg: string) => fail(400, "invalid_input", msg, { envKey: msg });
   if (!KEY_RE.test(envKey)) bad("Use letters, numbers and _ only, not starting with a number.");
-  if (RESERVED_KEYS.has(envKey.toUpperCase())) bad(`${envKey} is set by NextServer. Pick another name.`);
+  if (RESERVED_KEYS.has(envKey.toUpperCase())) bad(`${envKey} is set by WISP. Pick another name.`);
   if (env.has(envKey) && b?.replace !== true) {
     const msg = `This site already has its own ${envKey} setting. Replace it with the new database's address, or choose another name.`;
     fail(409, "variable_exists", msg, { envKey: msg });
@@ -2815,7 +2815,7 @@ const PG_AVAILABLE = [
   { major: 15, version: "15.20.0" },
 ];
 const pgOthers = new Map<number, MockServer>([
-  [17, { major: 17, version: "17.12.0", state: "running", port: 5434, dataDir: "C:\\NextServer\\data\\postgres\\17", startedAt: ago(3 * DAY), diskBytes: 61_865_984, memoryBytes: 168_402_944, preload: [], packs: [] }],
+  [17, { major: 17, version: "17.12.0", state: "running", port: 5434, dataDir: "C:\\WISP\\data\\postgres\\17", startedAt: ago(3 * DAY), diskBytes: 61_865_984, memoryBytes: 168_402_944, preload: [], packs: [] }],
 ]);
 /** Database name -> its server (not listed: the default server) and packs. */
 const dbServer = new Map<string, number>([["analytics", 17]]);
@@ -2849,7 +2849,7 @@ const sitesOnServer = (major: number) => [...databases.entries()].filter(([, d])
 function defaultServerOut() {
   const dbs = [...databases.values()].filter((d) => serverOfDb(d.name) === 18);
   return {
-    ...pg, major: 18, default: true, service: "NextServer-postgres",
+    ...pg, major: 18, default: true, service: "WISP-postgres",
     diskBytes: pg.dataDir ? 214_958_080 : null, memoryBytes: pg.state === "running" ? 231_002_112 : null,
     connections: pg.state === "running" ? dbs.reduce((n, d) => n + (d.connections ?? 0), 0) : null,
     databases: dbs.length, packs: [...pgDefaultPacks],
@@ -2862,7 +2862,7 @@ function otherServerOut(s: MockServer) {
     state: s.state, version: s.state === "installing" ? null : s.version, port: s.port, dataDir: s.dataDir, defaults: { dataDir: s.dataDir, port: s.port },
     progress: s.state === "installing" ? pgProgress("download", 18_000_000, 49_403_508) : null, runtime: null, error: null,
     startedAt: running ? s.startedAt : null, restarts: 0, crash: null,
-    major: s.major, default: false, service: `NextServer-postgres-${s.major}`,
+    major: s.major, default: false, service: `WISP-postgres-${s.major}`,
     diskBytes: s.diskBytes, memoryBytes: running ? s.memoryBytes : null, connections: running ? 1 : null, databases: dbs, packs: s.packs,
   };
 }
@@ -2880,10 +2880,10 @@ route("GET", "/api/postgres/servers", () => {
 });
 route("POST", "/api/postgres/servers", (_m, b) => {
   const major = Number(b?.major);
-  const v = PG_AVAILABLE.find((x) => x.major === major) ?? fail(400, "invalid_input", "NextServer doesn't offer that version.", { major: "NextServer doesn't offer that version." });
+  const v = PG_AVAILABLE.find((x) => x.major === major) ?? fail(400, "invalid_input", "WISP doesn't offer that version.", { major: "WISP doesn't offer that version." });
   if (pgOthers.has(major)) fail(409, "invalid_state", `PostgreSQL ${major} is already installed.`);
   const port = 5434 + [...pgOthers.keys()].length;
-  const s: MockServer = { major, version: v.version, state: "installing", port, dataDir: `C:\\NextServer\\data\\postgres\\${major}`, startedAt: null, diskBytes: 0, memoryBytes: 152_000_000, preload: [], packs: [] };
+  const s: MockServer = { major, version: v.version, state: "installing", port, dataDir: `C:\\WISP\\data\\postgres\\${major}`, startedAt: null, diskBytes: 0, memoryBytes: 152_000_000, preload: [], packs: [] };
   pgOthers.set(major, s);
   void (async () => {
     await wait(2500);
@@ -3156,7 +3156,7 @@ route("POST", "/api/sites/([^/]+)/redis/restart", (m) => {
 //
 // Restore a site from a file: any path ending in .nsbackup works. A file
 // of a site on this PC is read as it is; any other
-// nextserver-<name>-<stamp>.nsbackup is read as a backup from another PC
+// wisp-<name>-<stamp>.nsbackup is read as a backup from another PC
 // (its source folder isn't on this PC). A path containing "missing" isn't
 // found; network folders need a saved sign-in. Restoring the database
 // part fails while the built-in database server is off.
@@ -3169,7 +3169,7 @@ route("POST", "/api/sites/([^/]+)/redis/restart", (m) => {
 // refuses the sign-in.
 
 const bkScenario = new URLSearchParams(location.search).get("bk") ?? "healthy";
-const BK_DEFAULTS: BackupSettings = { schedule: { kind: "daily", at: "03:00", hours: null, days: null }, destination: "C:\\NextServer\\backups", keep: 14 };
+const BK_DEFAULTS: BackupSettings = { schedule: { kind: "daily", at: "03:00", hours: null, days: null }, destination: "C:\\WISP\\backups", keep: 14 };
 let bkSettings: BackupSettings = structuredClone(BK_DEFAULTS);
 const signins = new Map<string, string>();
 const EARLIER_PASSWORD = "correct horse battery";
@@ -3210,7 +3210,7 @@ function bk(site: string): BkState {
 
 const serverOf = (p: string) => /^(?:\\\\|\/\/)([^\\/]+)[\\/][^\\/]/.exec(p.trim())?.[1]?.toLowerCase() ?? null;
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
-const bkName = (site: string, at: Date) => `nextserver-${site}-${stamp(at)}.nsbackup`;
+const bkName = (site: string, at: Date) => `wisp-${site}-${stamp(at)}.nsbackup`;
 const NO_PASSWORD_WARNING = "Settings aren't in this backup because no backup password is set.";
 
 function effective(site: string): BackupSettings {
@@ -3395,7 +3395,7 @@ function seedBackups() {
     const at = new Date(today3.getTime() - i * DAY);
     const size = 7_900_000 + Math.round(Math.random() * 300_000);
     bk("shop").files.push({
-      name: `nextserver-shop-${stamp(at)}.dump`, kind: "scheduled", createdAt: at.toISOString(), sizeBytes: size, format: "database", parts: ["database"],
+      name: `wisp-shop-${stamp(at)}.dump`, kind: "scheduled", createdAt: at.toISOString(), sizeBytes: size, format: "database", parts: ["database"],
       warnings: 0, keyMatches: null, site: "shop", key: null, settings: {}, storage: { bytes: 0, files: 0 }, config: snapshot(shop), warningLines: [],
     });
   }
@@ -3411,7 +3411,7 @@ function seedBackups() {
   // The two newest: no settings (no password here); yesterday's skipped two storage files.
   takeBackup(shop, "scheduled", new Date(today3.getTime() - DAY), 41_000, { warnings: ["2 files in the storage folder couldn't be read, so they aren't in this backup."] });
   if (bkScenario === "failed") {
-    failedRun("shop", "scheduled", today3, 41_200, { code: "disk_full", message: "There isn't enough free space in C:\\NextServer\\backups." });
+    failedRun("shop", "scheduled", today3, 41_200, { code: "disk_full", message: "There isn't enough free space in C:\\WISP\\backups." });
   } else {
     takeBackup(shop, "scheduled", today3, 39_400);
   }
@@ -3450,14 +3450,14 @@ function fileAtPath(raw: unknown, field = "path"): MockFile {
   const p = typeof raw === "string" ? raw.trim() : "";
   const bad = (m: string): never => fail(400, "invalid_input", m, { [field]: m });
   if (!p) bad("Enter the full path of a backup file.");
-  if (!/^[a-z]:\\/i.test(p) && !serverOf(p)) bad("Use a full path, like D:\\Backups\\nextserver-shop-20261115T030000Z.nsbackup.");
+  if (!/^[a-z]:\\/i.test(p) && !serverOf(p)) bad("Use a full path, like D:\\Backups\\wisp-shop-20261115T030000Z.nsbackup.");
   const server = serverOf(p);
   if (server && !signins.has(server)) bad(`Save the network sign-in for ${server} in Settings → Backups first.`);
-  if (/missing/i.test(p)) bad(`NextServer can't find ${p}.`);
+  if (/missing/i.test(p)) bad(`WISP can't find ${p}.`);
   const known = findFile(p);
   if (known) return known;
-  const m = /nextserver-([a-z][a-z0-9-]*)-(\d{8}T\d{6}Z)\.nsbackup$/i.exec(p);
-  if (!m) bad("This isn't a NextServer backup file. Choose a .nsbackup file.");
+  const m = /wisp-([a-z][a-z0-9-]*)-(\d{8}T\d{6}Z)\.nsbackup$/i.exec(p);
+  if (!m) bad("This isn't a WISP backup file. Choose a .nsbackup file.");
   const site = m![1]!.toLowerCase();
   const t = m![2]!;
   const at = new Date(`${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}T${t.slice(9, 11)}:${t.slice(11, 13)}:${t.slice(13, 15)}Z`);
@@ -3518,7 +3518,7 @@ function planFor(f: MockFile, into: Site | null, password: unknown): RestorePlan
     path: f.foreign ? f.name : `${dir}${dir.endsWith("\\") ? "" : "\\"}${f.name}`,
     createdAt: f.createdAt,
     site: f.site,
-    nextServerVersion: f.format === "site" ? "0.1.0" : null,
+    wispVersion: f.format === "site" ? "0.1.0" : null,
     sizeBytes: f.sizeBytes,
     parts: f.parts.map((p) => ({ part: p, sizeBytes: sizeOf(p), files: p === "storage" ? f.storage.files : null })),
     settings,
@@ -3662,7 +3662,7 @@ function checkSchedule(s: unknown, fields: Record<string, string>) {
 function checkDest(d: unknown, fields: Record<string, string>): string {
   const p = typeof d === "string" ? d.trim() : "";
   if (!p) fields.destination = "Enter a folder.";
-  else if (/^z:/i.test(p)) fields.destination = "Z: is a mapped network drive, which the NextServer service can't see. Use its network path instead, like \\\\server\\folder.";
+  else if (/^z:/i.test(p)) fields.destination = "Z: is a mapped network drive, which the WISP service can't see. Use its network path instead, like \\\\server\\folder.";
   else if (!/^[a-z]:\\/i.test(p) && !serverOf(p)) fields.destination = "Use a full folder path, like D:\\Backups, or a network folder like \\\\server\\folder.";
   return p;
 }
@@ -3708,7 +3708,7 @@ route("POST", "/api/backups/test", async (_m, b) => {
   if (fields.destination) return { ok: false, error: { code: "not_found", message: fields.destination } };
   await wait(900);
   const server = serverOf(p);
-  if (/missing/i.test(p)) return { ok: false, error: { code: "not_found", message: server ? `Server ${server} was found, but it has no shared folder with that name.` : `NextServer can't find ${p}.` } };
+  if (/missing/i.test(p)) return { ok: false, error: { code: "not_found", message: server ? `Server ${server} was found, but it has no shared folder with that name.` : `WISP can't find ${p}.` } };
   if (server === "refuse") return { ok: false, error: { code: "sign_in_refused", message: "Unknown username or wrong password for refuse. Repeated tries may lock the account." } };
   if (server && !signins.has(server)) return { ok: false, error: { code: "sign_in_missing", message: `Save the network sign-in for ${server} first.` } };
   return { ok: true, error: null };
@@ -3892,13 +3892,13 @@ interface HostInfo {
   confirm: string | null;
   liveTip?: boolean;
 }
-/** Per hostname, what NextServer knows besides "available". */
+/** Per hostname, what WISP knows besides "available". */
 const hostInfo = new Map<string, HostInfo>();
-/** Records in Cloudflare that NextServer did not create. */
+/** Records in Cloudflare that WISP did not create. */
 const foreignRecords = new Map<string, ExistingRecord[]>([["www.shop.example.com", [{ type: "A", content: "203.0.113.7", proxied: false }]]]);
 /** Bumped to abandon a running sign-in or start. */
 let cfRun = 0;
-/** Wildcard records NextServer did not create (read-only "Right now …" lines). */
+/** Wildcard records WISP did not create (read-only "Right now …" lines). */
 const ARO_ID = "0b5e7c1a-9d3f-4e2a-8b6c-1f2e3d4c5b6a";
 const wildcardRecords: { name: string; type: string; content: string; tunnel: CoveredBy["tunnel"] }[] = [
   { name: "*.example.com", type: "CNAME", content: `${ARO_ID}.cfargotunnel.com`, tunnel: { id: ARO_ID, name: "ARO-01 Server", service: "http://localhost:3000" } },
@@ -3977,7 +3977,7 @@ function connectedState(over: Partial<Cloudflare> = {}) {
     state: "connected",
     method: "signin",
     version: CF_PINNED,
-    tunnel: { id: "6f1c0e9a-2b7d-4c3e-9a1f-8d2e5b4c7a60", name: "nextserver-office-pc-1a2b" },
+    tunnel: { id: "6f1c0e9a-2b7d-4c3e-9a1f-8d2e5b4c7a60", name: "wisp-office-pc-1a2b" },
     domains: [{ name: "example.com", addedAt: ago(5 * DAY) }],
     connections: 4,
     connectedAt: ago(3 * DAY + 4 * HOUR),
@@ -4032,7 +4032,7 @@ function seedCloudflare() {
     // The sign-in's token was revoked in Cloudflare (?cf=refused).
     hostInfo.set("www.shop.example.com", {
       state: "failed", createdAt: null, checkedAt: null, existing: null, confirm: null,
-      error: problem("signin_refused", "Cloudflare refused NextServer's sign-in for example.com. Connect example.com again in Settings, Internet.", {
+      error: problem("signin_refused", "Cloudflare refused WISP's sign-in for example.com. Connect example.com again in Settings, Internet.", {
         action: "reconnect", domain: "example.com",
         details: "cloudflared tunnel route dns: 2026-11-15T10:12:03Z ERR Failed to add route: code: 10000, reason: Authentication error\ncloudflared tunnel list with the sign-in of example.com: sees the tunnel",
       }),
@@ -4126,7 +4126,7 @@ async function runSignIn(adding: boolean, want: SignInFor = {}) {
   setCf({ state: "creating", signIn: null });
   await wait(1500);
   if (!alive()) return;
-  setCf({ method: "signin", tunnel: { id: "6f1c0e9a-2b7d-4c3e-9a1f-8d2e5b4c7a60", name: "nextserver-office-pc-1a2b" }, domains: [{ name: zone, addedAt: new Date().toISOString() }] });
+  setCf({ method: "signin", tunnel: { id: "6f1c0e9a-2b7d-4c3e-9a1f-8d2e5b4c7a60", name: "wisp-office-pc-1a2b" }, domains: [{ name: zone, addedAt: new Date().toISOString() }] });
   await startCf(run);
   afterHostSignIn(want, zone);
 }
@@ -4173,12 +4173,12 @@ route("GET", "/api/cloudflare/diagnostics", async () => {
       editRecords: refused ? { result: "no", detail: "cloudflare API: HTTP 401, code 1000: Invalid API Token" } : yes,
       seesTunnel: refused ? { result: "unknown", detail: "Failed to list tunnels: code: 10000, reason: Authentication error" } : yes,
     })),
-    logFile: "C:\\NextServer\\logs\\cloudflare\\tunnel.log",
+    logFile: "C:\\WISP\\logs\\cloudflare\\tunnel.log",
     text: "",
   };
   const c = (x: { result: string; detail: string | null }) => (x.detail ? `${x.result} (${x.detail})` : x.result);
   const lines = [
-    `NextServer Cloudflare check, ${d.checkedAt.slice(0, 19).replace("T", " ")} UTC`,
+    `WISP Cloudflare check, ${d.checkedAt.slice(0, 19).replace("T", " ")} UTC`,
     `Connected with: ${d.method === "signin" ? "browser sign-in" : d.method === "token" ? "API token" : "—"}`,
     `Cloudflare client: ${d.version ?? "—"}`,
     d.tunnelId ? `Tunnel: ${d.tunnelId} (${cf.tunnel!.name})\nTunnel's account: ${d.tunnelAccountId}` : "Tunnel: none",
@@ -4225,7 +4225,7 @@ route("POST", "/api/cloudflare/token", (_m, b) => {
     if (run !== cfRun) return;
     setCf({
       method: "token",
-      tunnel: { id: "0e55bbc7-3e9e-43dc-9395-09f097b07454", name: "nextserver-office-pc-7c3d" },
+      tunnel: { id: "0e55bbc7-3e9e-43dc-9395-09f097b07454", name: "wisp-office-pc-7c3d" },
       domains: [{ name: "example.com", addedAt: new Date().toISOString() }, { name: "example.net", addedAt: new Date().toISOString() }],
     });
     await startCf(run);
@@ -4286,7 +4286,7 @@ async function checkHost(host: string, first = true) {
   if (!hostInfo.has(host)) return;
   if (host.includes("slow")) setHost(host, { state: "unreachable", error: problem("unreachable", "It doesn't answer yet. This can take a few minutes, longer if you opened it before it was public.") });
   else if (host.includes("elsewhere"))
-    setHost(host, { state: "unreachable", error: problem("other_server", "This name reaches a different server, not NextServer.", { details: "HTTP 502, Cloudflare error 502, Ray ID 8a1b2c3d4e5f6789-AMS" }) });
+    setHost(host, { state: "unreachable", error: problem("other_server", "This name reaches a different server, not WISP.", { details: "HTTP 502, Cloudflare error 502, Ray ID 8a1b2c3d4e5f6789-AMS" }) });
   else setHost(host, { state: "public", checkedAt: new Date().toISOString(), liveTip: first });
 }
 
@@ -4294,10 +4294,10 @@ route("GET", "/api/sites/([^/]+)/public", (m) => ({ hostnames: publicOf(getSite(
 route("GET", "/api/cloudflare/routes", async (): Promise<CloudflareRoutes> => {
   if (!cf.method || !cf.tunnel) fail(409, "invalid_state", "Cloudflare isn't connected.");
   await wait(400);
-  const names: CloudflareRoutes["names"] = cf.records.map((r) => ({ hostname: r.hostname, domain: r.domain, site: r.site, createdByNextServer: true, missing: false }));
+  const names: CloudflareRoutes["names"] = cf.records.map((r) => ({ hostname: r.hostname, domain: r.domain, site: r.site, createdByWISP: true, missing: false }));
   // A record someone made by hand in Cloudflare that no site has.
   const zone = cf.domains[0]!.name;
-  names.push({ hostname: `old.${zone}`, domain: zone, site: null, createdByNextServer: false, missing: false });
+  names.push({ hostname: `old.${zone}`, domain: zone, site: null, createdByWISP: false, missing: false });
   names.sort((a, b) => a.hostname.localeCompare(b.hostname));
   const elsewhere: CloudflareRoutes["elsewhere"] = wildcardRecords
     .filter((w) => cf.domains.some((d) => w.name.endsWith("." + d.name)))
@@ -4330,7 +4330,7 @@ route("DELETE", "/api/sites/([^/]+)/public/([^/]+)", async (m) => {
   if (!cf.records.some((r) => r.hostname === host)) {
     // Dismissing a failure, a conflict or a sign-in's message.
     const st = hostInfo.get(host)?.state;
-    if (st !== "failed" && st !== "conflict" && st !== "none") fail(409, "invalid_state", "NextServer didn't make this address public.");
+    if (st !== "failed" && st !== "conflict" && st !== "none") fail(409, "invalid_state", "WISP didn't make this address public.");
     hostInfo.delete(host);
     emitPublic(site);
     return hostOut(host);
@@ -4375,7 +4375,7 @@ function cfSiteChanged(name: string, domains: string[]) {
 // contains "missing" or "private" are not found.
 
 const ghScenario = new URLSearchParams(location.search).get("gh") ?? (mode === "setup" || mode === "empty" ? "off" : "connected");
-const GH_INSTALL = "https://github.com/apps/windows-easy-next-server/installations/new";
+const GH_INSTALL = "https://github.com/apps/wisp/installations/new";
 const GH_DEVICE = "https://github.com/login/device";
 
 const ghRepos: GitHubRepo[] = (
@@ -4422,7 +4422,7 @@ const gh: GitHub = {
   rateLimit: { limited: false, resetAt: null, remaining: null, limit: null },
   error: null,
 };
-/** Repos NextServer may read right now (none until the user chooses some, in "norepos"). */
+/** Repos WISP may read right now (none until the user chooses some, in "norepos"). */
 let ghVisible: GitHubRepo[] = [];
 /** Bumped to abandon a running sign-in. */
 let ghRun = 0;
@@ -4458,7 +4458,7 @@ function autoDeployOf(site: Site): AutoDeploy | null {
     };
   if (gh.rateLimit.limited) return { state: "paused", message: `Paused: GitHub's request limit was reached; checking resumes at ${hhmm(gh.rateLimit.resetAt!)}.`, checkedAt: ago(9 * MIN), head };
   const at = new Date(Date.now() + 4 * MIN).toISOString();
-  if (autoCheckFailed.has(site.name)) return { state: "on", message: `The last check failed: GitHub couldn't be reached. NextServer tries again at ${hhmm(at)}.`, checkedAt: ago(22 * MIN), head };
+  if (autoCheckFailed.has(site.name)) return { state: "on", message: `The last check failed: GitHub couldn't be reached. WISP tries again at ${hhmm(at)}.`, checkedAt: ago(22 * MIN), head };
   return { state: "on", message: null, checkedAt: ago(40_000), head };
 }
 
@@ -4532,7 +4532,7 @@ function seedGitHub() {
     case "needs":
       ghConnected("app", {
         state: "needs_signin",
-        error: { code: "needs_signin", message: "GitHub stopped accepting NextServer's sign-in. Sign in again to resume automatic deploys.", url: null },
+        error: { code: "needs_signin", message: "GitHub stopped accepting WISP's sign-in. Sign in again to resume automatic deploys.", url: null },
       });
       return;
     case "ratelimited":
@@ -4564,7 +4564,7 @@ route("POST", "/api/github/connect/cancel", () => {
   if (gh.state !== "signing_in") fail(409, "invalid_state", "No sign-in is running.");
   ghRun++;
   // A cancelled re-sign-in goes back to "needs a new sign-in".
-  setGh(gh.account ? { state: "needs_signin", signIn: null, error: { code: "needs_signin", message: "GitHub stopped accepting NextServer's sign-in. Sign in again to resume automatic deploys.", url: null } } : { state: "off", signIn: null, error: null });
+  setGh(gh.account ? { state: "needs_signin", signIn: null, error: { code: "needs_signin", message: "GitHub stopped accepting WISP's sign-in. Sign in again to resume automatic deploys.", url: null } } : { state: "off", signIn: null, error: null });
   return gh;
 });
 route("POST", "/api/github/token", (_m, b) => {
@@ -4636,10 +4636,10 @@ function readExport(b: { file?: unknown; passphrase?: unknown }): void {
   try {
     text = atob(raw);
   } catch {
-    fail(400, "invalid_input", "Check the file.", { file: "This file is not a NextServer secrets export, or it is damaged." });
+    fail(400, "invalid_input", "Check the file.", { file: "This file is not a WISP secrets export, or it is damaged." });
   }
-  if (!raw || text.includes("corrupt")) fail(400, "invalid_input", "Check the file.", { file: "This file is not a NextServer secrets export, or it is damaged." });
-  if (text.includes("newer")) fail(400, "invalid_input", "Check the file.", { file: "This file was made by a newer NextServer. Update NextServer on this PC first." });
+  if (!raw || text.includes("corrupt")) fail(400, "invalid_input", "Check the file.", { file: "This file is not a WISP secrets export, or it is damaged." });
+  if (text.includes("newer")) fail(400, "invalid_input", "Check the file.", { file: "This file was made by a newer WISP. Update WISP on this PC first." });
   const pass = String(b.passphrase ?? "");
   if (!pass || pass.startsWith("wrong")) fail(400, "invalid_input", "The passphrase is wrong.", { passphrase: "The passphrase is wrong." });
 }
@@ -4707,7 +4707,7 @@ route("POST", "/api/secrets/export", (_m, b) => {
   const day = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   return new Response(bytes, {
     status: 200,
-    headers: { "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename="nextserver-secrets-${day}.nxsecrets"` },
+    headers: { "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename="wisp-secrets-${day}.nxsecrets"` },
   });
 });
 route("POST", "/api/secrets/import/preview", (_m, b) => {
@@ -4760,7 +4760,7 @@ installRequirementsMock({
 // the app can't reach the database Docker used; SPEC section 25's case, with
 // a suggestion from the log).
 // (switched_warning: switched, but notes.example.com, which only a wildcard
-// covered, didn't reach NextServer; Check again clears it).
+// covered, didn't reach WISP; Check again clears it).
 // (release_failed: the import's deploy failed at the release command after
 // its build, so Try again reads "Try again from Release" and resumes it).
 // seeds the site "notes" with an import from Docker in that state (default
@@ -4787,8 +4787,8 @@ function githubAccessFor(repo: string, branch: string | null, commit: string | n
       canDeploy: false,
       message:
         gh.state === "needs_signin"
-          ? `GitHub needs you to sign in again before NextServer can read ${repo}.`
-          : `NextServer isn't signed in to GitHub, so it can only read public repos, and ${repo} isn't one it can see. Connect GitHub to deploy from it.`,
+          ? `GitHub needs you to sign in again before WISP can read ${repo}.`
+          : `WISP isn't signed in to GitHub, so it can only read public repos, and ${repo} isn't one it can see. Connect GitHub to deploy from it.`,
     };
   }
   // no_access turns ok at "Check again", as if the repo had been chosen meanwhile.
@@ -4801,7 +4801,7 @@ function githubAccessFor(repo: string, branch: string | null, commit: string | n
         state,
         canDeploy: false,
         installUrl: ghInstallations[0]!.manageUrl,
-        message: `NextServer can't see ${repo} yet. Choose it in NextServer's GitHub app on GitHub, then check again. If the repo was renamed or deleted, import from the folder instead.`,
+        message: `WISP can't see ${repo} yet. Choose it in WISP's GitHub app on GitHub, then check again. If the repo was renamed or deleted, import from the folder instead.`,
       };
     case "not_found":
       return { ...base, state, canDeploy: false, message: `${repo} doesn't exist on GitHub any more, or it was renamed.` };
@@ -4834,7 +4834,7 @@ const STEP_LABELS: Record<string, string> = {
   restart_policy: "Keep the containers stopped",
   port: "Wait for the sites port",
   domains: "Move the domains",
-  reach: "Check the domains reach NextServer",
+  reach: "Check the domains reach WISP",
   start: "Start the containers",
 };
 const stepsOf = (names: string[]): ImportStep[] => names.map((name) => ({ name, label: STEP_LABELS[name] ?? name, status: "pending", message: null }));
@@ -4883,7 +4883,7 @@ const standaloneContainers: DockerContainer[] = [
 
 const verdicts: Record<string, [DockerProject["verdict"], string, string?]> = {
   recipes: ["importable", "Builds from the folder C:\\Users\\sam\\code\\recipes.", "web"],
-  timesheet: ["needs_repo", "The build folder is inside the GitHub Actions runner's container, so NextServer can't read it; choose the GitHub repo.", "app"],
+  timesheet: ["needs_repo", "The build folder is inside the GitHub Actions runner's container, so WISP can't read it; choose the GitHub repo.", "app"],
   wiki: ["importable", "Builds from acme/wiki on GitHub.", "web"],
   storefront: ["importable", "Builds from acme/storefront on GitHub.", "web"],
   metrics: ["importable", "Builds from the folder C:\\Users\\sam\\code\\metrics.", "web"],
@@ -4904,13 +4904,13 @@ function dockerStatus(): DockerStatus {
     case "not_answering":
       return off("not_answering", "Docker isn't answering yet. If Docker Desktop is starting, wait a moment and check again.");
     case "access_denied":
-      return off("access_denied", "Windows didn't let NextServer use Docker. Make sure NextServer runs as its Windows service, then check again.");
+      return off("access_denied", "Windows didn't let WISP use Docker. Make sure WISP runs as its Windows service, then check again.");
     case "too_old":
-      return off("too_old", "This Docker is too old for NextServer (API 1.41). Update Docker Desktop, then check again.");
+      return off("too_old", "This Docker is too old for WISP (API 1.41). Update Docker Desktop, then check again.");
     case "error":
       return off("error", "Docker answered with an error: the engine is restarting. Check again in a moment.");
     case "unavailable":
-      return off("unavailable", "This NextServer can't import from Docker.");
+      return off("unavailable", "This WISP can't import from Docker.");
   }
   const projects: DockerProject[] =
     dkScenario === "empty"
@@ -4979,7 +4979,7 @@ function dockerPlanFor(project: string): Plan {
           { name: "SMTP_HOST", decision: "kept" },
           { name: "SMTP_PASSWORD", decision: "kept" },
           { name: "NODE_ENV", decision: "dropped", reason: "image_default", message: "The image sets this itself." },
-          { name: "PORT", decision: "dropped", reason: "set_by_nextserver", message: "NextServer sets PORT for the site." },
+          { name: "PORT", decision: "dropped", reason: "set_by_wisp", message: "WISP sets PORT for the site." },
           { name: "VIRTUAL_HOST", decision: "dropped", reason: "proxy_setting", message: "A reverse-proxy setting; its hostnames become the site's domains." },
           { name: "GOOGLE_APPLICATION_CREDENTIALS", decision: "attention", reason: "bind_mount", message: "GOOGLE_APPLICATION_CREDENTIALS points into the folder C:\\Users\\sam\\keys mounted from this PC, which is not carried over." },
         ],
@@ -4997,27 +4997,27 @@ function dockerPlanFor(project: string): Plan {
         stop: [stopOf(project, "web", "web"), stopOf(project, "worker", "background"), stopOf(project, "db", "database"), stopOf(project, "redis", "redis")],
         attention: [
           { kind: "bind_mount", service: "web", setting: "GOOGLE_APPLICATION_CREDENTIALS", message: "GOOGLE_APPLICATION_CREDENTIALS points into the folder C:\\Users\\sam\\keys mounted from this PC, which is not carried over." },
-          { kind: "not_carried_over", service: "mailhog", message: "The service mailhog (mailhog/mailhog) is a proxy or tool that NextServer replaces or does not need; it is not carried over." },
+          { kind: "not_carried_over", service: "mailhog", message: "The service mailhog (mailhog/mailhog) is a proxy or tool that WISP replaces or does not need; it is not carried over." },
         ],
         fingerprint: "v1:recipes-1",
       };
     case "timesheet":
       return {
         ...p,
-        source: { kind: "", reason: "The build folder /home/runner/work/timesheet is inside the GitHub Actions runner's container, so NextServer can't read it; choose the GitHub repo." },
+        source: { kind: "", reason: "The build folder /home/runner/work/timesheet is inside the GitHub Actions runner's container, so WISP can't read it; choose the GitHub repo." },
         web: svc(project, "app", { command: "npm start", commandFrom: "image" }),
         settings: [
           { name: "DATABASE_URL", decision: "replaced", replace: "database", form: "url", reason: "database", message: "Replaced with the site's own database." },
           { name: "JWT_SECRET", decision: "kept" },
-          { name: "HOSTNAME", decision: "dropped", reason: "set_by_nextserver", message: "NextServer sets HOSTNAME for the site." },
+          { name: "HOSTNAME", decision: "dropped", reason: "set_by_wisp", message: "WISP sets HOSTNAME for the site." },
         ],
         database: {
           container: "timesheet-postgres-1", containerId: "b2".padEnd(64, "0"), project, service: "postgres", image: "postgres:15", setting: "DATABASE_URL", host: "postgres:5432",
           name: "timesheet", user: "timesheet", shared: false, sizeBytes: -1, extensions: [], missingExtensions: [], verdict: "check_failed",
-          reason: "The database container uses POSTGRES_PASSWORD_FILE, which NextServer can't read.",
+          reason: "The database container uses POSTGRES_PASSWORD_FILE, which WISP can't read.",
         },
         stop: [stopOf(project, "app", "web"), stopOf(project, "postgres", "database")],
-        attention: [{ kind: "database_check", service: "postgres", message: "The database container uses POSTGRES_PASSWORD_FILE, which NextServer can't read. The site can be imported without its database." }],
+        attention: [{ kind: "database_check", service: "postgres", message: "The database container uses POSTGRES_PASSWORD_FILE, which WISP can't read. The site can be imported without its database." }],
         missing: ["repo"],
         fingerprint: "v1:timesheet-1",
       };
@@ -5063,7 +5063,7 @@ function dockerPlanFor(project: string): Plan {
       return {
         ...p,
         verdict: "cannot_import",
-        reason: "The database uses TimescaleDB, which NextServer's PostgreSQL doesn't have.",
+        reason: "The database uses TimescaleDB, which WISP's PostgreSQL doesn't have.",
         source: { kind: "folder", path: "C:\\Users\\sam\\code\\metrics", from: "build_folder", buildFolder: "C:\\Users\\sam\\code\\metrics" },
         detect: nextDetect(),
         web: svc(project, "web", { command: "pnpm start", commandFrom: "compose" }),
@@ -5072,7 +5072,7 @@ function dockerPlanFor(project: string): Plan {
           container: "metrics-db-1", containerId: "d2".padEnd(64, "0"), project, service: "db", image: "timescale/timescaledb:latest-pg16", setting: "DATABASE_URL", host: "db:5432",
           name: "metrics", user: "postgres", shared: false, serverVersion: "16.3", serverMajor: 16, managedMajor: 18, sizeBytes: 2_254_857_830,
           extensions: ["plpgsql", "timescaledb"], missingExtensions: ["timescaledb"], verdict: "cannot_import",
-          reason: "The database uses TimescaleDB, which NextServer's PostgreSQL doesn't have.",
+          reason: "The database uses TimescaleDB, which WISP's PostgreSQL doesn't have.",
         },
         stop: [stopOf(project, "web", "web"), stopOf(project, "db", "database")],
       };
@@ -5109,7 +5109,7 @@ function dockerPlanFor(project: string): Plan {
           setting: "DATABASE_URL",
           address: "100.10.0.248:5432",
           form: "url",
-          message: "DATABASE_URL points at 100.10.0.248:5432, which isn't a container on this PC. NextServer can't copy that database.",
+          message: "DATABASE_URL points at 100.10.0.248:5432, which isn't a container on this PC. WISP can't copy that database.",
         },
         stop: [stopOf(project, "web", "web")],
         fingerprint: "v1:crm-1",
@@ -5262,7 +5262,7 @@ async function runImportJob(i: Import) {
             step.status = "failed";
             i.state = "import_failed";
             const folder = plan.source.from === "git_clone" && !db.sites.has(i.site) ? " Fix that, then Try again, or remove this import and import it from the folder." : " Fix that, then Try again.";
-            i.error = { code: "github", step: "check", message: (a.message ?? `NextServer can't read the GitHub repo ${repo}.`) + folder };
+            i.error = { code: "github", step: "check", message: (a.message ?? `WISP can't read the GitHub repo ${repo}.`) + folder };
             emitImport(i);
             return;
           }
@@ -5368,7 +5368,7 @@ async function runImportJob(i: Import) {
 const portBusyOnce = new Set<string>();
 
 function hintFor(host: string) {
-  return `Point ${host} at this PC: change its DNS record or reverse proxy so it reaches NextServer's sites port (${db.settings.proxyPort}), or make it public on the site's Internet tab.`;
+  return `Point ${host} at this PC: change its DNS record or reverse proxy so it reaches WISP's sites port (${db.settings.proxyPort}), or make it public on the site's Internet tab.`;
 }
 
 /** Names that fail the reach check (a name containing "elsewhere" always does). Check again clears the others. */
@@ -5377,7 +5377,7 @@ const failingNames = new Set<string>();
 function mockNameCheck(host: string): ImportNameCheck {
   const at = new Date().toISOString();
   if (host.includes("elsewhere") || failingNames.has(host))
-    return { hostname: host, ok: false, code: "other_server", message: "This name reaches a different server, not NextServer.", details: "HTTP 502, Cloudflare error 502, Ray ID 8a1b2c3d4e5f6789-AMS", checkedAt: at };
+    return { hostname: host, ok: false, code: "other_server", message: "This name reaches a different server, not WISP.", details: "HTTP 502, Cloudflare error 502, Ray ID 8a1b2c3d4e5f6789-AMS", checkedAt: at };
   return { hostname: host, ok: true, code: null, message: null, details: null, checkedAt: at };
 }
 
@@ -5421,7 +5421,7 @@ async function runSwitchOver(i: Import) {
           emitImport(i);
           continue;
         }
-        i.previous = [`C:\\NextServer\\sites\\${i.site}\\import-previous-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "")}`];
+        i.previous = [`C:\\WISP\\sites\\${i.site}\\import-previous-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "")}`];
         break;
       case "stop_data":
         stopRoles(["database", "redis"]);
@@ -5461,7 +5461,7 @@ async function runSwitchOver(i: Import) {
           if (zone && d.startsWith("notes")) {
             if (!(sw.dns ?? []).some((x) => x.hostname === d)) (sw.dns ??= []).push({ hostname: d, originalTarget: "5b1f6c2e-old-tunnel.cfargotunnel.com", repointed: true, restored: false, wildcard: null });
           } else if (zone && cover?.wildcard && site) {
-            // Only a wildcard covers it (SPEC section 19): NextServer's own record.
+            // Only a wildcard covers it (SPEC section 19): WISP's own record.
             if (!(sw.dns ?? []).some((x) => x.hostname === d)) (sw.dns ??= []).push({ hostname: d, originalTarget: cover.content, repointed: true, restored: false, wildcard: cover.name });
             cf.records = [...cf.records, { hostname: d, site: site.name, domain: zone }];
             hostInfo.set(d, { state: "public", createdAt: new Date().toISOString(), checkedAt: new Date().toISOString(), error: null, existing: null, confirm: null });
@@ -5481,7 +5481,7 @@ async function runSwitchOver(i: Import) {
         }
         sw.checks = names.map(mockNameCheck);
         sw.warning = sw.checks.some((c) => !c.ok);
-        step.message = sw.checks.filter((c) => !c.ok).map((c) => `${c.hostname} doesn't reach NextServer: ${c.message}`).join(" ") || null;
+        step.message = sw.checks.filter((c) => !c.ok).map((c) => `${c.hostname} doesn't reach WISP: ${c.message}`).join(" ") || null;
         break;
       }
     }
@@ -5605,7 +5605,7 @@ function seedDocker() {
         impScenario === "changed"
           ? { code: "changed", step: "check", message: "The Docker site changed since it was reviewed: the container notes-web-1 was recreated. Remove this import and review it again." }
           : impScenario === "interrupted"
-            ? { code: "interrupted", step: "volumes", message: 'NextServer stopped during the import, at the step "Copy the files". Nothing was retried on its own: choose Try again to go on.' }
+            ? { code: "interrupted", step: "volumes", message: 'WISP stopped during the import, at the step "Copy the files". Nothing was retried on its own: choose Try again to go on.' }
             : impScenario === "deploy_failed"
               ? { code: "deploy_failed", step: "deploy", message: "The build failed: Type error in app/page.tsx. The deploy's log has the details." }
               : impScenario === "release_failed"
@@ -5695,8 +5695,8 @@ function seedDocker() {
     case "switched":
     case "switched_warning": {
       // switched: notes.example.com moved from another tunnel and reached
-      // NextServer. switched_warning: only the wildcard *.example.com
-      // covered it, NextServer created its record, and the check found
+      // WISP. switched_warning: only the wildcard *.example.com
+      // covered it, WISP created its record, and the check found
       // another server answering (SPEC section 19).
       i.state = "switched";
       i.steps = sw(null, null);
@@ -5715,7 +5715,7 @@ function seedDocker() {
         i.switch!.checks = [mockNameCheck("notes.example.com")];
         i.switch!.warning = warn;
         const reach = i.steps.find((s) => s.name === "reach");
-        if (reach && warn) reach.message = "notes.example.com doesn't reach NextServer: This name reaches a different server, not NextServer.";
+        if (reach && warn) reach.message = "notes.example.com doesn't reach WISP: This name reaches a different server, not WISP.";
         if (!cf.records.some((r) => r.hostname === "notes.example.com")) cf.records = [...cf.records, { hostname: "notes.example.com", site: "notes", domain: zone }];
       }
       stopAll();
@@ -5732,7 +5732,7 @@ function seedDocker() {
       i.state = "switch_back_failed";
       i.steps = BACK_STEPS.map((n, k) => ({ name: n, label: STEP_LABELS[n]!, status: k < 2 ? "done" : "failed", message: null }));
       i.step = "start";
-      i.error = { code: "step_failed", step: "start", message: "The Docker container notes-web-1 needs port 80, which NextServer's sites now use. Change NextServer's sites port in Settings, then try again." };
+      i.error = { code: "step_failed", step: "start", message: "The Docker container notes-web-1 needs port 80, which WISP's sites now use. Change WISP's sites port in Settings, then try again." };
       i.switch = switchedInfo();
       stopAll();
       break;
@@ -5829,12 +5829,12 @@ route("POST", "/api/imports", async (_m, b) => {
     if (b?.source === "github") fields.source = "The build folder isn't a clone of a GitHub repo, so the site is imported from the folder.";
     source = "folder";
   } else if (plan.source.kind === "") {
-    if (b?.source === "folder") fields.source = "NextServer can't read this site's build folder. Choose its GitHub repo.";
+    if (b?.source === "folder") fields.source = "WISP can't read this site's build folder. Choose its GitHub repo.";
     source = "github";
   } else if (b?.source === "folder" && !hasFolder) fields.source = "The site is built from a GitHub link, so there's no folder on this PC to import from.";
   else if (!b?.source && hasFolder) {
     const a = githubAccessFor(plan.source.repo!, plan.source.branch ?? null, null);
-    if (!a.canDeploy) fields.source = `${a.message ?? "NextServer can't read the GitHub repo."} Choose to import from GitHub or from the folder.`;
+    if (!a.canDeploy) fields.source = `${a.message ?? "WISP can't read the GitHub repo."} Choose to import from GitHub or from the folder.`;
   }
   const repo = typeof b?.repo === "string" ? b.repo.replace(/^https:\/\/github\.com\//, "") : null;
   if ((plan.missing ?? []).includes("repo") && !repo) fields.repo = "Choose the GitHub repo this site is built from.";
@@ -5857,7 +5857,7 @@ route("POST", "/api/imports", async (_m, b) => {
   });
   for (const k of Object.keys(b?.volumes ?? {})) if (!(plan.volumes ?? []).some((v) => v.name === k)) fields[`volumes.${k}`] = "There's no such volume.";
   if (Object.keys(fields).length) fail(400, "invalid_input", "Check the highlighted fields.", fields);
-  if (plan.database?.verdict === "ok" && pg.state !== "running") fail(409, "invalid_state", "Turn on NextServer's built-in database first: the import copies the site's database into it.");
+  if (plan.database?.verdict === "ok" && pg.state !== "running") fail(409, "invalid_state", "Turn on WISP's built-in database first: the import copies the site's database into it.");
   const emptyDatabase = b?.emptyDatabase === true && !plan.database && !!plan.databaseAddress;
   if (b?.emptyDatabase === true && !emptyDatabase) fail(400, "invalid_input", "Check the highlighted fields.", { emptyDatabase: "This Docker site's database is copied; there's no address to replace." });
   if (emptyDatabase && pg.state !== "running") fail(409, "invalid_state", "Turn on the built-in database server (Settings, Database) first, or keep the address.");
@@ -5955,7 +5955,7 @@ function iisPlans(): IISPlan[] {
         { name: "AUTH_SECRET", decision: "kept", secret: true },
         { name: "DATABASE_URL", decision: "kept" },
         { name: "NEXT_PUBLIC_SITE_URL", decision: "kept" },
-        { name: "NODE_ENV", decision: "dropped", reason: "nextserver" },
+        { name: "NODE_ENV", decision: "dropped", reason: "wisp" },
         { name: "PM2_HOME", decision: "dropped", reason: "pm2" },
         { name: "PORT", decision: "dropped", reason: "port" },
         { name: "SMTP_PASSWORD", decision: "kept", secret: true },
@@ -5995,7 +5995,7 @@ function iisPlans(): IISPlan[] {
       siteId: 4,
       name: "intranet",
       kind: "unsupported",
-      reason: "It's a classic ASP.NET app, which NextServer doesn't run.",
+      reason: "It's a classic ASP.NET app, which WISP doesn't run.",
       physicalPath: "D:\\sites\\intranet",
       bindings: [{ protocol: "http", ip: "10.0.0.7", port: 80, host: "intranet.contoso.local" }],
       domains: ["intranet.contoso.local"],
@@ -6187,7 +6187,7 @@ async function runIISSwitchOver(i: Import) {
           i.error = {
             code: "port_busy",
             step: "ports",
-            message: `Port ${p.https!.port} is used by IIS site ${holder.site}. Remove its HTTPS binding in IIS Manager, or give NextServer its own IP address. The IIS site stopped 30 seconds ago. Try again, or Switch back.`,
+            message: `Port ${p.https!.port} is used by IIS site ${holder.site}. Remove its HTTPS binding in IIS Manager, or give WISP its own IP address. The IIS site stopped 30 seconds ago. Try again, or Switch back.`,
           };
           emitImport(i);
           return;
@@ -6214,7 +6214,7 @@ async function runIISSwitchOver(i: Import) {
         }
         sw.checks = names.map(mockNameCheck);
         sw.warning = sw.checks.some((c) => !c.ok);
-        step.message = sw.checks.filter((c) => !c.ok).map((c) => `${c.hostname} doesn't reach NextServer: ${c.message}`).join(" ") || null;
+        step.message = sw.checks.filter((c) => !c.ok).map((c) => `${c.hostname} doesn't reach WISP: ${c.message}`).join(" ") || null;
         break;
       }
     }
@@ -6328,7 +6328,7 @@ route("POST", "/api/imports/([^/]+)/check", async (m) => {
   const i = findImport(m[1]!);
   needImportState(i, ["switched"]);
   const names = (i.choices.domains ?? []).filter((d) => i.kind === "iis" || zoneOf(d));
-  if (names.length === 0) fail(409, "invalid_state", "None of the site's domains is under a domain connected to Cloudflare, so NextServer can't check them.");
+  if (names.length === 0) fail(409, "invalid_state", "None of the site's domains is under a domain connected to Cloudflare, so WISP can't check them.");
   await wait(1200);
   // The record has had time to take effect: names fail now only if they always do.
   for (const n of names) failingNames.delete(n);
@@ -6411,7 +6411,7 @@ function mockCommandChecks(site: Site, over: { releaseCommand?: string | null; r
     const m = /^node (\S+)/.exec(b.command);
     if (m && m[1]!.startsWith("apps/") && b.folder && b.folder !== "" && !m[1]!.startsWith(b.folder)) {
       out.push({ command: "background", process: b.name, folder: b.folder, auto: false, note: null,
-        problem: `The background process ${b.name} runs node ${m[1]}, but there is no such file in ${b.folder} (NextServer looked for ${b.folder}/${m[1]}); it is in the top folder.`, fixFolder: "" });
+        problem: `The background process ${b.name} runs node ${m[1]}, but there is no such file in ${b.folder} (WISP looked for ${b.folder}/${m[1]}); it is in the top folder.`, fixFolder: "" });
     }
   }
   return out;
@@ -6548,6 +6548,6 @@ export function installMock(): void {
       window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     },
   });
-  console.info("NextServer mock API. Try ?mock=setup, ?mock=login, ?mock=empty or ?mock=port80, ?deploy=release_fails|script_missing|stall|notbuilt|program|extension, ?tags=on|none, and ?pg=off|enabling|runtime|failed|crashed|movefail, and ?cf=off|signin|connected|reconnecting|failed|crashed|conflict|leftover|update|token, and ?gh=off|signin|connected|norepos|needs|ratelimited|token|sso|expired (default connected), and ?dk=running|not_running|not_answering|access_denied|too_old|error|unavailable|empty with ?imp=importing|import_failed|imported|switching|port_busy|switch_failed|switched|switched_warning|switching_back|switch_back_failed|changed|interrupted|deploy_failed|deploy_unreachable|none. Secrets import: a passphrase starting with 'wrong' is wrong; a file containing 'corrupt' or 'newer' is refused. Sources containing 'fail', 'missing', 'submodule' or 'yarn' show error paths.");
+  console.info("WISP mock API. Try ?mock=setup, ?mock=login, ?mock=empty or ?mock=port80, ?deploy=release_fails|script_missing|stall|notbuilt|program|extension, ?tags=on|none, and ?pg=off|enabling|runtime|failed|crashed|movefail, and ?cf=off|signin|connected|reconnecting|failed|crashed|conflict|leftover|update|token, and ?gh=off|signin|connected|norepos|needs|ratelimited|token|sso|expired (default connected), and ?dk=running|not_running|not_answering|access_denied|too_old|error|unavailable|empty with ?imp=importing|import_failed|imported|switching|port_busy|switch_failed|switched|switched_warning|switching_back|switch_back_failed|changed|interrupted|deploy_failed|deploy_unreachable|none. Secrets import: a passphrase starting with 'wrong' is wrong; a file containing 'corrupt' or 'newer' is refused. Sources containing 'fail', 'missing', 'submodule' or 'yarn' show error paths.");
   void randomSha;
 }

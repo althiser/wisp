@@ -123,7 +123,7 @@ type Backend interface {
 	ImportEnvFiles(ctx context.Context, name string, overwrite bool) (EnvImportResult, error)
 	// SetHiddenEnv replaces the example-file names the environment page
 	// hides (names valid; the backend drops names not in the example
-	// file, set or supplied by NextServer) and returns the site.
+	// file, set or supplied by WISP) and returns the site.
 	SetHiddenEnv(ctx context.Context, name string, names []string) (Site, error)
 
 	// Subscribe feeds dashboard events (EventSite, EventSiteDeleted,

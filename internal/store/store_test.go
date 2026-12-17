@@ -41,7 +41,7 @@ func TestMigrationsIdempotentAndVersioned(t *testing.T) {
 	if v, _ := s2.SchemaVersion(ctx); v != len(migrations) {
 		t.Fatalf("reopen version %d", v)
 	}
-	// Pretend a newer NextServer wrote it: must refuse.
+	// Pretend a newer WISP wrote it: must refuse.
 	if _, err := s2.db.ExecContext(ctx, fmt.Sprintf("PRAGMA user_version = %d", len(migrations)+1)); err != nil {
 		t.Fatal(err)
 	}

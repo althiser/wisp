@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 // fbackups is one site's fake backup state.
@@ -20,7 +20,7 @@ type fbackups struct {
 
 func defaultBackupSettings() api.BackupSettings {
 	at := "03:00"
-	return api.BackupSettings{Schedule: api.BackupSchedule{Kind: "daily", At: &at}, Destination: `C:\NextServer\backups`, Keep: 14}
+	return api.BackupSettings{Schedule: api.BackupSchedule{Kind: "daily", At: &at}, Destination: `C:\WISP\backups`, Keep: 14}
 }
 
 func (f *Fake) bkLocked(site string) *fbackups {
@@ -127,7 +127,7 @@ func checkFakeSchedule(s api.BackupSchedule, fe map[string]string) {
 func checkFakeDestination(d string, fe map[string]string) {
 	switch {
 	case len(d) >= 2 && d[1] == ':' && (d[0] == 'Z' || d[0] == 'z'):
-		fe["destination"] = `Z: is a mapped network drive, which the NextServer service can't see. Use its network path instead, like \\server\folder.`
+		fe["destination"] = `Z: is a mapped network drive, which the WISP service can't see. Use its network path instead, like \\server\folder.`
 	case !strings.HasPrefix(d, `\\`) && !(len(d) >= 3 && d[1] == ':' && d[2] == '\\'):
 		fe["destination"] = `Use a full folder path, like D:\Backups.`
 	}
@@ -201,7 +201,7 @@ func (f *Fake) TestBackupDestination(_ context.Context, d string) (api.BackupTes
 	defer f.mu.Unlock()
 	switch {
 	case strings.Contains(strings.ToLower(d), "missing"):
-		return api.BackupTest{Error: &api.BackupProblem{Code: "not_found", Message: "NextServer can't find " + d + "."}}, nil
+		return api.BackupTest{Error: &api.BackupProblem{Code: "not_found", Message: "WISP can't find " + d + "."}}, nil
 	case strings.HasPrefix(d, `\\`):
 		server := strings.ToLower(strings.SplitN(d[2:], `\`, 2)[0])
 		if _, ok := f.signins[server]; !ok {
@@ -324,7 +324,7 @@ func (f *Fake) fakeRunLocked(site, kind string) api.BackupRun {
 		r.Error = &api.BackupProblem{Code: "server_off", Message: "The built-in database server is turned off."}
 	} else {
 		r.Status = "succeeded"
-		name := "nextserver-" + site + "-" + now.UTC().Format("20060102T150405Z") + ".nsbackup"
+		name := "wisp-" + site + "-" + now.UTC().Format("20060102T150405Z") + ".nsbackup"
 		size := int64(1_234_567)
 		r.File, r.SizeBytes = &name, &size
 		r.Parts = []string{"site"}

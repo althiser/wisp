@@ -22,7 +22,7 @@ type Catalog struct {
 	Extensions []ExtensionRef `json:"extensions"`
 	Services   []Service      `json:"services"`
 	// IgnoreImages are compose images that are not requirements (proxies,
-	// admin tools): NextServer routes the site itself.
+	// admin tools): WISP routes the site itself.
 	IgnoreImages []string `json:"ignoreImages"`
 }
 
@@ -59,7 +59,7 @@ type ExtensionRef struct {
 	NoWindows string `json:"noWindows,omitempty"`
 }
 
-// Service is a kind of server an app connects to. Provided: NextServer
+// Service is a kind of server an app connects to. Provided: WISP
 // runs it (Postgres, Redis). Names are settings holding its address
 // without a scheme (SMTP_HOST); Setting is the setting Use another server
 // writes when none was found.

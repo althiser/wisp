@@ -10,9 +10,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"nextserver/internal/redis"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/redis"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // What whole-site backups (package backup, through package app) need from
@@ -116,7 +116,7 @@ func (e *Engine) RestoreRedis(ctx context.Context, name, src string, maxMemory i
 	}
 	rt := e.redisTools()
 	if rt == nil {
-		return errf(CodeInvalidState, "Redis isn't available in this NextServer.")
+		return errf(CodeInvalidState, "Redis isn't available in this WISP.")
 	}
 	if !e.redisOn(ctx, s.ID) {
 		mb := int(maxMemory >> 20)
@@ -194,13 +194,13 @@ func (e *Engine) CreateRestoredSite(ctx context.Context, name string, r Restored
 	switch store.SiteType(r.Type) {
 	case store.SiteNext, store.SiteNode, store.SiteStatic:
 	default:
-		return nil, errf(CodeInvalidInput, "The backup's site type isn't known to this NextServer.")
+		return nil, errf(CodeInvalidInput, "The backup's site type isn't known to this WISP.")
 	}
 	kind := store.SourceKind(r.SourceKind)
 	switch kind {
 	case store.SourceLocal, store.SourceGitHub, store.SourceGit:
 	default:
-		return nil, errf(CodeInvalidInput, "The backup's source isn't known to this NextServer.")
+		return nil, errf(CodeInvalidInput, "The backup's source isn't known to this WISP.")
 	}
 	s := store.Site{Name: name, Type: store.SiteType(r.Type), SourceKind: kind, SourceLocation: r.SourceLocation, SourceBranch: r.SourceBranch,
 		RootDir: r.RootDir, Workspace: r.Workspace, OutputDir: r.OutputDir, NodeVersion: r.NodeVersion, HealthPath: r.HealthPath,

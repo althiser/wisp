@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor/fakerunner"
+	"wisp/internal/store"
+	"wisp/internal/supervisor/fakerunner"
 )
 
 // An older build tool fails on Node 17+ with ERR_OSSL_EVP_UNSUPPORTED: the
@@ -57,7 +57,7 @@ func TestLegacyOpenSSLRecovery(t *testing.T) {
 	}
 }
 
-// A variable NextServer supplies (REDIS_URL) reaches the app unless the site
+// A variable WISP supplies (REDIS_URL) reaches the app unless the site
 // has its own value, which wins.
 func TestSuppliedEnvYieldsToSiteValue(t *testing.T) {
 	w := newWorld(t)
@@ -223,7 +223,7 @@ func TestUnreachableDatabase(t *testing.T) {
 // file's value for ASSET_DIR): the failure says so in one sentence with the
 // setting and a value inside the storage folder. With that value the folder
 // is made before the build and the deploy succeeds; every process gets
-// NEXTSERVER_STORAGE.
+// WISP_STORAGE.
 func TestMissingDockerPathAndStorage(t *testing.T) {
 	w := newWorld(t)
 	files := nextFiles("v1")
@@ -262,8 +262,8 @@ func TestMissingDockerPathAndStorage(t *testing.T) {
 		}
 		n++
 		app = app || fakerunner.Env(sp, "PORT") != ""
-		if got := fakerunner.Env(sp, "NEXTSERVER_STORAGE"); got != storage {
-			t.Fatalf("%s %v: NEXTSERVER_STORAGE %q", sp.Path, sp.Args, got)
+		if got := fakerunner.Env(sp, "WISP_STORAGE"); got != storage {
+			t.Fatalf("%s %v: WISP_STORAGE %q", sp.Path, sp.Args, got)
 		}
 	}
 	if n < 4 || !app {
@@ -297,7 +297,7 @@ func TestInstallNativeBuildExplained(t *testing.T) {
 	_, log := deployLog(t, w, d.ID)
 	if strings.Contains(log, "gyp ERR! find Python") || !strings.Contains(log, "node-gyp could not find Python (5 places checked).") ||
 		!strings.Contains(log, "No prebuilt binaries found (target=26.13.1") || !strings.Contains(log, "Could not find any Python installation to use") ||
-		!strings.Contains(log, `npm error path C:\NextServer\sites\demo\releases\7\node_modules\canvas`) || !strings.Contains(log, want[len("Installing the dependencies failed. "):]) {
+		!strings.Contains(log, `npm error path C:\WISP\sites\demo\releases\7\node_modules\canvas`) || !strings.Contains(log, want[len("Installing the dependencies failed. "):]) {
 		t.Fatalf("log:\n%s", log)
 	}
 }

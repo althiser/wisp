@@ -30,7 +30,7 @@ const jobObjectMemoryUsageInformation = 28
 
 // TerminatedExitCode is the exit code given to processes killed by
 // [Job.Terminate] when the caller passes 0. It is distinctive so logs can
-// tell a NextServer kill from an application exit.
+// tell a WISP kill from an application exit.
 const TerminatedExitCode = 0xE0E0_0001
 
 // ErrClosed is returned by operations on a closed job.

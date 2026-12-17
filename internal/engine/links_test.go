@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/source"
-	"nextserver/internal/store"
+	"wisp/internal/source"
+	"wisp/internal/store"
 )
 
 // Three deploys of a local folder with unchanged assets shared between

@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/secrets"
-	"nextserver/internal/shim"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/secrets"
+	"wisp/internal/shim"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // TestLiveWorkspace deploys testdata/pnpm-workspace (pnpm 11 + Turborepo:

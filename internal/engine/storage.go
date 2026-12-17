@@ -9,7 +9,7 @@ import (
 )
 
 // Storage is a site's storage folder (docs/api.md 5.8): files the site
-// keeps between deploys, NEXTSERVER_STORAGE in every process of the site.
+// keeps between deploys, WISP_STORAGE in every process of the site.
 type Storage struct {
 	Path string `json:"path"`
 	// Bytes and Files are the size of what is in it.

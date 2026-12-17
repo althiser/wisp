@@ -12,8 +12,8 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/store"
+	"wisp/internal/detect"
+	"wisp/internal/store"
 )
 
 // Trying a failed deploy again without building again (SPEC section 7,
@@ -67,7 +67,7 @@ func (j *job) buildInputs(b *built) map[string]string {
 	if b.env != nil {
 		for _, kv := range b.env.Slice() {
 			k, v, _ := strings.Cut(kv, "=")
-			if BuildTimeKey(site.Type, k) && !strings.HasPrefix(strings.ToUpper(k), "NEXTSERVER_") {
+			if BuildTimeKey(site.Type, k) && !strings.HasPrefix(strings.ToUpper(k), "WISP_") {
 				env[k] = v
 			}
 		}
@@ -290,7 +290,7 @@ func (j *job) prepareTools(ctx context.Context, b *built) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return fail(ErrToolDownloadFailed, "NextServer could not find a Node version matching the site's setting.", err)
+		return fail(ErrToolDownloadFailed, "WISP could not find a Node version matching the site's setting.", err)
 	}
 	ts, err := d.toolsFor(ctx, j.site.Name, res.Version, b.rm.PnpmVersion, d.o.OnToolProgress, func(s string) { j.sys("%s", s) })
 	if err != nil {

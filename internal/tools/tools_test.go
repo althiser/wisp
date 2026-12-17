@@ -21,7 +21,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 func TestRanges(t *testing.T) {

@@ -10,10 +10,10 @@ import (
 
 // TestLiveGitHub fetches a tiny public repository anonymously (two API
 // calls of the 60 per hour GitHub allows without a token). Opt-in with
-// NEXTSERVER_LIVE_TESTS=1.
+// WISP_LIVE_TESTS=1.
 func TestLiveGitHub(t *testing.T) {
-	if os.Getenv("NEXTSERVER_LIVE_TESTS") != "1" {
-		t.Skip("set NEXTSERVER_LIVE_TESTS=1 to fetch github.com/octocat/Hello-World")
+	if os.Getenv("WISP_LIVE_TESTS") != "1" {
+		t.Skip("set WISP_LIVE_TESTS=1 to fetch github.com/octocat/Hello-World")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()

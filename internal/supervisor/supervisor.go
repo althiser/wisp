@@ -18,11 +18,11 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/logs"
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/proxy"
-	"nextserver/internal/shim"
+	"wisp/internal/logs"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/proxy"
+	"wisp/internal/shim"
 )
 
 // Status is a site's process state (docs/api.md section 5.3).
@@ -50,12 +50,12 @@ type Launch struct {
 	ReleaseID int64
 	// Label names the release in log lines ("version 12"); default
 	// "release <id>".
-	Label      string
-	Exe        string // absolute
-	Args       []string
-	Dir        string
-	Env        *proc.Env
-	NextStart  bool
+	Label     string
+	Exe       string // absolute
+	Args      []string
+	Dir       string
+	Env       *proc.Env
+	NextStart bool
 	// Standalone: the app is a Next.js standalone server (node server.js).
 	Standalone bool
 	HealthPath string
@@ -864,7 +864,7 @@ func (s *Supervisor) failed(st *site, gen uint64, code int, output []string) {
 	if n >= s.o.CrashLimit {
 		st.crash = &Crash{ExitCode: code, At: now, Count: n, Output: output}
 		st.setStatus(StatusCrashed)
-		st.sys("Failed %d times in %s. NextServer stopped trying; start the site again when it is fixed.", n, s.o.CrashWindow)
+		st.sys("Failed %d times in %s. WISP stopped trying; start the site again when it is fixed.", n, s.o.CrashWindow)
 		st.mu.Unlock()
 		s.log.Warn("site crashed", "site", name, "failures", n, "exitCode", code)
 		s.changed(name)
@@ -986,7 +986,7 @@ func (s *Supervisor) spawnProcess(ctx context.Context, st *site, releaseID int64
 	}
 	st.mu.Unlock()
 	if l.Degraded {
-		st.sysFor(inst.Process, "The start command runs through a wrapper; NextServer sends the graceful stop to the first Node process inside it.")
+		st.sysFor(inst.Process, "The start command runs through a wrapper; WISP sends the graceful stop to the first Node process inside it.")
 	}
 	p, err := s.o.Runner.Start(ctx, proc.Spec{Site: name, Path: l.Exe, Args: args, Dir: l.Dir, Env: env.Slice(), Stdout: stdout, Stderr: stderr})
 	if err != nil {
@@ -1197,7 +1197,7 @@ func WaitHealthyStop(ctx context.Context, inst *Instance, host, path string, tim
 	for n := 1; ; n++ {
 		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 		req.Host = host
-		req.Header.Set("User-Agent", "NextServer-HealthCheck")
+		req.Header.Set("User-Agent", "WISP-HealthCheck")
 		resp, err := healthClient.Do(req)
 		if err == nil {
 			resp.Body.Close()

@@ -10,9 +10,9 @@ import (
 	"os"
 	"sync"
 
-	"nextserver/internal/deploy"
-	"nextserver/internal/logs"
-	"nextserver/internal/store"
+	"wisp/internal/deploy"
+	"wisp/internal/logs"
+	"wisp/internal/store"
 )
 
 func (e *Engine) siteDeploy(ctx context.Context, name, deployID string) (store.Site, store.Deploy, error) {

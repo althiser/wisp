@@ -31,7 +31,7 @@ import (
 const DefaultAPIBase = "https://api.github.com"
 
 // EnvRepo overrides the compiled-in GitHub release repository ("owner/repo").
-const EnvRepo = "NEXTSERVER_UPDATE_REPO"
+const EnvRepo = "WISP_UPDATE_REPO"
 
 // States of Status.State.
 const (
@@ -107,12 +107,12 @@ type Options struct {
 	Log            *slog.Logger
 	APIBase        string
 	HTTPClient     *http.Client
-	// Launch starts the downloaded nextserver.exe install --result-file ...
+	// Launch starts the downloaded WISP.exe install --result-file ...
 	// Defaults to launchDetachedInstaller.
 	Launch func(exePath, resultFile string) error
 }
 
-// Manager checks GitHub Releases for newer NextServer builds and runs
+// Manager checks GitHub Releases for newer WISP builds and runs
 // verified in-place upgrades.
 type Manager struct {
 	opts       Options
@@ -333,7 +333,7 @@ func (m *Manager) Install(ctx context.Context) (Status, error) {
 	if !m.status.CanInstall {
 		st := cloneStatus(m.status)
 		m.mu.Unlock()
-		msg := "Automatic install is only available when NextServer is running as a Windows service."
+		msg := "Automatic install is only available when WISP is running as a Windows service."
 		if m.status.Repo == "" {
 			msg = "No GitHub release repository is configured for this build."
 		}
@@ -354,13 +354,13 @@ func (m *Manager) Install(ctx context.Context) (Status, error) {
 	if !ok || order <= 0 {
 		st := cloneStatus(m.status)
 		m.mu.Unlock()
-		return st, &Error{Kind: KindInvalidState, Message: "NextServer is already up to date."}
+		return st, &Error{Kind: KindInvalidState, Message: "WISP is already up to date."}
 	}
 	rel := *m.status.Latest
 	if rel.ChecksumsURL == "" {
 		st := cloneStatus(m.status)
 		m.mu.Unlock()
-		return st, &Error{Kind: KindInvalidState, Message: "This release is missing SHA256SUMS.txt, so NextServer won't install it automatically."}
+		return st, &Error{Kind: KindInvalidState, Message: "This release is missing SHA256SUMS.txt, so WISP won't install it automatically."}
 	}
 	m.status.State = StateDownloading
 	m.status.Error = ""
@@ -397,7 +397,7 @@ func (m *Manager) runInstall(rel Release) {
 		return
 	}
 
-	// 1. Download SHA256SUMS.txt and find expected hash for nextserver.exe.
+	// 1. Download SHA256SUMS.txt and find the expected hash for the selected installer.
 	sumCtx, sumCancel := context.WithTimeout(m.bgCtx, 30*time.Second)
 	expectedHash, err := m.fetchExpectedHash(sumCtx, rel.ChecksumsURL, rel.AssetName)
 	sumCancel()
@@ -406,10 +406,10 @@ func (m *Manager) runInstall(rel Release) {
 		return
 	}
 
-	// 2. Download nextserver.exe with progress.
+	// 2. Download the installer with progress.
 	safeVer := sanitizeVersionForFile(rel.Version)
-	partPath := filepath.Join(m.updatesDir, fmt.Sprintf("nextserver-%s.exe.part", safeVer))
-	finalPath := filepath.Join(m.updatesDir, fmt.Sprintf("nextserver-%s.exe", safeVer))
+	partPath := filepath.Join(m.updatesDir, fmt.Sprintf("wisp-%s.exe.part", safeVer))
+	finalPath := filepath.Join(m.updatesDir, fmt.Sprintf("wisp-%s.exe", safeVer))
 	_ = os.Remove(partPath)
 	_ = os.Remove(finalPath)
 
@@ -454,7 +454,7 @@ func (m *Manager) runInstall(rel Release) {
 	m.log.Info("launching self-update installer", "version", rel.Version, "exe", finalPath)
 
 	// Give SSE subscribers a brief moment to receive the "installing" state
-	// before the installer stops the NextServer service.
+	// before the installer stops the WISP service.
 	select {
 	case <-m.bgCtx.Done():
 		return
@@ -488,7 +488,7 @@ func (m *Manager) fetchLatestRelease(ctx context.Context, repo string) (Release,
 		return Release{}, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "NextServer/"+m.opts.CurrentVersion)
+	req.Header.Set("User-Agent", "WISP/"+m.opts.CurrentVersion)
 
 	resp, err := m.hc.Do(req)
 	if err != nil {
@@ -524,7 +524,7 @@ func (m *Manager) fetchLatestRelease(ctx context.Context, repo string) (Release,
 	}
 	for _, a := range gr.Assets {
 		switch strings.ToLower(a.Name) {
-		case "nextserver.exe":
+		case "wisp.exe":
 			rel.AssetName = a.Name
 			rel.AssetURL = a.BrowserDownloadURL
 			rel.SizeBytes = a.Size
@@ -543,7 +543,7 @@ func (m *Manager) fetchExpectedHash(ctx context.Context, rawURL, assetName strin
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "NextServer/"+m.opts.CurrentVersion)
+	req.Header.Set("User-Agent", "WISP/"+m.opts.CurrentVersion)
 	resp, err := m.hc.Do(req)
 	if err != nil {
 		return "", err
@@ -580,7 +580,7 @@ func (m *Manager) downloadAndHash(ctx context.Context, rawURL, dst string, expec
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "NextServer/"+m.opts.CurrentVersion)
+	req.Header.Set("User-Agent", "WISP/"+m.opts.CurrentVersion)
 	resp, err := m.hc.Do(req)
 	if err != nil {
 		return "", err
@@ -677,7 +677,7 @@ func (m *Manager) cleanupUpdatesDir() {
 	}
 	for _, e := range entries {
 		name := e.Name()
-		if strings.HasPrefix(name, "nextserver-") && (strings.HasSuffix(name, ".exe") || strings.HasSuffix(name, ".part")) {
+		if strings.HasPrefix(name, "wisp-") && (strings.HasSuffix(name, ".exe") || strings.HasSuffix(name, ".part")) {
 			_ = os.Remove(filepath.Join(m.updatesDir, name))
 		}
 	}
@@ -697,8 +697,8 @@ func (m *Manager) cleanupUpdatesDir() {
 }
 
 // launchDetachedInstaller starts the downloaded executable's in-place upgrade
-// outside NextServer's kill-on-close Job Object so it survives when it stops
-// the NextServer service.
+// outside WISP's kill-on-close Job Object so it survives when it stops
+// the WISP service.
 func launchDetachedInstaller(exePath, resultFile string) error {
 	cmd := exec.Command(exePath, "install", "--result-file", resultFile)
 	cmd.SysProcAttr = &syscall.SysProcAttr{

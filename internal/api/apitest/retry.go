@@ -8,7 +8,7 @@ import (
 	"sort"
 	"time"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 // RetryDeploy implements api.Backend: "Try again" of the site's latest

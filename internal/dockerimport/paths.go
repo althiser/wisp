@@ -49,9 +49,9 @@ func ClassifyPath(p string) PathKind {
 	return PathOther
 }
 
-// HostCandidates returns the Windows paths NextServer can try for p, in
+// HostCandidates returns the Windows paths WISP can try for p, in
 // order. distros are the WSL distributions this account can see; the
-// NextServer service sees none (S9), so a bare Linux path usually has no
+// WISP service sees none (S9), so a bare Linux path usually has no
 // candidate at all.
 func HostCandidates(p string, distros []string) []string {
 	switch ClassifyPath(p) {
@@ -90,9 +90,9 @@ func unreadableReason(what, p string, err error) string {
 		if looksLikeRunnerPath(p) {
 			return "Docker recorded the " + what + " at " + p + ", a path inside the container of a self-hosted GitHub Actions runner that started this project; it does not exist on Windows."
 		}
-		return "Docker recorded the " + what + " at the Linux path " + p + ", from a project started inside WSL or another container; NextServer can't read it from Windows."
+		return "Docker recorded the " + what + " at the Linux path " + p + ", from a project started inside WSL or another container; WISP can't read it from Windows."
 	case PathWSLUNC:
-		return "The " + what + " is inside WSL (" + p + "), which NextServer can't read."
+		return "The " + what + " is inside WSL (" + p + "), which WISP can't read."
 	case PathOther:
 		return "Docker recorded the " + what + " as " + p + ", which is not a full path."
 	}
@@ -100,12 +100,12 @@ func unreadableReason(what, p string, err error) string {
 		return "The " + what + " " + p + " no longer exists."
 	}
 	if err != nil && isPermission(err) {
-		return "NextServer isn't allowed to read the " + what + " " + p + "."
+		return "WISP isn't allowed to read the " + what + " " + p + "."
 	}
 	if err != nil {
-		return "NextServer couldn't read the " + what + " " + p + "."
+		return "WISP couldn't read the " + what + " " + p + "."
 	}
-	return "NextServer can't read the " + what + " " + p + "."
+	return "WISP can't read the " + what + " " + p + "."
 }
 
 // looksLikeRunnerPath: the paths S9 saw from a runner container

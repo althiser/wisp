@@ -1,6 +1,6 @@
-// Package firewall adds and removes NextServer's inbound Windows Firewall
-// rules with netsh (SPEC section 17): "NextServer HTTPS" for the HTTPS port
-// and "NextServer HTTP" for the sites port, each scoped to nextserver.exe.
+// Package firewall adds and removes WISP's inbound Windows Firewall
+// rules with netsh (SPEC section 17): "WISP HTTPS" for the HTTPS port
+// and "WISP HTTP" for the sites port, each scoped to WISP.exe.
 // Commands run through a proc.Runner, so tests can fake them.
 package firewall
 
@@ -16,16 +16,16 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/proc"
+	"wisp/internal/proc"
 )
 
 // Rule names.
 const (
-	RuleHTTPS = "NextServer HTTPS"
-	RuleHTTP  = "NextServer HTTP"
+	RuleHTTPS = "WISP HTTPS"
+	RuleHTTP  = "WISP HTTP"
 )
 
-// Rules lists every rule NextServer may add.
+// Rules lists every rule WISP may add.
 var Rules = []string{RuleHTTPS, RuleHTTP}
 
 // commandTimeout bounds one netsh command.
@@ -43,7 +43,7 @@ type Rule struct {
 type Firewall struct {
 	// Runner runs netsh; nil means proc.NewDirect(nil).
 	Runner proc.Runner
-	// Program is the executable the rules are scoped to (nextserver.exe).
+	// Program is the executable the rules are scoped to (WISP.exe).
 	Program string
 	// Netsh overrides the netsh path (tests); default
 	// %SystemRoot%\System32\netsh.exe.
@@ -130,7 +130,7 @@ func (f *Firewall) Ensure(ctx context.Context, r Rule) error {
 	if r.LocalIP != "" {
 		args = append(args, "localip="+r.LocalIP)
 	}
-	args = append(args, "description=Added by NextServer for its sites. Removed when HTTPS on this server is turned off or NextServer is uninstalled.")
+	args = append(args, "description=Added by WISP for its sites. Removed when HTTPS on this server is turned off or WISP is uninstalled.")
 	_, err := f.run(ctx, args...)
 	return err
 }
@@ -145,7 +145,7 @@ func (f *Firewall) Remove(ctx context.Context, name string) error {
 	return err
 }
 
-// RemoveAll deletes every NextServer rule (uninstall), returning the
+// RemoveAll deletes every WISP rule (uninstall), returning the
 // errors of those that could not be deleted.
 func (f *Firewall) RemoveAll(ctx context.Context) error {
 	var errs []error

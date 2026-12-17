@@ -6,13 +6,13 @@ import (
 	"path/filepath"
 	"strings"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/requirements"
+	"wisp/internal/detect"
+	"wisp/internal/requirements"
 )
 
 // Commands follow the project's own recipe (SPEC section 21): when the web
 // service's Dockerfile installs and builds the app with RUN steps in the
-// folder NextServer runs those commands in (its WORKDIR mapped onto the
+// folder WISP runs those commands in (its WORKDIR mapped onto the
 // source through the Dockerfile's copies), the import uses them instead of
 // the detected commands, and says so.
 
@@ -46,7 +46,7 @@ func (b *builder) webDockerfile() (*requirements.Dockerfile, string) {
 }
 
 // dockerRecipe replaces the detected install and build commands with the
-// Dockerfile's when its steps ran where NextServer runs them.
+// Dockerfile's when its steps ran where WISP runs them.
 func (b *builder) dockerRecipe(d *Detection, res detect.Result) {
 	if d.BuildCommandFrom == "" && res.BuildCommandFrom != "" {
 		d.BuildCommandFrom, d.DetectedBuildCommand = res.BuildCommandFrom, res.PackageBuildCommand
@@ -96,12 +96,12 @@ func (b *builder) dockerRecipe(d *Detection, res detect.Result) {
 		}
 		c, folder, ok := where(steps)
 		if !ok || folder != runDir {
-			at := "a folder NextServer can't place"
+			at := "a folder WISP can't place"
 			if ok {
 				at = detect.FolderName(folder)
 			}
 			b.attend(Attention{Kind: "dockerfile_commands", Message: "The Dockerfile runs its " + what + " (" + steps[0].Command + ") in " + at +
-				"; NextServer runs " + orNothing(*cmd) + " in " + detect.FolderName(runDir) + " instead."})
+				"; WISP runs " + orNothing(*cmd) + " in " + detect.FolderName(runDir) + " instead."})
 			return
 		}
 		if c != *cmd {

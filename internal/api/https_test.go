@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 func TestHTTPSRoutes(t *testing.T) {

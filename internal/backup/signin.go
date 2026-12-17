@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 // Network sign-ins: one per server, because Windows allows one username per

@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/certstore"
-	"nextserver/internal/proxy"
-	"nextserver/internal/store"
+	"wisp/internal/certstore"
+	"wisp/internal/proxy"
+	"wisp/internal/store"
 )
 
 // storeConfig is https_domains.config for the store source.
@@ -175,7 +175,7 @@ func (m *Manager) Reconcile(ctx context.Context) error {
 		return err
 	}
 	serverRecsDirty := false
-	nextServer := make([]*serverCertEntry, 0, len(serverRecs))
+	wisp := make([]*serverCertEntry, 0, len(serverRecs))
 	for i := range serverRecs {
 		rec := serverRecs[i]
 		sc := &serverCertEntry{rec: rec}
@@ -202,7 +202,7 @@ func (m *Manager) Reconcile(ctx context.Context) error {
 					if errors.Is(lerr, certstore.ErrNotFound) {
 						sc.problem = "This certificate is no longer in the Windows certificate store."
 					} else {
-						sc.problem = fmt.Sprintf("NextServer couldn't use this certificate: %v.", strings.TrimSuffix(lerr.Error(), "."))
+						sc.problem = fmt.Sprintf("WISP couldn't use this certificate: %v.", strings.TrimSuffix(lerr.Error(), "."))
 					}
 					m.log.Warn("load a server certificate from the store", "id", rec.ID, "thumbprint", rec.Thumbprint, "err", lerr)
 				} else {
@@ -222,14 +222,14 @@ func (m *Manager) Reconcile(ctx context.Context) error {
 			} else {
 				cert, lerr := m.openSealed(rec.SealedFile)
 				if lerr != nil {
-					sc.problem = "NextServer couldn't read this certificate file. Upload it again."
+					sc.problem = "WISP couldn't read this certificate file. Upload it again."
 					m.log.Warn("open an uploaded server certificate", "id", rec.ID, "err", lerr)
 				} else {
 					sc.cert, sc.info = cert, infoOf(cert.Leaf, "")
 				}
 			}
 		}
-		nextServer = append(nextServer, sc)
+		wisp = append(wisp, sc)
 	}
 	if serverRecsDirty {
 		if err := m.saveServerCertRecords(ctx, serverRecs); err != nil {
@@ -274,7 +274,7 @@ func (m *Manager) Reconcile(ctx context.Context) error {
 				if errors.Is(err, certstore.ErrNotFound) {
 					e.problem = fmt.Sprintf("The certificate for %s is no longer in the Windows certificate store. Choose another one.", r.Hostname)
 				} else {
-					e.problem = fmt.Sprintf("NextServer couldn't use the certificate for %s: %v.", r.Hostname, strings.TrimSuffix(err.Error(), "."))
+					e.problem = fmt.Sprintf("WISP couldn't use the certificate for %s: %v.", r.Hostname, strings.TrimSuffix(err.Error(), "."))
 				}
 				m.log.Warn("load a certificate from the store", "host", r.Hostname, "thumbprint", e.cfg.Thumbprint, "err", err)
 				break
@@ -294,7 +294,7 @@ func (m *Manager) Reconcile(ctx context.Context) error {
 			}
 			cert, err := m.openFile(r)
 			if err != nil {
-				e.problem = fmt.Sprintf("NextServer couldn't read the certificate file for %s. Upload it again.", r.Hostname)
+				e.problem = fmt.Sprintf("WISP couldn't read the certificate file for %s. Upload it again.", r.Hostname)
 				m.log.Warn("open an uploaded certificate", "host", r.Hostname, "err", err)
 				break
 			}
@@ -310,7 +310,7 @@ func (m *Manager) Reconcile(ctx context.Context) error {
 		if _, explicit := next[d.Hostname]; explicit {
 			continue
 		}
-		for _, sc := range nextServer {
+		for _, sc := range wisp {
 			if !serverCertCovers(sc, d.Hostname) {
 				continue
 			}
@@ -336,7 +336,7 @@ func (m *Manager) Reconcile(ctx context.Context) error {
 		}
 	}
 
-	m.serverCerts.Store(&nextServer)
+	m.serverCerts.Store(&wisp)
 	m.entries.Store(&next)
 	m.syncACMELocked(ctx, acmeNames)
 	if m.enabled {
@@ -537,7 +537,7 @@ func (m *Manager) domainStatus(site, host string, e *entry, ca string, now time.
 		failure := m.acmeFailure(host)
 		if leaf == nil {
 			if failure != "" {
-				d.State, d.Problem = StateFailed, fmt.Sprintf("NextServer couldn't get a certificate for %s: %s", host, failure)
+				d.State, d.Problem = StateFailed, fmt.Sprintf("WISP couldn't get a certificate for %s: %s", host, failure)
 				d.Line = "HTTPS: " + d.Problem
 				return d
 			}
@@ -678,7 +678,7 @@ func (m *Manager) checkStoreCert(host, thumbprint string) (storeConfig, error) {
 	}
 	all, err := m.o.CertStore.List()
 	if err != nil {
-		return storeConfig{}, &Error{Kind: KindInvalidState, Message: "NextServer couldn't read the Windows certificate store: " + err.Error()}
+		return storeConfig{}, &Error{Kind: KindInvalidState, Message: "WISP couldn't read the Windows certificate store: " + err.Error()}
 	}
 	now := m.o.Now()
 	for _, c := range all {
@@ -694,7 +694,7 @@ func (m *Manager) checkStoreCert(host, thumbprint string) (storeConfig, error) {
 			return storeConfig{}, invalid("thumbprint", fmt.Sprintf("This certificate is for %s, not %s.", joinAnd(c.Names), host))
 		}
 		if _, err := m.o.CertStore.Load(t); err != nil {
-			return storeConfig{}, invalid("thumbprint", "NextServer can't use this certificate's private key: "+err.Error())
+			return storeConfig{}, invalid("thumbprint", "WISP can't use this certificate's private key: "+err.Error())
 		}
 		return storeConfig{Thumbprint: t, Subject: c.Subject, Issuer: c.Issuer}, nil
 	}
@@ -871,7 +871,7 @@ func (m *Manager) RemoveServerCertificate(ctx context.Context, id string) (Statu
 func (m *Manager) StoreCertificates(host string) ([]CertInfo, error) {
 	all, err := m.o.CertStore.List()
 	if err != nil {
-		return nil, &Error{Kind: KindInvalidState, Message: "NextServer couldn't read the Windows certificate store: " + err.Error()}
+		return nil, &Error{Kind: KindInvalidState, Message: "WISP couldn't read the Windows certificate store: " + err.Error()}
 	}
 	out := []CertInfo{}
 	for _, c := range certstore.Usable(all, normHost(host), m.o.Now()) {

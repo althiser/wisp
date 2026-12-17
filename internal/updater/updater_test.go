@@ -38,28 +38,28 @@ func TestCompareVersions(t *testing.T) {
 }
 
 func TestCheckAndInstall(t *testing.T) {
-	payload := []byte("fake-nextserver-exe-payload-0.6.0")
+	payload := []byte("fake-wisp-exe-payload-0.6.0")
 	sum := sha256.Sum256(payload)
 	hexSum := hex.EncodeToString(sum[:])
 
 	var srv *httptest.Server
 	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/repos/acme/nextserver/releases/latest":
+		case "/repos/acme/wisp/releases/latest":
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"tag_name":     "v0.6.0",
-				"html_url":     "https://github.com/acme/nextserver/releases/tag/v0.6.0",
+				"html_url":     "https://github.com/acme/wisp/releases/tag/v0.6.0",
 				"body":         "Bug fixes and improvements.",
 				"published_at": time.Now().UTC().Format(time.RFC3339),
 				"assets": []map[string]any{
-					{"name": "nextserver.exe", "browser_download_url": srv.URL + "/download/nextserver.exe", "size": len(payload)},
+					{"name": "WISP.exe", "browser_download_url": srv.URL + "/download/WISP.exe", "size": len(payload)},
 					{"name": "SHA256SUMS.txt", "browser_download_url": srv.URL + "/download/SHA256SUMS.txt", "size": 80},
 				},
 			})
-		case "/download/nextserver.exe":
+		case "/download/WISP.exe":
 			_, _ = w.Write(payload)
 		case "/download/SHA256SUMS.txt":
-			_, _ = w.Write([]byte(hexSum + "  nextserver.exe\n"))
+			_, _ = w.Write([]byte(hexSum + "  WISP.exe\n"))
 		default:
 			http.NotFound(w, r)
 		}
@@ -71,7 +71,7 @@ func TestCheckAndInstall(t *testing.T) {
 	m := New(Options{
 		Root:           root,
 		CurrentVersion: "0.5.3",
-		Repo:           "acme/nextserver",
+		Repo:           "acme/wisp",
 		Mode:           "service",
 		APIBase:        srv.URL,
 		HTTPClient:     srv.Client(),
@@ -89,7 +89,7 @@ func TestCheckAndInstall(t *testing.T) {
 	if st.State != StateAvailable {
 		t.Fatalf("State = %q, want %q", st.State, StateAvailable)
 	}
-	if st.Latest == nil || st.Latest.Version != "0.6.0" {
+	if st.Latest == nil || st.Latest.Version != "0.6.0" || st.Latest.AssetName != "WISP.exe" {
 		t.Fatalf("Latest = %+v", st.Latest)
 	}
 
@@ -103,7 +103,7 @@ func TestCheckAndInstall(t *testing.T) {
 
 	select {
 	case exe := <-launched:
-		wantExe := filepath.Join(root, "updates", "nextserver-0.6.0.exe")
+		wantExe := filepath.Join(root, "updates", "wisp-0.6.0.exe")
 		if exe != wantExe {
 			t.Fatalf("launched exe = %q, want %q", exe, wantExe)
 		}
@@ -121,19 +121,19 @@ func TestInstallChecksumMismatch(t *testing.T) {
 	var srv *httptest.Server
 	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/repos/acme/nextserver/releases/latest":
+		case "/repos/acme/wisp/releases/latest":
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"tag_name": "v0.6.0",
-				"html_url": "https://github.com/acme/nextserver/releases/tag/v0.6.0",
+				"html_url": "https://github.com/acme/wisp/releases/tag/v0.6.0",
 				"assets": []map[string]any{
-					{"name": "nextserver.exe", "browser_download_url": srv.URL + "/download/nextserver.exe", "size": len(payload)},
+					{"name": "WISP.exe", "browser_download_url": srv.URL + "/download/WISP.exe", "size": len(payload)},
 					{"name": "SHA256SUMS.txt", "browser_download_url": srv.URL + "/download/SHA256SUMS.txt", "size": 80},
 				},
 			})
-		case "/download/nextserver.exe":
+		case "/download/WISP.exe":
 			_, _ = w.Write(payload)
 		case "/download/SHA256SUMS.txt":
-			_, _ = w.Write([]byte("0000000000000000000000000000000000000000000000000000000000000000  nextserver.exe\n"))
+			_, _ = w.Write([]byte("0000000000000000000000000000000000000000000000000000000000000000  WISP.exe\n"))
 		}
 	}))
 	defer srv.Close()
@@ -142,7 +142,7 @@ func TestInstallChecksumMismatch(t *testing.T) {
 	m := New(Options{
 		Root:           t.TempDir(),
 		CurrentVersion: "0.5.3",
-		Repo:           "acme/nextserver",
+		Repo:           "acme/wisp",
 		Mode:           "service",
 		APIBase:        srv.URL,
 		HTTPClient:     srv.Client(),
@@ -163,6 +163,9 @@ func TestInstallChecksumMismatch(t *testing.T) {
 	for time.Now().Before(deadline) {
 		st := m.Status()
 		if st.State == StateFailed {
+			if st.Error != "The downloaded file failed its SHA-256 integrity check and was discarded." {
+				t.Fatalf("wrong failure: %s", st.Error)
+			}
 			if launched {
 				t.Fatal("Launch was called despite checksum mismatch")
 			}

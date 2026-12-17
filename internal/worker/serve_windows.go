@@ -16,8 +16,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/proc"
-	"nextserver/internal/winjob"
+	"wisp/internal/proc"
+	"wisp/internal/winjob"
 )
 
 const (

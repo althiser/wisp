@@ -12,9 +12,9 @@ import (
 	"strconv"
 	"strings"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/paths"
-	"nextserver/internal/store"
+	"wisp/internal/detect"
+	"wisp/internal/paths"
+	"wisp/internal/store"
 )
 
 // Live folder (SPEC section 7, "Live folder"): a static site from a local
@@ -48,20 +48,20 @@ func LiveDir(site store.Site) string {
 }
 
 // CheckLiveDir makes sure dir can be served: it is a folder the service
-// can list, outside NextServer's own folders.
+// can list, outside WISP's own folders.
 func CheckLiveDir(l paths.Layout, dir string) error {
 	if dir == "" || !filepath.IsAbs(dir) {
 		return fmt.Errorf("the folder %s is not a full path", dir)
 	}
 	if within(l.Root(), dir) || within(dir, l.Root()) {
-		return fmt.Errorf("the folder %s is inside NextServer's own folders (or contains them), so it can't be served live", dir)
+		return fmt.Errorf("the folder %s is inside WISP's own folders (or contains them), so it can't be served live", dir)
 	}
 	fi, err := os.Stat(dir)
 	switch {
 	case errors.Is(err, os.ErrNotExist):
 		return fmt.Errorf("the folder %s does not exist", dir)
 	case errors.Is(err, os.ErrPermission):
-		return fmt.Errorf("NextServer is not allowed to read the folder %s", dir)
+		return fmt.Errorf("WISP is not allowed to read the folder %s", dir)
 	case err != nil:
 		return fmt.Errorf("the folder %s can't be read: %v", dir, err)
 	case !fi.IsDir():
@@ -77,7 +77,7 @@ func CheckLiveDir(l paths.Layout, dir string) error {
 	}
 	if err != nil {
 		if errors.Is(err, os.ErrPermission) {
-			return fmt.Errorf("NextServer is not allowed to read the folder %s", dir)
+			return fmt.Errorf("WISP is not allowed to read the folder %s", dir)
 		}
 		return fmt.Errorf("the folder %s can't be read: %v", dir, err)
 	}

@@ -1,4 +1,4 @@
-// Package githubtest is a local fake of the parts of GitHub NextServer uses
+// Package githubtest is a local fake of the parts of GitHub WISP uses
 // (spike S6 shapes): the device flow and token renewal on the "web" host,
 // the REST API on the "api" host, and archive downloads on a third
 // "codeload" host reached by a 302 redirect, so tests can check that the
@@ -821,7 +821,7 @@ func commitTarball(top string, c *Commit) []byte {
 }
 
 // exportIgnored is a small, separate reading of export-ignore (so tests
-// compare NextServer's own reading against it): every .gitattributes file
+// compare WISP's own reading against it): every .gitattributes file
 // above rel, top first, later lines winning; a pattern without a slash
 // matches any one path segment (a folder's name excludes the folder), one
 // with a slash is matched from the file's folder with path.Match, where a

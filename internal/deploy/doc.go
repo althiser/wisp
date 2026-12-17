@@ -23,7 +23,7 @@
 //     frozen. pnpm's frozen-lockfile errors become error code
 //     lockfile_mismatch with a plain message.
 //   - build and release: the site's variables are present, plus a stable
-//     per-site NEXT_SERVER_ACTIONS_ENCRYPTION_KEY and NEXTSERVER_RELEASE_ID.
+//     per-site NEXT_SERVER_ACTIONS_ENCRYPTION_KEY and WISP_RELEASE_ID.
 //   - start and health: the supervisor launches the release on a fresh port
 //     of the site's block and polls the health path (below 500, 60 s).
 //   - swap: the proxy is switched atomically (supervisor.Promote, or a

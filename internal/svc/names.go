@@ -11,16 +11,16 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 // ControlServiceName is the LocalSystem control service.
-const ControlServiceName = "NextServer"
+const ControlServiceName = "WISP"
 
 // WorkerPrefix starts every per-site worker service name. Site names are
 // lower-case letters, digits and single inner hyphens (paths.ValidateSiteName),
 // so prefix+site is unique, valid as a service name and reversible.
-const WorkerPrefix = "NextServer-site-"
+const WorkerPrefix = "WISP-site-"
 
 // WorkerServiceName returns the worker service name for site.
 func WorkerServiceName(site string) (string, error) {

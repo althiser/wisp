@@ -42,7 +42,7 @@ export function SettingsPage() {
       </SectionGroup>
 
       {/* 1b. Updates */}
-      <SectionGroup title="Updates" id="updates" subtitle="Check for new NextServer releases and install them in place.">
+      <SectionGroup title="Updates" id="updates" subtitle="Check for new WISP releases and install them in place.">
         <UpdatesCard />
       </SectionGroup>
 
@@ -91,7 +91,7 @@ export function SettingsPage() {
         <p className="text-[13.5px] text-muted">
           {system.data ? (
             <>
-              NextServer <span className="font-mono text-text">{system.data.version}</span>
+              WISP <span className="font-mono text-text">{system.data.version}</span>
             </>
           ) : (
             "\u00a0"
@@ -223,7 +223,7 @@ function PasswordRow() {
             <span className="text-[13.5px] font-semibold text-text">Admin password</span>
             <Saved show={done && !editing}>Password changed</Saved>
           </div>
-          <p className="mt-0.5 text-[12.5px] text-muted">Used to sign in to this NextServer dashboard.</p>
+          <p className="mt-0.5 text-[12.5px] text-muted">Used to sign in to this WISP dashboard.</p>
         </div>
         <Button
           size="sm"
@@ -514,7 +514,7 @@ function UpdatesCard() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[13.5px] font-semibold text-text">NextServer</span>
+            <span className="text-[13.5px] font-semibold text-text">WISP</span>
             <span className="rounded border border-line bg-subtle/70 px-1.5 py-0.5 font-mono text-[12px] text-text">
               v{st.currentVersion}
             </span>
@@ -569,7 +569,7 @@ function UpdatesCard() {
           <div className="flex items-center justify-between gap-3 text-[13px]">
             <span className="font-medium text-text">
               {isInstalling
-                ? "Installing update and restarting NextServer…"
+                ? "Installing update and restarting WISP…"
                 : st.state === "verifying"
                   ? "Verifying SHA-256 checksum…"
                   : "Downloading update…"}

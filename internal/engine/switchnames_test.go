@@ -10,7 +10,7 @@ import (
 )
 
 // Safer Switch over (SPEC section 19): names only a wildcard covers get
-// NextServer's own record, every name under a connected domain is checked.
+// WISP's own record, every name under a connected domain is checked.
 
 func dnsOf(i Import, host string) *ImportDNSChange {
 	if i.Switch == nil {
@@ -62,7 +62,7 @@ func TestSwitchOverWildcardOnlyName(t *testing.T) {
 	if len(i.Switch.Hints) != 0 {
 		t.Fatalf("hints %v", i.Switch.Hints)
 	}
-	// Both names were checked and reached NextServer.
+	// Both names were checked and reached WISP.
 	if len(i.Switch.Checks) != 2 || i.Switch.Warning || !i.Switch.Checks[0].OK || !i.Switch.Checks[1].OK {
 		t.Fatalf("checks %+v", i.Switch.Checks)
 	}
@@ -73,14 +73,14 @@ func TestSwitchOverWildcardOnlyName(t *testing.T) {
 		t.Fatalf("actions %v", i.Actions)
 	}
 
-	// Switch back deletes NextServer's record for the wildcard-only name
+	// Switch back deletes WISP's record for the wildcard-only name
 	// (not the wildcard) and puts back the other tunnel's CNAME.
 	if _, err := w.e.SwitchBack(ctx, i.ID); err != nil {
 		t.Fatal(err)
 	}
 	i = w.waitImport(i.ID, ImportImported)
 	if _, ok := w.dns.records["www.s9.example.test"]; ok {
-		t.Fatalf("NextServer's record for www stayed: %v", w.dns.callsNow())
+		t.Fatalf("WISP's record for www stayed: %v", w.dns.callsNow())
 	}
 	if w.dns.record("*.s9.example.test") != "2222-docker-tunnel.cfargotunnel.com" ||
 		w.dns.record("s9.example.test") != "1111-old-tunnel.cfargotunnel.com" {
@@ -101,7 +101,7 @@ func TestSwitchOverCheckWarningAndCheckAgain(t *testing.T) {
 	ctx := context.Background()
 	w.dns.zones = []string{"example.test"}
 	w.dns.records["s9.example.test"] = "1111-old-tunnel.cfargotunnel.com"
-	w.dns.setFailing("www.s9.example.test", &NameProblem{Code: "other_server", Message: "This name reaches a different server, not NextServer.", Details: "HTTP 502"})
+	w.dns.setFailing("www.s9.example.test", &NameProblem{Code: "other_server", Message: "This name reaches a different server, not WISP.", Details: "HTTP 502"})
 	// A name outside the connected domains is neither routed nor checked.
 	i := w.start("s9", ImportChoices{Domains: []string{"s9.example.test", "www.s9.example.test", "shop.example.org"}})
 	w.dns.records["*.example.org"] = "3333-elsewhere.cfargotunnel.com"
@@ -182,7 +182,7 @@ func TestSwitchOverCheckWarningAndCheckAgain(t *testing.T) {
 func TestSwitchOverWithoutCloudflareSkipsChecks(t *testing.T) {
 	w, _ := newWorlds(t, fixtureOpts{}, nil)
 	ctx := context.Background()
-	// Not connected: a wildcard means nothing to NextServer, nothing is
+	// Not connected: a wildcard means nothing to WISP, nothing is
 	// checked and Check again is not offered.
 	w.dns.records["*.s9.example.test"] = "2222-docker-tunnel.cfargotunnel.com"
 	i := w.start("s9", ImportChoices{})

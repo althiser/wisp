@@ -6,8 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 // Any other mode talks to the real backend under /api. The mock is only
 // imported behind `__MOCK__`, so production builds contain none of it.
 export default defineConfig(({ mode }) => {
-  const mock = mode === "mock" || process.env.NEXTSERVER_MOCK === "1";
-  const backend = process.env.NEXTSERVER_API ?? "http://127.0.0.1:7080";
+  const mock = mode === "mock" || process.env.WISP_MOCK === "1";
+  const backend = process.env.WISP_API ?? "http://127.0.0.1:7080";
   return {
     plugins: [react(), tailwindcss()],
     define: { __MOCK__: JSON.stringify(mock) },

@@ -5,7 +5,7 @@
   fixture app return, so they can run without Docker:
 
     . scripts\docker-p4-checks.ps1
-    $plan = (Get-Content -Raw scripts\fixtures\nextserver-p4\plan.sample.json | ConvertFrom-Json).plan
+    $plan = (Get-Content -Raw scripts\fixtures\wisp-p4\plan.sample.json | ConvertFrom-Json).plan
     Test-P4Plan $plan            # no output: the plan is what the fixture should give
 
   plan.sample.json is the plan the scanner (internal\dockerimport) makes
@@ -16,25 +16,25 @@
   Windows PowerShell 5.1 and PowerShell 7.
 #>
 
-# What the fixture is (scripts\fixtures\nextserver-p4\compose.yaml).
+# What the fixture is (scripts\fixtures\wisp-p4\compose.yaml).
 function Get-P4Fixture {
     @{
-        Project  = 'nextserver-p4'
+        Project  = 'wisp-p4'
         Port     = 18190
         Url      = 'http://127.0.0.1:18190'
-        Domain   = 'p4.nextserver.test'
-        Volume   = 'nextserver-p4_uploads'
-        Label    = 'nextserver.p4.fixture'
+        Domain   = 'p4.wisp.test'
+        Volume   = 'wisp-p4_uploads'
+        Label    = 'wisp.p4.fixture'
         DbUser   = 'shop'
         DbName   = 'shop'
         DbPassword = 'p4-fixture-db-password' # the fixture's own; protects nothing
         # container -> expected state and restart policy before the step
         Containers = [ordered]@{
-            'nextserver-p4-web-1'     = @{ Role = 'web'; State = 'running'; Restart = 'unless-stopped' }
-            'nextserver-p4-worker-1'  = @{ Role = 'background'; State = 'running'; Restart = 'unless-stopped' }
-            'nextserver-p4-migrate-1' = @{ Role = 'release'; State = 'exited'; Restart = 'no' }
-            'nextserver-p4-db-1'      = @{ Role = 'database'; State = 'running'; Restart = 'unless-stopped' }
-            'nextserver-p4-redis-1'   = @{ Role = 'redis'; State = 'running'; Restart = 'always' }
+            'wisp-p4-web-1'     = @{ Role = 'web'; State = 'running'; Restart = 'unless-stopped' }
+            'wisp-p4-worker-1'  = @{ Role = 'background'; State = 'running'; Restart = 'unless-stopped' }
+            'wisp-p4-migrate-1' = @{ Role = 'release'; State = 'exited'; Restart = 'no' }
+            'wisp-p4-db-1'      = @{ Role = 'database'; State = 'running'; Restart = 'unless-stopped' }
+            'wisp-p4-redis-1'   = @{ Role = 'redis'; State = 'running'; Restart = 'always' }
         }
     }
 }
@@ -63,7 +63,7 @@ function Test-P4Plan($Plan) {
     # Source: the build folder, a Git clone whose remote is not on GitHub.
     $s = $Plan.source
     if ($s.kind -ne 'folder' -or $s.from -ne 'build_folder') { $p.Add("source is kind '$($s.kind)' from '$($s.from)', want folder from build_folder") }
-    if ("$($s.path)" -notlike '*\nextserver-p4\app') { $p.Add("source path is '$($s.path)', want the fixture's app folder") }
+    if ("$($s.path)" -notlike '*\wisp-p4\app') { $p.Add("source path is '$($s.path)', want the fixture's app folder") }
     if ("$($s.reason)" -notmatch 'not on GitHub') { $p.Add("source reason '$($s.reason)' does not say the remote is not on GitHub") }
     if (@($Plan.missing).Count -ne 0) { $p.Add("missing is '$(@($Plan.missing) -join ', ')', want nothing") }
 
@@ -81,7 +81,7 @@ function Test-P4Plan($Plan) {
     $w = $Plan.web
     if ($null -eq $w) { $p.Add('no web service') }
     else {
-        if ($w.service -ne 'web' -or $w.container -ne 'nextserver-p4-web-1') { $p.Add("web is $($w.service) ($($w.container)), want web (nextserver-p4-web-1)") }
+        if ($w.service -ne 'web' -or $w.container -ne 'wisp-p4-web-1') { $p.Add("web is $($w.service) ($($w.container)), want web (wisp-p4-web-1)") }
         if ($w.restartPolicy -ne 'unless-stopped') { $p.Add("web restart policy '$($w.restartPolicy)', want unless-stopped") }
         if (-not (@($w.ports) | Where-Object { $_ -like "*:$($f.Port)->3000/tcp" })) { $p.Add("web ports '$(@($w.ports) -join ', ')' do not publish $($f.Port)->3000") }
         if ($w.command -ne 'node server.js') { $p.Add("web command '$($w.command)', want 'node server.js'") }
@@ -139,8 +139,8 @@ function Test-P4Plan($Plan) {
     $db = $Plan.database
     if ($null -eq $db) { $p.Add('no database') }
     else {
-        if ($db.container -ne 'nextserver-p4-db-1' -or $db.name -ne $f.DbName -or $db.user -ne $f.DbUser -or $db.setting -ne 'DATABASE_URL' -or $db.host -ne 'db') {
-            $p.Add("database is $($db.container) db '$($db.name)' user '$($db.user)' from $($db.setting) host '$($db.host)', want nextserver-p4-db-1 db shop user shop from DATABASE_URL host db")
+        if ($db.container -ne 'wisp-p4-db-1' -or $db.name -ne $f.DbName -or $db.user -ne $f.DbUser -or $db.setting -ne 'DATABASE_URL' -or $db.host -ne 'db') {
+            $p.Add("database is $($db.container) db '$($db.name)' user '$($db.user)' from $($db.setting) host '$($db.host)', want wisp-p4-db-1 db shop user shop from DATABASE_URL host db")
         }
         if ($db.verdict -ne 'ok') { $p.Add("database verdict '$($db.verdict)': $($db.reason)") }
         if ($db.serverMajor -ne 16) { $p.Add("database server major $($db.serverMajor) ('$($db.serverVersion)'), want 16") }
@@ -155,7 +155,7 @@ function Test-P4Plan($Plan) {
     $rd = $Plan.redis
     if ($null -eq $rd) { $p.Add('no redis') }
     else {
-        if ($rd.container -ne 'nextserver-p4-redis-1') { $p.Add("redis container $($rd.container)") }
+        if ($rd.container -ne 'wisp-p4-redis-1') { $p.Add("redis container $($rd.container)") }
         if (@($rd.settings) -notcontains 'REDIS_URL') { $p.Add("redis settings '$(@($rd.settings) -join ', ')' lack REDIS_URL") }
         if ($rd.shared) { $p.Add('redis is marked shared') }
     }
@@ -192,13 +192,13 @@ function Test-P4Plan($Plan) {
     return $p.ToArray()
 }
 
-# Compares the fixture app's /data from Docker and from the NextServer
+# Compares the fixture app's /data from Docker and from the WISP
 # site: the same rows and checksums, the same uploads (files, digest, the
 # manifest token migrate wrote once), Redis answering on both, pgcrypto
-# working in NextServer's database. Returns the problems.
+# working in WISP's database. Returns the problems.
 function Compare-P4Data($Docker, $Ns) {
     $p = New-Object System.Collections.Generic.List[string]
-    foreach ($side in @(@{ Name = 'Docker'; D = $Docker; Platform = 'linux' }, @{ Name = 'NextServer'; D = $Ns; Platform = 'win32' })) {
+    foreach ($side in @(@{ Name = 'Docker'; D = $Docker; Platform = 'linux' }, @{ Name = 'WISP'; D = $Ns; Platform = 'win32' })) {
         $d = $side.D
         if ($null -eq $d) { $p.Add("$($side.Name): no /data answer"); continue }
         if (-not $d.db.ok) { $p.Add("$($side.Name): database not readable: $($d.db.error)") }
@@ -209,10 +209,10 @@ function Compare-P4Data($Docker, $Ns) {
     }
     if ($null -eq $Docker -or $null -eq $Ns) { return $p.ToArray() }
     foreach ($k in 'items', 'notes', 'itemsMd5', 'notesMd5', 'latestNote') {
-        if ("$($Docker.db.$k)" -ne "$($Ns.db.$k)") { $p.Add("db.$k differs: Docker '$($Docker.db.$k)', NextServer '$($Ns.db.$k)'") }
+        if ("$($Docker.db.$k)" -ne "$($Ns.db.$k)") { $p.Add("db.$k differs: Docker '$($Docker.db.$k)', WISP '$($Ns.db.$k)'") }
     }
     foreach ($k in 'files', 'digest', 'hello', 'manifestToken') {
-        if ("$($Docker.uploads.$k)" -ne "$($Ns.uploads.$k)") { $p.Add("uploads.$k differs: Docker '$($Docker.uploads.$k)', NextServer '$($Ns.uploads.$k)'") }
+        if ("$($Docker.uploads.$k)" -ne "$($Ns.uploads.$k)") { $p.Add("uploads.$k differs: Docker '$($Docker.uploads.$k)', WISP '$($Ns.uploads.$k)'") }
     }
     if ($p.Count -eq 0 -and ("$($Docker.uploads.names)" -ne "$($Ns.uploads.names)")) { $p.Add('the upload file names differ') }
     return $p.ToArray()
@@ -227,7 +227,7 @@ function Format-P4Data($D) {
         "$($D.uploads.digest)".Substring(0, [Math]::Min(8, "$($D.uploads.digest)".Length)), $D.worker.platform, $D.worker.ageSeconds)
 }
 
-# The commands NextServer runs in the database container (internal\docker\
+# The commands WISP runs in the database container (internal\docker\
 # command.go), with what the plan and the import say about each. The
 # product runs them through the engine's exec API; this reports which one
 # failed, if any, from the plan's database check (postgres --version and

@@ -56,10 +56,10 @@ func windowsDirOr() string {
 	return d
 }
 
-// ProposedInstallRoot is the default install root: \NextServer on the
-// system drive (C:\NextServer).
+// ProposedInstallRoot is the default install root: \WISP on the
+// system drive (C:\WISP).
 func ProposedInstallRoot() string {
-	return filepath.VolumeName(windowsDirOr()) + `\NextServer`
+	return filepath.VolumeName(windowsDirOr()) + `\WISP`
 }
 
 // CheckInstallRoot refuses unsuitable install roots with a one-sentence

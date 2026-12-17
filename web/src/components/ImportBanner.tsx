@@ -31,7 +31,7 @@ function useDeployIf(site: string, id: string | null) {
 }
 
 /**
- * The site page's import banner while NextServer keeps the site's import:
+ * The site page's import banner while WISP keeps the site's import:
  * where it stands, the reason once when it stopped, and one link to where
  * the detail is (SPEC section 25). The steps and the actions sit in a card
  * on the site's Overview; only Switched over keeps its actions here. On the
@@ -108,7 +108,7 @@ export function ImportBanner({ site }: { site: Site }) {
       break;
     case "switched":
       title = `Switched over from ${from}.`;
-      line = iis ? "NextServer serves this site now; its IIS site and PM2 app are stopped." : "NextServer serves this site now; its Docker containers are stopped.";
+      line = iis ? "WISP serves this site now; its IIS site and PM2 app are stopped." : "WISP serves this site now; its Docker containers are stopped.";
       break;
     default:
       title = `Import from ${from}`;
@@ -122,7 +122,7 @@ export function ImportBanner({ site }: { site: Site }) {
   const failed = checks.filter((c) => !c.ok);
   const warning = switched && failed.length > 0;
   if (warning) {
-    title = failed.length === 1 ? `Switched over, but ${failed[0]!.hostname} doesn't reach NextServer.` : "Switched over, but some domains don't reach NextServer.";
+    title = failed.length === 1 ? `Switched over, but ${failed[0]!.hostname} doesn't reach WISP.` : "Switched over, but some domains don't reach WISP.";
     line = `Visitors may get an error page. Check again in a minute, or Switch back to ${from}.`;
   }
   // The propagation tip (SPEC section 16) after a switch that moved a name through Cloudflare.
@@ -179,7 +179,7 @@ export function ImportBanner({ site }: { site: Site }) {
           <ul className="flex flex-col gap-1">
             {failed.map((c) => (
               <li key={c.hostname} className="rounded-control border border-bad-line bg-surface px-3 py-2 text-[14px]">
-                <span className="font-medium text-text">{c.hostname}</span>: {c.message ?? "It didn't reach NextServer."}
+                <span className="font-medium text-text">{c.hostname}</span>: {c.message ?? "It didn't reach WISP."}
                 {c.details && <span className="block text-[12.5px] text-muted">{c.details}</span>}
               </li>
             ))}
@@ -222,12 +222,12 @@ export function ImportBanner({ site }: { site: Site }) {
           {repointed.map((d) =>
             d.wildcard ? (
               <li key={d.hostname}>
-                <span className="font-medium text-text">{d.hostname}</span> has its own record on NextServer's tunnel now; before, only{" "}
+                <span className="font-medium text-text">{d.hostname}</span> has its own record on WISP's tunnel now; before, only{" "}
                 <span className="font-mono text-[12.5px]">{d.wildcard}</span> covered it. Switch back removes that record and leaves the wildcard as it is.
               </li>
             ) : (
               <li key={d.hostname}>
-                <span className="font-medium text-text">{d.hostname}</span> now points at NextServer's tunnel in Cloudflare.
+                <span className="font-medium text-text">{d.hostname}</span> now points at WISP's tunnel in Cloudflare.
               </li>
             ),
           )}

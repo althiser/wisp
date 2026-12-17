@@ -88,7 +88,7 @@ export function SiteLabelDialog({
 
         <Field
           label="Display name"
-          hint={`Shown across NextServer. The internal site ID (${site.name}) and ${site.name}.localhost stay unchanged.`}
+          hint={`Shown across WISP. The internal site ID (${site.name}) and ${site.name}.localhost stay unchanged.`}
         >
           {(p) => (
             <Input

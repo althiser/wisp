@@ -1,0 +1,138 @@
+# Phase 4 acceptance fixture: compose project "wisp-p4", brought up by
+# fixture-up.ps1 and removed by fixture-down.ps1. scripts\test-service.ps1
+# step "docker" imports it into WISP and switches over and back.
+#
+# What each part is there to prove (SPEC section 14):
+#   web      the site: a plain Node app built from ./app, a Git clone made by
+#            fixture-up.ps1. Publishes 18190, has a Traefik domain, mounts the
+#            uploads volume (UPLOADS_DIR points into it), and gives the
+#            database both as DATABASE_URL and as split DB_* settings.
+#   worker   same build folder, its own command -> a background process. Sets
+#            WORKER_INTERVAL_MS, which the web service doesn't -> "needs
+#            attention". Connects with the DB_* settings only.
+#   migrate  same build folder, restart "no", exits after creating and seeding
+#            tables and the uploads -> the release command.
+#   db       postgres:16 with pgcrypto and 50,000 seeded rows (db/init.sql).
+#   redis    redis:7-alpine, restart "always" (the one Switch over must change
+#            and Switch back restore; the rest are unless-stopped).
+#
+# The settings are written out in full for each service (no YAML anchors), so
+# nothing depends on how a reader handles merge keys. The passwords are the
+# fixture's own and protect nothing. Everything carries the label
+# wisp.p4.fixture=true; the test step refuses to stop any container
+# without it.
+name: wisp-p4
+
+services:
+  web:
+    build: ./app
+    ports:
+      - "18190:3000"
+    environment:
+      NODE_ENV: production          # same as the image -> dropped
+      PORT: "3000"                  # same as the image -> dropped
+      DATABASE_URL: postgres://shop:p4-fixture-db-password@db:5432/shop
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: shop
+      DB_PASSWORD: p4-fixture-db-password
+      DB_NAME: shop
+      REDIS_URL: redis://redis:6379
+      UPLOADS_DIR: /app/uploads
+      SESSION_SECRET: p4-fixture-not-a-real-secret
+      PUBLIC_SITE_NAME: WISP P4 fixture
+    labels:
+      wisp.p4.fixture: "true"
+      traefik.enable: "true"
+      traefik.http.routers.p4.rule: Host(`p4.wisp.test`)
+      traefik.http.services.p4.loadbalancer.server.port: "3000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  worker:
+    build: ./app
+    command: ["node", "worker.js"]
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: postgres://shop:p4-fixture-db-password@db:5432/shop
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: shop
+      DB_PASSWORD: p4-fixture-db-password
+      DB_NAME: shop
+      REDIS_URL: redis://redis:6379
+      UPLOADS_DIR: /app/uploads
+      SESSION_SECRET: p4-fixture-not-a-real-secret
+      PUBLIC_SITE_NAME: WISP P4 fixture
+      WORKER_INTERVAL_MS: "2000"    # only the worker sets it -> needs attention
+    labels:
+      wisp.p4.fixture: "true"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  migrate:
+    build: ./app
+    command: ["node", "migrate.js"]
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: postgres://shop:p4-fixture-db-password@db:5432/shop
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: shop
+      DB_PASSWORD: p4-fixture-db-password
+      DB_NAME: shop
+      REDIS_URL: redis://redis:6379
+      UPLOADS_DIR: /app/uploads
+      SESSION_SECRET: p4-fixture-not-a-real-secret
+      PUBLIC_SITE_NAME: WISP P4 fixture
+    labels:
+      wisp.p4.fixture: "true"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: p4-fixture-db-password
+      POSTGRES_DB: shop
+    labels:
+      wisp.p4.fixture: "true"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # Over TCP: during first-start seeding the image runs a socket-only server.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U shop -d shop"]
+      interval: 2s
+      timeout: 5s
+      retries: 90
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    labels:
+      wisp.p4.fixture: "true"
+    restart: always
+
+volumes:
+  pgdata:
+    labels:
+      wisp.p4.fixture: "true"
+  uploads:
+    labels:
+      wisp.p4.fixture: "true"

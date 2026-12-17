@@ -6,11 +6,11 @@ import (
 	"errors"
 	"net/http"
 
-	"nextserver/internal/api"
-	"nextserver/internal/deploy"
-	"nextserver/internal/engine"
-	"nextserver/internal/logs"
-	"nextserver/internal/requirements"
+	"wisp/internal/api"
+	"wisp/internal/deploy"
+	"wisp/internal/engine"
+	"wisp/internal/logs"
+	"wisp/internal/requirements"
 )
 
 // Conversions between the engine's types and the API's. The JSON shapes
@@ -360,7 +360,7 @@ func downloadsOut(ds []engine.Download) []api.Download {
 	return out
 }
 
-// Log streams on disk are "out", "err" and "sys" (NextServer's own
+// Log streams on disk are "out", "err" and "sys" (WISP's own
 // lines); the API calls the last one "system". Anything unrecognised (a
 // line not in the log format) is shown as output.
 func streamOut(s string) string {

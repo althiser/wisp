@@ -234,8 +234,8 @@ export function crashLog(): LogLine[] {
     lines.push(out("> api@2.3.0 start", t + 1100));
     lines.push(out("Connecting to database…", t + 900));
     lines.push(err("Error: DATABASE_URL is not set", t + 400));
-    lines.push(err("    at loadConfig (C:\\NextServer\\sites\\api\\releases\\4f1a9c2\\src\\config.js:14:11)", t + 400));
-    lines.push(err("    at Object.<anonymous> (C:\\NextServer\\sites\\api\\releases\\4f1a9c2\\server.js:3:16)", t + 400));
+    lines.push(err("    at loadConfig (C:\\WISP\\sites\\api\\releases\\4f1a9c2\\src\\config.js:14:11)", t + 400));
+    lines.push(err("    at Object.<anonymous> (C:\\WISP\\sites\\api\\releases\\4f1a9c2\\server.js:3:16)", t + 400));
     lines.push(sys(i > 1 ? `Exited with code 1. Restarting in ${2 ** (6 - i)} seconds.` : "Exited with code 1. Crashed 5 times in 2 minutes, so it won't be restarted.", t + 300));
   }
   return lines;

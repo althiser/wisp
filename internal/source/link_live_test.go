@@ -16,11 +16,11 @@ import (
 // source files) three times: cold, unchanged, and with 5 source files and 3
 // images changed, and logs time, files copied and linked, and bytes
 // written. The unchanged copy is also timed with every file copied, as
-// before linking. Opt-in with NEXTSERVER_LIVE_TESTS=1 (about 300 MB in a
+// before linking. Opt-in with WISP_LIVE_TESTS=1 (about 300 MB in a
 // temporary folder, removed afterwards).
 func TestLiveRepeatCopyBenchmark(t *testing.T) {
-	if os.Getenv("NEXTSERVER_LIVE_TESTS") != "1" {
-		t.Skip("set NEXTSERVER_LIVE_TESTS=1 to copy a generated 300 MB tree")
+	if os.Getenv("WISP_LIVE_TESTS") != "1" {
+		t.Skip("set WISP_LIVE_TESTS=1 to copy a generated 300 MB tree")
 	}
 	src, root := t.TempDir(), t.TempDir()
 	rng := rand.New(rand.NewPCG(1, 2))

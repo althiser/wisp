@@ -7,9 +7,9 @@ import (
 	"errors"
 	"net/http"
 
-	"nextserver/internal/api"
-	"nextserver/internal/engine"
-	"nextserver/internal/postgres"
+	"wisp/internal/api"
+	"wisp/internal/engine"
+	"wisp/internal/postgres"
 )
 
 // siteEnv gives the PostgreSQL manager the engine's variable store: a

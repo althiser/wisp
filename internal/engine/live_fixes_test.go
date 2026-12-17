@@ -15,13 +15,13 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/secrets"
-	"nextserver/internal/shim"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
-	"nextserver/internal/tools"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/secrets"
+	"wisp/internal/shim"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
+	"wisp/internal/tools"
 )
 
 // liveEngine starts an engine with the real Direct runner in
@@ -162,7 +162,7 @@ func TestLiveCreateReactApp(t *testing.T) {
 	}
 	t.Logf("inspect: static, build %q, output %q, node %s (%s)", *ins.BuildCommand, *ins.OutputDir, *ins.NodeVersion, *ins.NodeVersionFrom)
 	_, dep, err := le.e.CreateSite(ctx, CreateSiteRequest{Name: "cra", Source: SourceInput{Kind: "folder", Path: src},
-		Env: map[string]string{"REACT_APP_GREETING": "from NextServer"}})
+		Env: map[string]string{"REACT_APP_GREETING": "from WISP"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,8 +193,8 @@ func TestLiveCreateReactApp(t *testing.T) {
 		t.Fatalf("no main bundle in %.500q", body)
 	}
 	code, bundle := le.get("cra", js)
-	if code != 200 || !strings.Contains(bundle, "CRA fixture OK") || !strings.Contains(bundle, "from NextServer") {
-		t.Fatalf("bundle %s: %d (variable baked in: %v)", js, code, strings.Contains(bundle, "from NextServer"))
+	if code != 200 || !strings.Contains(bundle, "CRA fixture OK") || !strings.Contains(bundle, "from WISP") {
+		t.Fatalf("bundle %s: %d (variable baked in: %v)", js, code, strings.Contains(bundle, "from WISP"))
 	}
 	// Second deploy: the setting is used from the start.
 	_, dep2, err := le.e.DeploySite(ctx, "cra")

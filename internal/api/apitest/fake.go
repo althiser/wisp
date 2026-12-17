@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 // Options tune the fake's timing. Zero values take the defaults.
@@ -122,7 +122,7 @@ func New(opts Options) *Fake {
 		deploySubs: map[int]deploySub{},
 		stop:       make(chan struct{}),
 		dbs:        map[string]*fdb{},
-		pg:         api.Postgres{State: "off", Defaults: api.PostgresDefaults{DataDir: `C:\NextServer\pgdata`, Port: 5433}},
+		pg:         api.Postgres{State: "off", Defaults: api.PostgresDefaults{DataDir: `C:\WISP\pgdata`, Port: 5433}},
 	}
 	if !opts.NoSeed {
 		f.seed()
@@ -792,10 +792,10 @@ func inspect(src api.SourceInput, rootDir *string) api.Inspection {
 			block("not_found", "That repo doesn't exist or isn't public.")
 		}
 	case strings.Contains(hint, "submodule"):
-		block("submodules", "This repo uses Git submodules, which NextServer can't fetch.")
+		block("submodules", "This repo uses Git submodules, which WISP can't fetch.")
 	case strings.Contains(hint, "yarn"):
 		out.Type = nil
-		block("yarn_not_supported", "This project uses Yarn. NextServer supports pnpm and npm.")
+		block("yarn_not_supported", "This project uses Yarn. WISP supports pnpm and npm.")
 	}
 	return out
 }
@@ -832,7 +832,7 @@ func (f *Fake) SiteStorage(ctx context.Context, name string) (api.Storage, error
 	if _, err := f.site(name); err != nil {
 		return api.Storage{}, err
 	}
-	return api.Storage{Path: `C:\NextServer\sites\` + name + `\storage`, Complete: true}, nil
+	return api.Storage{Path: `C:\WISP\sites\` + name + `\storage`, Complete: true}, nil
 }
 
 // SetSiteLabel implements api.Backend.

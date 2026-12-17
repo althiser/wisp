@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-// A site backup file (nextserver-<site>-<UTC>.nsbackup) is a zip whose
+// A site backup file (wisp-<site>-<UTC>.nsbackup) is a zip whose
 // entries are stored, not compressed (the dump and the snapshot are already
 // compressed, the settings are encrypted):
 //
@@ -45,7 +45,7 @@ const (
 var AllParts = []string{PartDatabase, PartRedis, PartSettings, PartStorage, PartSite}
 
 const (
-	archiveFormat  = "nextserver-site-backup"
+	archiveFormat  = "wisp-site-backup"
 	archiveVersion = 1
 	manifestName   = "manifest.json"
 	storagePrefix  = "storage/"
@@ -65,7 +65,7 @@ var partEntry = map[string]string{
 type Manifest struct {
 	Format     string         `json:"format"`
 	Version    int            `json:"version"`
-	NextServer string         `json:"nextServerVersion"`
+	WISP string         `json:"wispVersion"`
 	Site       string         `json:"site"`
 	Kind       string         `json:"kind"`
 	CreatedAt  time.Time      `json:"createdAt"`
@@ -412,7 +412,7 @@ func openArchive(file string) (*archive, error) {
 	return a, nil
 }
 
-var errNewerFormat = errors.New("the backup was made by a newer NextServer")
+var errNewerFormat = errors.New("the backup was made by a newer WISP")
 
 func (a *archive) Close() error { return a.zr.Close() }
 

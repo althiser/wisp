@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/proc"
+	"wisp/internal/proc"
 )
 
 // removingLauncher is a ProcessLauncher that is also a SiteRemover.

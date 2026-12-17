@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
+	"wisp/internal/paths"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
 )
 
 // Postgres is what backups need from the database server (normally
@@ -61,7 +61,7 @@ type Sites interface {
 	// fails (with an *Error) while a deploy is queued or running.
 	BeginRestore(ctx context.Context, site string) (end func(), err error)
 	// Settings returns the site's variables, without the managed database's
-	// connection variable while it holds the value NextServer set.
+	// connection variable while it holds the value WISP set.
 	Settings(ctx context.Context, site string) (map[string]string, error)
 	// ApplySettings adds or replaces variables (as a settings change).
 	ApplySettings(ctx context.Context, site string, set map[string]string) error
@@ -89,7 +89,7 @@ type Options struct {
 	Postgres Postgres
 	Sites    Sites
 	Logger   *slog.Logger
-	// Version is NextServer's version; PostgresVersion and RedisVersion the
+	// Version is WISP's version; PostgresVersion and RedisVersion the
 	// pinned builds' (all recorded in manifests).
 	Version, PostgresVersion, RedisVersion string
 	// Network connects network destinations; nil means the Windows
@@ -193,10 +193,10 @@ func (m *Manager) now() time.Time { return m.o.Now() }
 const sitesSinceKey = "backups.sitesSince"
 
 // Start closes runs a previous process left unfinished and starts the
-// scheduler and the worker. A slot missed while NextServer was not running
+// scheduler and the worker. A slot missed while WISP was not running
 // is run once, now.
 func (m *Manager) Start(ctx context.Context) error {
-	if n, err := m.o.Store.FailUnfinishedBackupRuns(ctx, CodeInterrupted, "NextServer stopped during it."); err != nil {
+	if n, err := m.o.Store.FailUnfinishedBackupRuns(ctx, CodeInterrupted, "WISP stopped during it."); err != nil {
 		return err
 	} else if n > 0 {
 		m.log.Info("closed backups interrupted by a stop", "count", n)
@@ -416,7 +416,7 @@ func (m *Manager) enqueue(j *job) error {
 	m.mu.Lock()
 	if m.closed {
 		m.mu.Unlock()
-		return invalidState("NextServer is stopping.")
+		return invalidState("WISP is stopping.")
 	}
 	if m.active != nil && m.active.site == j.site {
 		m.mu.Unlock()

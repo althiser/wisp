@@ -20,7 +20,7 @@ import (
 
 // markerName is written into every installed tool folder last, before the
 // folder is renamed into place; a folder without it is never trusted.
-const markerName = ".nextserver-install.json"
+const markerName = ".wisp-install.json"
 
 type marker struct {
 	Tool        string    `json:"tool"`
@@ -140,7 +140,7 @@ func (m *Manager) get(ctx context.Context, url string, accept string) (*http.Res
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "NextServer")
+	req.Header.Set("User-Agent", "WISP")
 	if accept != "" {
 		req.Header.Set("Accept", accept)
 	}

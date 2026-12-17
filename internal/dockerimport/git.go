@@ -9,7 +9,7 @@ import (
 )
 
 // gitInfo is what the scan reads from a clone's files (no git.exe;
-// NextServer does not ship Git). Remote URLs are never kept: only the
+// WISP does not ship Git). Remote URLs are never kept: only the
 // GitHub owner/repo taken from them.
 type gitInfo struct {
 	Root      string // the folder holding .git

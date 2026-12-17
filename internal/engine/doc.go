@@ -1,4 +1,4 @@
-// Package engine is the single facade over NextServer's site runtime:
+// Package engine is the single facade over WISP's site runtime:
 // detection and source inspection (packages detect and source), the deploy
 // pipeline (deploy), process supervision (supervisor), the public proxy
 // (proxy), the state store and encrypted variables. The HTTP layer and cmd

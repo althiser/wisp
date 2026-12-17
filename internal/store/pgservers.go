@@ -8,7 +8,7 @@ import (
 
 // PGServer is one installed PostgreSQL major version (SPEC section 22).
 // The default server is the one earlier builds ran alone: it keeps the
-// NextServer-postgres service and the "postgres.superuser" setting.
+// WISP-postgres service and the "postgres.superuser" setting.
 type PGServer struct {
 	Major     int
 	Default   bool

@@ -1,13 +1,13 @@
-// Package svc manages NextServer's Windows services and the install-folder
+// Package svc manages WISP's Windows services and the install-folder
 // security that service mode relies on (SPEC section 3, spike S8).
 //
 // Two kinds of service exist:
 //
-//   - The control service "NextServer" ([ControlServiceName]): LocalSystem,
+//   - The control service "WISP" ([ControlServiceName]): LocalSystem,
 //     automatic start (not delayed), restart-on-failure recovery with backoff
 //     (5 s, 30 s, 2 min, reset after a day, also for failure exits).
 //     [InstallControl] (creates or updates), [StartControl], [StopControl],
-//     [ControlStatus], [Uninstall] (all NextServer services, data untouched).
+//     [ControlStatus], [Uninstall] (all WISP services, data untouched).
 //     [Run] wraps a [RunFunc] as the service body: StartPending, Running
 //     (Stop and Shutdown accepted), then StopPending with rising checkpoints
 //     until the function returns. A failure on its own becomes
@@ -42,7 +42,7 @@
 // [CheckInstallRoot] refuses an install folder under a user profile, the
 // Windows folder or a temp folder, a drive root, a network path or a
 // non-fixed disk, with a one-sentence reason; [ProposedInstallRoot] is
-// C:\NextServer.
+// C:\WISP.
 //
 // [ProfileCleaner] removes the Windows profile Windows creates for each site
 // account once the site is deleted. [ProfileCleaner.Remove] only records the
@@ -51,8 +51,8 @@
 // hives on a sharing violation) and retries failures with backoff.
 //
 // Windows often keeps a profile folder until it restarts. [FindLeftovers]
-// scans %SystemRoot%\ServiceProfiles for real NextServer-site-* folders and
-// the one NextServer-postgres folder (no junctions, nothing special to
+// scans %SystemRoot%\ServiceProfiles for real WISP-site-* folders and
+// the one WISP-postgres folder (no junctions, nothing special to
 // cmd.exe in the name) whose service no longer exists, with the ProfileList
 // entry that points at each.
 // [SiteLauncher.Sweep], run once in the background at every service start,
@@ -73,7 +73,7 @@
 // the caller deletes next), then [ProfileCleaner.Remove].
 //
 // The managed PostgreSQL server runs in one more worker service,
-// [PostgresServiceName] ("NextServer-postgres", "<exe> worker --postgres",
+// [PostgresServiceName] ("WISP-postgres", "<exe> worker --postgres",
 // account [PostgresAccount]), because postgres.exe refuses administrator
 // rights: [EnsurePostgresWorker], [StartPostgresWorker],
 // [StopPostgresWorker], [DeletePostgresWorker], [PostgresWorkerStatus];
@@ -86,7 +86,7 @@
 // the service is gone.
 //
 // The Cloudflare Tunnel client runs the same way in [TunnelServiceName]
-// ("NextServer-tunnel", "<exe> worker --tunnel", account [TunnelAccount]),
+// ("WISP-tunnel", "<exe> worker --tunnel", account [TunnelAccount]),
 // because it needs only outbound network access and its own files:
 // [EnsureTunnelWorker], [StartTunnelWorker], [StopTunnelWorker],
 // [DeleteTunnelWorker], [TunnelWorkerStatus]; [TunnelLauncher] is its
@@ -95,7 +95,7 @@
 // uninstall. Its profile folder is a leftover by its exact name.
 //
 // [SaveInstallInfo] / [LoadInstallInfo] / [DeleteInstallInfo] keep the
-// install folder and admin address in HKLM\SOFTWARE\NextServer, readable by
+// install folder and admin address in HKLM\SOFTWARE\WISP, readable by
 // every user; [InstalledRoot] reads the root from the registered service.
 //
 // Every function that changes services needs an elevated or SYSTEM caller

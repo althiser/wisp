@@ -22,14 +22,14 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/proc"
-	"nextserver/internal/testhelper"
-	"nextserver/internal/winjob"
+	"wisp/internal/proc"
+	"wisp/internal/testhelper"
+	"wisp/internal/winjob"
 )
 
 // modeEnv selects one of this package's own helper modes (on top of
 // testhelper's): the test binary is also the worker and the site process.
-const modeEnv = "NEXTSERVER_WORKER_TEST_MODE"
+const modeEnv = "WISP_WORKER_TEST_MODE"
 
 func TestMain(m *testing.M) {
 	if len(os.Args) > 1 && os.Args[1] == "worker" {
@@ -48,7 +48,7 @@ func workerMain(args []string) int {
 		return 2
 	}
 	level := slog.LevelWarn
-	if os.Getenv("NEXTSERVER_WORKER_TEST_DEBUG") != "" {
+	if os.Getenv("WISP_WORKER_TEST_DEBUG") != "" {
 		level = slog.LevelDebug
 	}
 	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}))
@@ -377,7 +377,7 @@ func TestPipeSecurity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	name := `\\.\pipe\nextserver-worker-test-` + strconv.Itoa(os.Getpid())
+	name := `\\.\pipe\wisp-worker-test-` + strconv.Itoa(os.Getpid())
 	srv, err := listenPipe(name, me)
 	if err != nil {
 		t.Fatal(err)

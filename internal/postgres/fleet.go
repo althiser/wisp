@@ -13,12 +13,12 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/proxy"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/proxy"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
-// Manager runs NextServer's PostgreSQL servers (one per installed major
+// Manager runs WISP's PostgreSQL servers (one per installed major
 // version; SPEC sections 9 and 22) and the sites' databases on them. The
 // default server is the one earlier builds ran alone; the methods without
 // a version (Status, Enable, Disable, Restart, Move) act on it, so
@@ -273,7 +273,7 @@ func (f *Manager) addServer(major int) (*server, error) {
 }
 
 // Close stops every server (they stay enabled and start again with
-// NextServer); the default one last.
+// WISP); the default one last.
 func (f *Manager) Close() error {
 	f.mu.Lock()
 	f.closed = true
@@ -330,10 +330,10 @@ func (f *Manager) AvailableExtensionsOn(major int) []string {
 // ServerInfo is one server as the Databases page shows it.
 type ServerInfo struct {
 	Status
-	DiskBytes   int64  // data folder size, -1 until measured
-	MemoryBytes int64  // working set of the server's processes, -1 when not running
-	Connections int    // open connections, -1 until measured
-	Databases   int    // NextServer databases on it
+	DiskBytes   int64 // data folder size, -1 until measured
+	MemoryBytes int64 // working set of the server's processes, -1 when not running
+	Connections int   // open connections, -1 until measured
+	Databases   int   // WISP databases on it
 	Packs       []string
 }
 
@@ -407,7 +407,7 @@ func (f *Manager) InstallServer(ctx context.Context, major, port int) (Status, e
 	f.opMu.Lock()
 	defer f.opMu.Unlock()
 	if _, ok := tools.PostgresBuildFor(major); !ok {
-		return Status{}, fieldError("major", fmt.Sprintf("NextServer doesn't offer PostgreSQL %d.", major))
+		return Status{}, fieldError("major", fmt.Sprintf("WISP doesn't offer PostgreSQL %d.", major))
 	}
 	if _, ok := f.get(major); ok {
 		return Status{}, invalidState(fmt.Sprintf("PostgreSQL %d is already installed.", major))
@@ -641,7 +641,7 @@ type OldDatabaseInfo struct {
 	MovedAt time.Time
 }
 
-// Databases lists every NextServer database (with its server and packs)
+// Databases lists every WISP database (with its server and packs)
 // and the old copies kept after moves.
 func (f *Manager) Databases(ctx context.Context) ([]DatabaseInfo, []OldDatabaseInfo, error) {
 	dbs, err := f.o.Store.ListDatabases(ctx)
@@ -689,7 +689,7 @@ func (f *Manager) newestBuild() (tools.Postgres, bool) {
 func (f *Manager) dbByName(ctx context.Context, db string) (store.Database, *server, error) {
 	d, err := f.o.Store.GetDatabase(ctx, db)
 	if errors.Is(err, store.ErrNotFound) {
-		// Not a NextServer database (an import's target is always one; a
+		// Not a WISP database (an import's target is always one; a
 		// test may dump any): the default server.
 		return store.Database{Name: db}, f.def(), nil
 	}

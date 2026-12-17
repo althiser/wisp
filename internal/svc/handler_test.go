@@ -59,7 +59,7 @@ func TestHandlerStartStop(t *testing.T) {
 		<-ctx.Done()
 		return ctx.Err()
 	}}
-	req, status, res := runHandler(t, h, []string{"NextServer-site-blog", "--pipe", `\\.\pipe\x`})
+	req, status, res := runHandler(t, h, []string{"WISP-site-blog", "--pipe", `\\.\pipe\x`})
 	if s := nextStatus(t, status); s.State != wsvc.StartPending || s.WaitHint == 0 {
 		t.Errorf("first status %+v", s)
 	}
@@ -99,7 +99,7 @@ func TestHandlerFailureRestarts(t *testing.T) {
 
 func TestHandlerCleanExitAndPanic(t *testing.T) {
 	h := &handler{fn: func(ctx context.Context, args []string) error { return nil }}
-	_, _, res := runHandler(t, h, []string{"NextServer"})
+	_, _, res := runHandler(t, h, []string{"WISP"})
 	if r := result(t, res); r.specific || r.code != 0 {
 		t.Errorf("clean exit %+v", r)
 	}

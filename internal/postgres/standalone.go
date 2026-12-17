@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"strings"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 // ConnInfo holds the parameters needed to open a direct PostgreSQL
@@ -66,7 +66,7 @@ func (f *Manager) DatabaseConn(ctx context.Context, major int, dbName string, as
 		}, nil
 	}
 	if !hasRec || f.majorOf(rec) != srv.major {
-		return ConnInfo{}, invalidState("NextServer doesn't have a saved login for this database. Turn on \"Run as administrator\" to open it.")
+		return ConnInfo{}, invalidState("WISP doesn't have a saved login for this database. Turn on \"Run as administrator\" to open it.")
 	}
 	pw, err := f.o.Secrets.Open(rec.Password, dbAAD(rec.Name))
 	if err != nil {

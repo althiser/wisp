@@ -11,8 +11,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"nextserver/internal/proc"
-	"nextserver/internal/store"
+	"wisp/internal/proc"
+	"wisp/internal/store"
 )
 
 // migrateFiles is a Next.js app with db:migrate and db:fixed scripts.

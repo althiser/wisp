@@ -18,24 +18,24 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/auth"
-	"nextserver/internal/backup"
-	"nextserver/internal/docker"
-	"nextserver/internal/engine"
-	"nextserver/internal/github"
-	"nextserver/internal/https"
-	"nextserver/internal/logs"
-	"nextserver/internal/paths"
-	"nextserver/internal/pgbrowser"
-	"nextserver/internal/postgres"
-	"nextserver/internal/proc"
-	"nextserver/internal/secrets"
-	"nextserver/internal/shim"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
-	"nextserver/internal/tunnel"
-	"nextserver/internal/updater"
+	"wisp/internal/api"
+	"wisp/internal/auth"
+	"wisp/internal/backup"
+	"wisp/internal/docker"
+	"wisp/internal/engine"
+	"wisp/internal/github"
+	"wisp/internal/https"
+	"wisp/internal/logs"
+	"wisp/internal/paths"
+	"wisp/internal/pgbrowser"
+	"wisp/internal/postgres"
+	"wisp/internal/proc"
+	"wisp/internal/secrets"
+	"wisp/internal/shim"
+	"wisp/internal/store"
+	"wisp/internal/tools"
+	"wisp/internal/tunnel"
+	"wisp/internal/updater"
 )
 
 // Defaults.
@@ -53,7 +53,7 @@ const (
 
 // Config configures the application. Only Root is required.
 type Config struct {
-	// Root is the NextServer folder (absolute; see paths.ResolveRoot).
+	// Root is the WISP folder (absolute; see paths.ResolveRoot).
 	Root string
 	// AdminAddr is the admin listener "host:port". Empty means 127.0.0.1
 	// on the saved admin port (default 7080). A non-loopback host needs
@@ -113,7 +113,7 @@ type Runtime struct {
 	// account, through proc.Direct.
 	Postgres *postgres.Host
 	// PostgresFor, if set, returns how the server of another PostgreSQL
-	// major version runs (service mode: NextServer-postgres-<major>). nil:
+	// major version runs (service mode: WISP-postgres-<major>). nil:
 	// like Postgres.
 	PostgresFor func(major int) (postgres.Host, error)
 	// Tunnel, if set, is how the Cloudflare Tunnel client runs (service
@@ -145,7 +145,7 @@ func (e *PortError) Error() string {
 
 func (e *PortError) Unwrap() error { return e.Err }
 
-// App is one NextServer application instance. Create it with New and call
+// App is one WISP application instance. Create it with New and call
 // Run once.
 type App struct {
 	cfg Config
@@ -450,7 +450,7 @@ func (a *App) Run(ctx context.Context) (err error) {
 	adminOpen = false
 	a.serve(ln)
 
-	if _, err := st.AddEvent(ctx, store.Event{Level: "info", Kind: "service.started", Message: "NextServer started (" + a.cfg.Mode + " mode)"}); err != nil {
+	if _, err := st.AddEvent(ctx, store.Event{Level: "info", Kind: "service.started", Message: "WISP started (" + a.cfg.Mode + " mode)"}); err != nil {
 		log.Warn("record start event", "err", err)
 	}
 	info := Info{AdminAddr: ln.Addr().String(), ProxyPort: eng.ProxyPort(), Proxy: eng.Proxy()}
@@ -490,7 +490,7 @@ func (a *App) Run(ctx context.Context) (err error) {
 	a.closeHTTPS()
 	a.closeEngine()
 	// 3. Store (deferred), after recording the stop.
-	if _, err := st.AddEvent(context.Background(), store.Event{Level: "info", Kind: "service.stopped", Message: "NextServer stopped"}); err != nil {
+	if _, err := st.AddEvent(context.Background(), store.Event{Level: "info", Kind: "service.stopped", Message: "WISP stopped"}); err != nil {
 		log.Warn("record stop event", "err", err)
 	}
 	log.Info("stopped", "uptime", time.Since(a.started).Round(time.Millisecond).String())

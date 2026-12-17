@@ -16,7 +16,7 @@ import (
 // its .env.example, as a Docker project would. The first deploy fails on
 // that path with the storage folder offered; with the offered value the
 // release command writes the file in the storage folder (its folder made by
-// NextServer), the app reads it, and a redeploy reads it back and counts on.
+// WISP), the app reads it, and a redeploy reads it back and counts on.
 func TestLiveStorage(t *testing.T) {
 	if _, err := os.Stat(`C:\secrets`); err == nil {
 		t.Skip(`C:\secrets exists on this PC, so /secrets/app-secrets.json would not fail`)
@@ -30,7 +30,7 @@ func TestLiveStorage(t *testing.T) {
 		"release.mjs": `import { existsSync, readFileSync, writeFileSync } from "node:fs";
 const f = process.env.APP_SECRETS_FILE || "/secrets/app-secrets.json";
 const prev = existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : { deploys: 0 };
-writeFileSync(f, JSON.stringify({ deploys: prev.deploys + 1, storage: process.env.NEXTSERVER_STORAGE }));
+writeFileSync(f, JSON.stringify({ deploys: prev.deploys + 1, storage: process.env.WISP_STORAGE }));
 console.log("release: deploys " + (prev.deploys + 1));
 `,
 		"server.js": `const http = require("node:http"), fs = require("node:fs");
@@ -71,7 +71,7 @@ http.createServer((req, res) => {
 		t.Fatalf("missing path %+v, message %q", mp, d.Error.Message)
 	}
 
-	// 2. With the offered value it deploys; NextServer made storage\secrets.
+	// 2. With the offered value it deploys; WISP made storage\secrets.
 	if _, _, err := le.e.PatchEnv(ctx, "store", EnvPatch{Set: map[string]string{"APP_SECRETS_FILE": mp.Value}}); err != nil {
 		t.Fatal(err)
 	}

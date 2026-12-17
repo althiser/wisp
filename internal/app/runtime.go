@@ -9,9 +9,9 @@ import (
 	"strings"
 	"sync"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/worker"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/worker"
 )
 
 // HelperRuntime is a Config.NewRuntime that runs every site's processes

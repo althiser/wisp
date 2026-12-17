@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/docker"
-	"nextserver/internal/dockerimport"
+	"wisp/internal/docker"
+	"wisp/internal/dockerimport"
 )
 
 // Databases reached by address (SPEC section 20).
@@ -65,7 +65,7 @@ func TestImportDatabaseAddressChoices(t *testing.T) {
 		p := w.plan()
 		a := p.Plan.DatabaseAddress
 		if p.Plan.Database != nil || a == nil || a.Setting != "DATABASE_URL" || a.Address != "127.0.0.1:6543" ||
-			a.Message != "DATABASE_URL points at 127.0.0.1:6543, which isn't a container on this PC. NextServer can't copy that database." {
+			a.Message != "DATABASE_URL points at 127.0.0.1:6543, which isn't a container on this PC. WISP can't copy that database." {
 			t.Fatalf("database %+v, address %+v", p.Plan.Database, a)
 		}
 		i := w.start("s9", ImportChoices{})

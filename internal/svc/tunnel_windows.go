@@ -15,18 +15,18 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/svc/mgr"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 // TunnelServiceName is the worker service the Cloudflare Tunnel client
 // runs in (SPEC section 10). The client needs only outbound network access
 // and its own files, so it does not run as the LocalSystem control
 // service: like PostgreSQL it gets a demand-start worker service on its
-// own virtual account, NT SERVICE\NextServer-tunnel, with
+// own virtual account, NT SERVICE\WISP-tunnel, with
 // SeChangeNotifyPrivilege only. The name has no "site-" part, so it never
 // collides with a site's worker, and FindLeftovers covers its profile
 // folder by this exact name once the service is gone.
-const TunnelServiceName = "NextServer-tunnel"
+const TunnelServiceName = "WISP-tunnel"
 
 // TunnelWorkerArgs is the tunnel worker's command line after the exe.
 var TunnelWorkerArgs = []string{"worker", "--tunnel"}
@@ -41,8 +41,8 @@ func TunnelSID() (*windows.SID, error) { return ServiceSID(TunnelServiceName) }
 func tunnelConfig() mgr.Config {
 	return mgr.Config{
 		ServiceType:      windows.SERVICE_WIN32_OWN_PROCESS,
-		DisplayName:      "NextServer Cloudflare Tunnel",
-		Description:      "Runs NextServer's Cloudflare Tunnel client under its own account. Started and stopped by NextServer.",
+		DisplayName:      "WISP Cloudflare Tunnel",
+		Description:      "Runs WISP's Cloudflare Tunnel client under its own account. Started and stopped by WISP.",
 		StartType:        mgr.StartManual,
 		ErrorControl:     mgr.ErrorNormal,
 		ServiceStartName: TunnelAccount,
@@ -156,7 +156,7 @@ type TunnelLauncher struct {
 }
 
 // NewTunnelLauncher returns the launcher for the install root l, whose
-// executable must be l.Root()\nextserver.exe.
+// executable must be l.Root()\WISP.exe.
 func NewTunnelLauncher(l paths.Layout, log *slog.Logger) (*TunnelLauncher, error) {
 	exe := filepath.Join(l.Root(), ExeName)
 	if _, err := os.Stat(exe); err != nil {

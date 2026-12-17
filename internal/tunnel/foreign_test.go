@@ -37,7 +37,7 @@ func TestForeignTunnelRepointAndRestore(t *testing.T) {
 		t.Fatal("repointed a record that changed")
 	}
 
-	// Repoint: NextServer's own record replaces it and is remembered.
+	// Repoint: WISP's own record replaces it and is remembered.
 	if err := w.m.RepointForeign(ctx, "shop", "shop.example.com", other); err != nil {
 		t.Fatal(err)
 	}
@@ -46,16 +46,16 @@ func TestForeignTunnelRepointAndRestore(t *testing.T) {
 		t.Fatalf("after repoint %+v", recs)
 	}
 	if _, own := findRecord(w.m.config(), "shop.example.com"); !own {
-		t.Fatal("the new record is not NextServer's")
+		t.Fatal("the new record is not WISP's")
 	}
 	if _, ok, _ := w.m.ForeignTunnelRecord(ctx, "shop.example.com"); ok {
-		t.Fatal("NextServer's own record counted as another tunnel")
+		t.Fatal("WISP's own record counted as another tunnel")
 	}
 	if err := w.m.RepointForeign(ctx, "shop", "shop.example.com", other); err != nil {
 		t.Fatalf("repoint again: %v", err)
 	}
 
-	// Restore: NextServer's record goes, the old target comes back; again
+	// Restore: WISP's record goes, the old target comes back; again
 	// is a no-op.
 	if err := w.m.RestoreForeign(ctx, "shop", "shop.example.com", other); err != nil {
 		t.Fatal(err)
@@ -65,7 +65,7 @@ func TestForeignTunnelRepointAndRestore(t *testing.T) {
 		t.Fatalf("after restore %+v", recs)
 	}
 	if _, own := findRecord(w.m.config(), "shop.example.com"); own {
-		t.Fatal("NextServer still claims the record")
+		t.Fatal("WISP still claims the record")
 	}
 	if err := w.m.RestoreForeign(ctx, "shop", "shop.example.com", other); err != nil {
 		t.Fatalf("restore again: %v", err)
@@ -105,7 +105,7 @@ func TestWildcardOnlyRouteAndUnroute(t *testing.T) {
 			t.Fatalf("%s: %v %v", h, ok, err)
 		}
 	}
-	// Route: NextServer's record for the name; the wildcard stays.
+	// Route: WISP's record for the name; the wildcard stays.
 	if err := w.m.RouteName(ctx, "shop", "dev.example.com"); err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,7 @@ func TestWildcardOnlyRouteAndUnroute(t *testing.T) {
 	if recs := w.cf.recordsNamed("own.example.com"); len(recs) != 1 || recs[0].typ != "A" {
 		t.Fatalf("existing record changed %+v", recs)
 	}
-	// Unroute: only NextServer's record goes.
+	// Unroute: only WISP's record goes.
 	if err := w.m.UnrouteName(ctx, "shop", "dev.example.com"); err != nil {
 		t.Fatal(err)
 	}

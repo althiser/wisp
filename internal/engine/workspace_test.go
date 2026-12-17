@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/proc"
+	"wisp/internal/proc"
 )
 
 func workspaceSource(t *testing.T) string {

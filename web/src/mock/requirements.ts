@@ -54,7 +54,7 @@ const timescaleLine = (): RequirementLine => ({
 const postgresLine = (): RequirementLine => ({
   id: "service:postgres", kind: "service", name: "postgres", title: "PostgreSQL", setting: "DATABASE_URL", address: "localhost:5432",
   evidence: [{ file: ".env.example", line: 2, text: "DATABASE_URL=postgres://metrics:•••@localhost:5432/metrics" }],
-  state: "provide", message: "Needs PostgreSQL. NextServer can provide it.", action: { kind: "database", label: "Add the database" }, useServer: true, blocking: false,
+  state: "provide", message: "Needs PostgreSQL. WISP can provide it.", action: { kind: "database", label: "Add the database" }, useServer: true, blocking: false,
 });
 
 const inotifyLine = (): RequirementLine => ({
@@ -80,7 +80,7 @@ const dockerBuildLine = (cmd = "pnpm build"): RequirementLine => ({
 const dockerStartLine = (): RequirementLine => ({
   id: "command:start", kind: "command", name: "start", title: "The start command", command: "node apps/server/dist/index.js",
   evidence: [{ file: "Dockerfile", text: "CMD node apps/server/dist/index.js" }],
-  state: "ready", found: "NextServer starts it with node dist/index.js", message: "Docker started it with node apps/server/dist/index.js.",
+  state: "ready", found: "WISP starts it with node dist/index.js", message: "Docker started it with node apps/server/dist/index.js.",
   action: null, useServer: false, blocking: false,
 });
 
@@ -215,7 +215,7 @@ export function installRequirementsMock(d: RequirementsMockDeps): void {
   });
   d.route("POST", "/api/requirements/install", async (_m, b) => {
     const i = id(b);
-    if (i !== "program:ffmpeg") d.fail(409, "invalid_state", "NextServer has no winget package for this requirement.");
+    if (i !== "program:ffmpeg") d.fail(409, "invalid_state", "WISP has no winget package for this requirement.");
     const now = new Date().toISOString();
     const x: RequirementInstall = {
       wingetId: "Gyan.FFmpeg", title: "FFmpeg", command: WINGET("Gyan.FFmpeg"), state: "running",

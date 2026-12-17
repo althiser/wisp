@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  End-to-end test of NextServer running as a Windows service. Run it from an
+  End-to-end test of WISP running as a Windows service. Run it from an
   administrator PowerShell (Windows PowerShell 5.1 or PowerShell 7):
 
     powershell -ExecutionPolicy Bypass -File scripts\test-service.ps1
@@ -10,14 +10,14 @@
  (a few more with the optional GitHub
   step) (the first deploy downloads Node and
   pnpm into the test folder, and three sites are installed and built one
-  after another); up to 20 minutes when bin\nextserver.exe has to be built
+  after another); up to 20 minutes when bin\WISP.exe has to be built
   first (-Web build of the admin UI) or downloads are slow.
 
   What it does, in order (each step prints PASS, FAIL or SKIP; the summary
   at the end lists them all and an overall result):
-    1. build      builds bin\nextserver.exe with build.ps1 -Web if it is
+    1. build      builds bin\WISP.exe with build.ps1 -Web if it is
                   missing or -Rebuild is given
-    2. install    nextserver install --dir C:\NextServerTest
+    2. install    wisp install --dir C:\WISPTest
                   --admin-port 17080 --proxy-port 18080
     3. health     waits for http://127.0.0.1:17080/api/health (mode service)
     4. setup      sets the admin password through the API (session cookie
@@ -29,9 +29,9 @@
                   <name>.localhost:18080; alpha has a release command
                   (storage-check.mjs) that counts its deploys in
                   CHECK_FILE=sites\alpha\storage\check\count.txt, a file in
-                  its storage folder (NEXTSERVER_STORAGE)
+                  its storage folder (WISP_STORAGE)
     6. accounts   checks with Get-Process -IncludeUserName that each Next.js
-                  site's node.exe runs as NT SERVICE\NextServer-site-<name>
+                  site's node.exe runs as NT SERVICE\WISP-site-<name>
                   and not as SYSTEM; prints icacls of the install folder,
                   its data folder and one site folder; checks that alpha's
                   storage folder exists, that alpha's account has an entry
@@ -45,14 +45,14 @@
                   the storage counter now says 2
     8. crash      ends alpha's node.exe and expects alpha to answer again
                   within 60 seconds
-    9. restart    restarts the NextServer service (stands in for a reboot)
+    9. restart    restarts the WISP service (stands in for a reboot)
                   and expects all three sites to answer again by themselves
    10. delete     deletes beta and expects its service, folder and
                   permission entries to be gone
    11. postgres   enables the built-in PostgreSQL server through the API
                   (port 15433, data folder pgdata\ in the install folder),
                   creates a database for alpha, checks that every
-                  postgres.exe runs as NT SERVICE\NextServer-postgres and
+                  postgres.exe runs as NT SERVICE\WISP-postgres and
                   not as SYSTEM, that alpha received DATABASE_URL (and
                   answers after a restart), that alpha's role can sign in to
                   its database with psql, and that the account has an entry
@@ -67,8 +67,8 @@
                   and expects all three back, the previous storage folder kept
                   as storage.before-restore-*, alpha answering again and its
                   unchanged DATABASE_URL signing in
-   13. backup-share  only when NEXTSERVER_TEST_SHARE (\\server\share\folder),
-                  NEXTSERVER_TEST_SHARE_USER and NEXTSERVER_TEST_SHARE_PASSWORD
+   13. backup-share  only when WISP_TEST_SHARE (\\server\share\folder),
+                  WISP_TEST_SHARE_USER and WISP_TEST_SHARE_PASSWORD
                   are set: saves that sign-in, runs Test destination, a backup
                   of alpha to the share and a restore plan of that file read
                   by its full path, then removes the sign-in. The password is
@@ -78,22 +78,22 @@
                   internal\engine\testdata\redis-app: a Node app using ioredis
                   and BullMQ, with a BullMQ worker as a background process)
                   with Redis turned on; checks that redis-server.exe runs as
-                  NT SERVICE\NextServer-site-cache (not SYSTEM) and listens
+                  NT SERVICE\WISP-site-cache (not SYSTEM) and listens
                   on 127.0.0.1 only, that the app sets and gets a key through
                   REDIS_URL and the worker finishes a job, backs the site up
                   (Redis, storage, site configuration), changes the key and
                   restores every part of that backup under the service,
                   expecting the key back, ends
                   redis-server.exe and expects it back with the data, restarts
-                  the NextServer service and expects the data still there,
+                  the WISP service and expects the data still there,
                   checks that alpha's account (and Users, Everyone,
                   Authenticated Users) has no entry on sites\cache\redis\data
    14a. upgrade   while cache (Redis, a BullMQ background worker) and alpha
-                  (its database) run: builds bin\nextserver.exe again
+                  (its database) run: builds bin\WISP.exe again
                   (build.ps1 -Web, a new build stamp) and runs
-                  "nextserver install" with it, an in-place upgrade; expects
-                  success, the new build stamp in HKLM\SOFTWARE\NextServer
-                  and the new file in place (no nextserver.exe.new left, no
+                  "wisp install" with it, an in-place upgrade; expects
+                  success, the new build stamp in HKLM\SOFTWARE\WISP
+                  and the new file in place (no WISP.exe.new left, no
                   process of the old build left), then alpha answering, the
                   database server and cache's Redis running again with its
                   data, and cache's worker finishing a job. Prints the time
@@ -101,14 +101,14 @@
    14b. redis-off turns cache's Redis off with delete (no redis-server.exe
                   left, the folder gone, a restart pending) and deletes the
                   site
-   15. tunnel     only when NEXTSERVER_TEST_CF_API_TOKEN (a Cloudflare API
+   15. tunnel     only when WISP_TEST_CF_API_TOKEN (a Cloudflare API
                   token with Cloudflare Tunnel: Edit, DNS: Edit, Zone: Read),
-                  NEXTSERVER_TEST_CF_ZONE (example.com) and
-                  NEXTSERVER_TEST_CF_HOSTNAME (a name in that zone with no
-                  DNS record, e.g. nextserver-test.example.com) are set:
+                  WISP_TEST_CF_ZONE (example.com) and
+                  WISP_TEST_CF_HOSTNAME (a name in that zone with no
+                  DNS record, e.g. wisp-test.example.com) are set:
                   adds the hostname to alpha, connects Cloudflare with the
                   token, checks that cloudflared.exe runs as
-                  NT SERVICE\NextServer-tunnel (not SYSTEM) and that account's
+                  NT SERVICE\WISP-tunnel (not SYSTEM) and that account's
                   entries (tunnel\ yes, data\ no), makes the hostname public,
                   fetches https://<hostname>/ and expects alpha's page (so the
                   Host header reached the proxy), then removes the record,
@@ -117,11 +117,11 @@
                   printed. A hostname that already has a record is refused,
                   never replaced. Otherwise it prints "skipped" (and counts
                   as passed)
-   16. github     only when NEXTSERVER_TEST_GH_TOKEN (a fine-grained GitHub
+   16. github     only when WISP_TEST_GH_TOKEN (a fine-grained GitHub
                   personal access token with Contents: read and Metadata:
-                  read), NEXTSERVER_TEST_GH_REPO (owner/name of a private repo
-                  it can read, holding a site NextServer can build) and
-                  NEXTSERVER_TEST_GH_BRANCH are set: connects GitHub with the
+                  read), WISP_TEST_GH_REPO (owner/name of a private repo
+                  it can read, holding a site WISP can build) and
+                  WISP_TEST_GH_BRANCH are set: connects GitHub with the
                   token, expects the repo in the list, creates the site "gh"
                   from that repo and branch under the real service, waits for
                   its deploy, expects it to answer through the proxy (below
@@ -129,12 +129,12 @@
                   disconnects GitHub. The token is never printed. Otherwise it
                   prints "skipped" (and counts as passed)
    16a. docker    Phase 4, import from Docker. Needs Docker Desktop on this
-                  PC and the fixture scripts\fixtures\nextserver-p4 up
+                  PC and the fixture scripts\fixtures\wisp-p4 up
                   (fixture-up.ps1); otherwise it prints "skipped" (and counts
                   as passed), unless -Only names it, when it fails. Turns on
                   the database server if it is off (port 15433). Checks that
                   GET /api/docker reaches the engine from the LocalSystem
-                  service, gets the plan of nextserver-p4 and checks it
+                  service, gets the plan of wisp-p4 and checks it
                   (web/worker/migrate as site/background/release, the setting
                   decisions including the split DB_* settings, the database
                   ok with pgcrypto, Redis, the uploads volume copied by
@@ -143,14 +143,14 @@
                   choices beyond the plan's and times it from the request to
                   the site answering (target under 5 minutes), compares the
                   app's /data (rows, checksums, uploads, Redis, pgcrypto) on
-                  Docker and NextServer, checks the worker runs under
-                  NextServer with the split settings, writes a row to the
+                  Docker and WISP, checks the worker runs under
+                  WISP with the split settings, writes a row to the
                   Docker site, Switch over (containers stopped with restart
                   policy "no", read with docker inspect; the row and its file
-                  in NextServer; the port step; the domain answering), Switch
+                  in WISP; the port step; the domain answering), Switch
                   back (policies restored, containers running, Docker answers
                   again), Switch over again and Done with Docker (the record
-                  goes, the containers stay). Reports each command NextServer
+                  goes, the containers stay). Reports each command WISP
                   ran in the database container (postgres --version, three
                   psql queries, pg_dump) as OK, FAIL or NOT RUN; with
                   -DockerArgv also runs that exact argv through docker exec.
@@ -160,67 +160,67 @@
                   scripts\docker-step-result.json
    17. postgres-off  disables the server; expects no postgres.exe left and
                   the data folder kept
-   18. uninstall  nextserver uninstall --no-restart-prompt; expects no
-                  service whose name starts with NextServer (this includes
-                  NextServer-postgres and NextServer-tunnel) and no entry of
+   18. uninstall  wisp uninstall --no-restart-prompt; expects no
+                  service whose name starts with WISP (this includes
+                  WISP-postgres and WISP-tunnel) and no entry of
                   the PostgreSQL or tunnel account left on the install folder
                   or pgdata\
-   19. leftovers  passes if no NextServer-site-*, NextServer-postgres or
-                  NextServer-tunnel profile folder is left, or if the
-                  "NextServer cleanup" startup task exists and its script
+   19. leftovers  passes if no WISP-site-*, WISP-postgres or
+                  WISP-tunnel profile folder is left, or if the
+                  "WISP cleanup" startup task exists and its script
                   lists every folder that is left
-   20. cleanup    removes C:\NextServerTest (unless -Keep) and the temporary
+   20. cleanup    removes C:\WISPTest (unless -Keep) and the temporary
                   site sources (never the cleanup task)
   Uninstall and cleanup always run, also after a failure or Ctrl+C. On a
   failure the script prints the service state, the tail of
   logs\service.log, the relevant site's app log, deploy log and worker log,
-  and the service manager's events about NextServer.
+  and the service manager's events about WISP.
 
   WHAT IT CHANGES ON THIS MACHINE (all removed again at the end unless
   noted):
-    - the Windows services NextServer, NextServer-site-alpha,
-      NextServer-site-beta, NextServer-site-docs and NextServer-postgres
-      (its Windows profile, C:\Windows\ServiceProfiles\NextServer-postgres,
+    - the Windows services WISP, WISP-site-alpha,
+      WISP-site-beta, WISP-site-docs and WISP-postgres
+      (its Windows profile, C:\Windows\ServiceProfiles\WISP-postgres,
       may be left until a restart; the cleanup task below covers it like the
       site profiles)
     - a download of PostgreSQL (about 50 MB) and of Redis (about 14 MB) into
       the test folder, and npm packages (ioredis, bullmq) for the redis step
-    - the service NextServer-site-cache from the redis step to the
+    - the service WISP-site-cache from the redis step to the
       redis-off step (which deletes the site)
-    - with NEXTSERVER_TEST_CF_* set: the service NextServer-tunnel, a
+    - with WISP_TEST_CF_* set: the service WISP-tunnel, a
       download of cloudflared (about 55 MB) into the test folder, and at
       Cloudflare one tunnel and one DNS record for the given hostname (both
       removed again by the step; the sign-in token is the caller's and is
       not changed)
-    - with NEXTSERVER_TEST_GH_* set: the service NextServer-site-gh and its
+    - with WISP_TEST_GH_* set: the service WISP-site-gh and its
       folders while the step runs (the site is deleted at the end of it); at
       GitHub nothing is changed (the token is the caller's)
-    - with NEXTSERVER_TEST_SHARE set: one .nsbackup file in a
-      "nextserver-service-test" folder on that share (left in place)
-    - the folder C:\NextServerTest (kept with -Keep; a folder left by an
+    - with WISP_TEST_SHARE set: one .nsbackup file in a
+      "wisp-service-test" folder on that share (left in place)
+    - the folder C:\WISPTest (kept with -Keep; a folder left by an
       earlier run is removed at the start, and so is an earlier test
       installation there)
-    - the registry key HKLM\SOFTWARE\NextServer (admin page address)
+    - the registry key HKLM\SOFTWARE\WISP (admin page address)
     - Windows profiles of the three site accounts under
-      C:\Windows\ServiceProfiles\NextServer-site-*; Windows sometimes holds
+      C:\Windows\ServiceProfiles\WISP-site-*; Windows sometimes holds
       one until the next restart; those are then removed by the one-time
-      startup task "NextServer cleanup" (script in
-      %ProgramData%\NextServer-cleanup), which deletes itself afterwards
+      startup task "WISP cleanup" (script in
+      %ProgramData%\WISP-cleanup), which deletes itself afterwards
       and is left in place by this script
-    - copies of the fixtures under %TEMP%\nextserver-service-test
-    - bin\nextserver.exe when it is built
+    - copies of the fixtures under %TEMP%\wisp-service-test
+    - bin\WISP.exe when it is built
     - entries in the System event log written by the service manager
   While it runs, the proxy listens on port 18080 on all interfaces and the
   admin UI on 127.0.0.1:17080. No firewall rule is added.
 
-  It refuses to run if a NextServer service is installed anywhere other
-  than C:\NextServerTest, so it never touches a real installation.
+  It refuses to run if a WISP service is installed anywhere other
+  than C:\WISPTest, so it never touches a real installation.
 
 .PARAMETER Rebuild
-  Build bin\nextserver.exe (build.ps1 -Web) even if it exists.
+  Build bin\WISP.exe (build.ps1 -Web) even if it exists.
 
 .PARAMETER Keep
-  Leave C:\NextServerTest in place after uninstalling (for inspection).
+  Leave C:\WISPTest in place after uninstalling (for inspection).
 
 .PARAMETER Only
   Run only these steps besides build, install, health, setup, uninstall,
@@ -229,15 +229,15 @@
   skipped as usual.
 
 .PARAMETER DockerArgv
-  In the docker step, also run the exact commands NextServer runs in the
+  In the docker step, also run the exact commands WISP runs in the
   database container (postgres --version, the three psql queries, pg_dump)
-  with docker exec, to tell an argv problem from a problem in NextServer's
+  with docker exec, to tell an argv problem from a problem in WISP's
   exec. They only read; the dump goes to a temporary file that is deleted.
 
   With Docker on this PC: the docker step stops and starts the fixture's
-  containers (project nextserver-p4 only, each must carry the label
-  nextserver.p4.fixture=true) and changes their restart policies, through
-  NextServer's Switch over and Switch back, exactly as a user would. The
+  containers (project wisp-p4 only, each must carry the label
+  wisp.p4.fixture=true) and changes their restart policies, through
+  WISP's Switch over and Switch back, exactly as a user would. The
   docker CLI is used to read (docker inspect) and, with -DockerArgv, for
   the read-only commands above.
 #>
@@ -256,12 +256,12 @@ $TranscriptPath = Join-Path $PSScriptRoot 'test-service-output.txt'
 try { Start-Transcript -Path $TranscriptPath -Force | Out-Null } catch { }
 
 $Repo = Split-Path -Parent $PSScriptRoot
-$Exe = Join-Path $Repo 'bin\nextserver.exe'
-$Root = 'C:\NextServerTest'
+$Exe = Join-Path $Repo 'bin\WISP.exe'
+$Root = 'C:\WISPTest'
 $AdminPort = 17080
 $ProxyPort = 18080
 $AdminUrl = "http://127.0.0.1:$AdminPort"
-$Work = Join-Path ([IO.Path]::GetTempPath()) 'nextserver-service-test'
+$Work = Join-Path ([IO.Path]::GetTempPath()) 'wisp-service-test'
 $Password = 'service-test-' + [guid]::NewGuid().ToString('N').Substring(0, 12)
 $NextSites = @('alpha', 'beta')
 $StaticSite = 'docs'
@@ -383,7 +383,7 @@ function Get-Site([string]$Name, [string]$Path = '/', [int]$TimeoutMs = 15000) {
 }
 
 function Get-Expected([string]$Name) {
-    if ($Name -eq $StaticSite) { return 'NextServer static fixture OK' }
+    if ($Name -eq $StaticSite) { return 'WISP static fixture OK' }
     return 'S1 fixture OK'
 }
 
@@ -441,11 +441,11 @@ function Show-Tail([string]$Path, [int]$Lines) {
 
 function Show-Diagnostics([string[]]$Sites) {
     Write-Host '=================== diagnostics ===================' -ForegroundColor Yellow
-    $svcs = @(Get-Service -Name 'NextServer*' -ErrorAction SilentlyContinue)
-    if ($svcs.Count -eq 0) { Write-Host '  no NextServer services are registered' }
+    $svcs = @(Get-Service -Name 'WISP*' -ErrorAction SilentlyContinue)
+    if ($svcs.Count -eq 0) { Write-Host '  no WISP services are registered' }
     foreach ($s in $svcs) { Write-Host "  service $($s.Name): $($s.Status)" }
     $ErrorActionPreference = 'Continue'
-    & sc.exe queryex NextServer 2>&1 | ForEach-Object { Write-Host "  $_" }
+    & sc.exe queryex WISP 2>&1 | ForEach-Object { Write-Host "  $_" }
     Show-Tail (Join-Path $Root 'logs\service.log') 80
     foreach ($site in $Sites) {
         Show-Tail (Join-Path $Root "logs\$site\app.log") 40
@@ -453,15 +453,15 @@ function Show-Diagnostics([string[]]$Sites) {
             Sort-Object LastWriteTime | Select-Object -Last 1
         if ($dl) { Show-Tail $dl.FullName 60 }
         Show-Tail (Join-Path $Root "sites\$site\worker.log") 30
-        & sc.exe queryex "NextServer-site-$site" 2>&1 | ForEach-Object { Write-Host "  $_" }
+        & sc.exe queryex "WISP-site-$site" 2>&1 | ForEach-Object { Write-Host "  $_" }
     }
     try {
         $events = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Service Control Manager'; StartTime = $Started } -ErrorAction Stop |
-            Where-Object { $_.Message -match 'NextServer' } | Select-Object -First 20)
-        Write-Host "--- service manager events about NextServer since the start ($($events.Count)) ---" -ForegroundColor Yellow
+            Where-Object { $_.Message -match 'WISP' } | Select-Object -First 20)
+        Write-Host "--- service manager events about WISP since the start ($($events.Count)) ---" -ForegroundColor Yellow
         foreach ($e in $events) { Write-Host "  $($e.TimeCreated.ToString('HH:mm:ss')) [$($e.Id)] $($e.Message -replace '\s+', ' ')" }
     } catch {
-        Write-Host '--- no service manager events about NextServer since the start ---' -ForegroundColor Yellow
+        Write-Host '--- no service manager events about WISP since the start ---' -ForegroundColor Yellow
     }
     Write-Host '===================================================' -ForegroundColor Yellow
 }
@@ -551,7 +551,7 @@ function Wait-BackupIdle([string]$Site, [int]$TimeoutSec) {
 
 # The SID of a site's service account.
 function Get-SiteSid([string]$Site) {
-    return (New-Object Security.Principal.NTAccount("NT SERVICE\NextServer-site-$Site")).Translate([Security.Principal.SecurityIdentifier]).Value
+    return (New-Object Security.Principal.NTAccount("NT SERVICE\WISP-site-$Site")).Translate([Security.Principal.SecurityIdentifier]).Value
 }
 
 ## ---- docker step helpers
@@ -579,7 +579,7 @@ function Invoke-Http([string]$Method, [string]$Url, [string]$HostHeader = '', [i
     return [pscustomobject]@{ Status = $code; Text = $text; Json = $json }
 }
 
-# The fixture app's /data, from Docker (Url) or through NextServer's proxy
+# The fixture app's /data, from Docker (Url) or through WISP's proxy
 # (Host header), waiting until it answers with ok (and, with -Worker, a
 # worker heartbeat from that platform) or the time is up. Returns the last
 # answer's JSON, or $null.
@@ -650,10 +650,10 @@ function Wait-Import([string]$Id, [string[]]$Until, [string[]]$Fail, [int]$Timeo
 }
 
 function Remove-TestInstall {
-    $existing = Get-Service -Name 'NextServer' -ErrorAction SilentlyContinue
+    $existing = Get-Service -Name 'WISP' -ErrorAction SilentlyContinue
     if ($existing) {
         Write-Info 'uninstalling a test installation left by an earlier run'
-        $installedExe = Join-Path $Root 'nextserver.exe'
+        $installedExe = Join-Path $Root 'WISP.exe'
         $use = $Exe
         if (Test-Path -LiteralPath $installedExe) { $use = $installedExe }
         Invoke-Native $use @('uninstall', '--no-restart-prompt') | Out-Null
@@ -676,9 +676,9 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     Write-Host 'FAIL: run this script from an administrator PowerShell (right-click PowerShell or Terminal, "Run as administrator").' -ForegroundColor Red
     exit 2
 }
-$existing = Get-CimInstance Win32_Service -Filter "Name='NextServer'" -ErrorAction SilentlyContinue
+$existing = Get-CimInstance Win32_Service -Filter "Name='WISP'" -ErrorAction SilentlyContinue
 if ($existing -and $existing.PathName -notlike "*$Root\*") {
-    Write-Host "FAIL: a NextServer service is already installed ($($existing.PathName)). This script only tests in $Root and will not touch that installation; uninstall it first." -ForegroundColor Red
+    Write-Host "FAIL: a WISP service is already installed ($($existing.PathName)). This script only tests in $Root and will not touch that installation; uninstall it first." -ForegroundColor Red
     exit 2
 }
 foreach ($p in @($AdminPort, $ProxyPort)) {
@@ -689,7 +689,7 @@ foreach ($p in @($AdminPort, $ProxyPort)) {
     }
 }
 
-Write-Host "NextServer service test, $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'). Expected runtime about 12 minutes (up to 20 with a build)."
+Write-Host "WISP service test, $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'). Expected runtime about 12 minutes (up to 20 with a build)."
 Write-Host "Repository $Repo; install folder $Root; admin $AdminUrl; proxy port $ProxyPort."
 
 # ------------------------------------------------------------------- steps
@@ -697,23 +697,23 @@ Write-Host "Repository $Repo; install folder $Root; admin $AdminUrl; proxy port 
 try {
     Invoke-Step 'build' @() @() {
         if ($Rebuild -or -not (Test-Path -LiteralPath $Exe)) {
-            Write-Info 'building bin\nextserver.exe with build.ps1 -Web'
+            Write-Info 'building bin\WISP.exe with build.ps1 -Web'
             & (Join-Path $Repo 'build.ps1') -Web
-            if (-not (Test-Path -LiteralPath $Exe)) { throw 'build.ps1 did not produce bin\nextserver.exe' }
+            if (-not (Test-Path -LiteralPath $Exe)) { throw 'build.ps1 did not produce bin\WISP.exe' }
             $script:note = 'built'
         } else {
             $script:note = 'existing binary'
         }
         $v = Invoke-Native $Exe @('version')
-        if ($v.Code -ne 0) { throw "nextserver version failed with exit code $($v.Code)" }
+        if ($v.Code -ne 0) { throw "WISP.exe version failed with exit code $($v.Code)" }
     }
 
     Invoke-Step 'install' @('build') @() {
         Remove-TestInstall
         $script:installed = $true # from here on, always uninstall
         $r = Invoke-Native $Exe @('install', '--dir', $Root, '--admin-port', "$AdminPort", '--proxy-port', "$ProxyPort")
-        if ($r.Code -ne 0) { throw "nextserver install failed with exit code $($r.Code)" }
-        $svc = Get-CimInstance Win32_Service -Filter "Name='NextServer'"
+        if ($r.Code -ne 0) { throw "wisp install failed with exit code $($r.Code)" }
+        $svc = Get-CimInstance Win32_Service -Filter "Name='WISP'"
         Write-Info "service: $($svc.State), start mode $($svc.StartMode), account $($svc.StartName), command $($svc.PathName)"
         if ($svc.StartName -ne 'LocalSystem' -or $svc.StartMode -ne 'Auto') { throw "unexpected service configuration: $($svc.StartName) $($svc.StartMode)" }
     }
@@ -748,15 +748,15 @@ try {
         foreach ($n in $NextSites) { Copy-Fixture $nextFixture (Join-Path $Work $n) }
         # An image the redeploy step expects to be shared between releases.
         New-Item -ItemType Directory -Force -Path (Join-Path $Work 'alpha\public') | Out-Null
-        [IO.File]::WriteAllText((Join-Path $Work 'alpha\public\link-check.png'), 'NextServer link check')
+        [IO.File]::WriteAllText((Join-Path $Work 'alpha\public\link-check.png'), 'WISP link check')
         # alpha's release command counts its deploys in a file in the storage
-        # folder (CHECK_FILE, inside NEXTSERVER_STORAGE; NextServer makes its
+        # folder (CHECK_FILE, inside WISP_STORAGE; WISP makes its
         # folder): the accounts step expects 1, the redeploy step 2.
         $checkJs = @(
             'import { existsSync, readFileSync, writeFileSync } from "node:fs";',
             'import { resolve } from "node:path";',
-            'const dir = process.env.NEXTSERVER_STORAGE, file = process.env.CHECK_FILE;',
-            'if (!dir || !file || !resolve(file).toLowerCase().startsWith(resolve(dir).toLowerCase() + "\\")) { console.error(`storage check: NEXTSERVER_STORAGE=${dir} CHECK_FILE=${file}`); process.exit(1); }',
+            'const dir = process.env.WISP_STORAGE, file = process.env.CHECK_FILE;',
+            'if (!dir || !file || !resolve(file).toLowerCase().startsWith(resolve(dir).toLowerCase() + "\\")) { console.error(`storage check: WISP_STORAGE=${dir} CHECK_FILE=${file}`); process.exit(1); }',
             'const n = existsSync(file) ? Number(readFileSync(file, "utf8")) : 0;',
             'writeFileSync(file, String(n + 1));',
             'console.log(`storage check: read ${n}, wrote ${n + 1} to ${file}`);'
@@ -789,14 +789,14 @@ try {
         foreach ($n in $NextSites) {
             $site = Invoke-ApiOk GET "/api/sites/$n"
             if ($null -eq $site.process) { $problems += "$n has no process"; continue }
-            $want = "NT SERVICE\NextServer-site-$n"
+            $want = "NT SERVICE\WISP-site-$n"
             foreach ($id in (Get-Tree ([int]$site.process.pid))) {
                 $p = Get-Process -Id $id -IncludeUserName -ErrorAction SilentlyContinue
                 if ($null -eq $p) { continue }
                 Write-Info "$n pid $id $($p.ProcessName).exe runs as $($p.UserName)"
                 if ($p.UserName -ne $want) { $problems += "$n pid $id ($($p.ProcessName)) runs as '$($p.UserName)', want $want" }
             }
-            $w = Get-CimInstance Win32_Service -Filter "Name='NextServer-site-$n'"
+            $w = Get-CimInstance Win32_Service -Filter "Name='WISP-site-$n'"
             $wp = Get-Process -Id ([int]$w.ProcessId) -IncludeUserName -ErrorAction SilentlyContinue
             if ($wp) { Write-Info "$n worker service pid $($w.ProcessId) runs as $($wp.UserName) (configured $($w.StartName))" }
         }
@@ -877,7 +877,7 @@ try {
         if ($names.Count -lt 2) { throw 'link-check.png is not shared between releases (one name only)' }
         foreach ($c in $copies) { if (-not (Get-Item -LiteralPath $c).IsReadOnly) { throw "$c is not read-only" } }
         $img = Get-Site 'alpha' '/link-check.png'
-        if ($img.Status -ne 200 -or -not $img.Text.Contains('NextServer link check')) { throw "alpha did not serve link-check.png: $($img.Status)" }
+        if ($img.Status -ne 200 -or -not $img.Text.Contains('WISP link check')) { throw "alpha did not serve link-check.png: $($img.Status)" }
         # The release command read the first deploy's counter from the storage folder.
         $count = Join-Path $Root 'sites\alpha\storage\check\count.txt'
         $c = if (Test-Path -LiteralPath $count) { (Get-Content -Raw -LiteralPath $count).Trim() } else { '(missing)' }
@@ -903,15 +903,15 @@ try {
 
     Invoke-Step 'restart' @('create') $AllSites {
         $t0 = Get-Date
-        Write-Info 'stopping the NextServer service'
-        Stop-Service -Name NextServer -WarningAction SilentlyContinue
+        Write-Info 'stopping the WISP service'
+        Stop-Service -Name WISP -WarningAction SilentlyContinue
         $stopped = ((Get-Date) - $t0).TotalSeconds
-        $left = @(Get-Service -Name 'NextServer-site-*' | Where-Object { $_.Status -ne 'Stopped' })
+        $left = @(Get-Service -Name 'WISP-site-*' | Where-Object { $_.Status -ne 'Stopped' })
         if ($left.Count -gt 0) { throw "site services still running after the main service stopped: $($left.Name -join ', ')" }
         $orphans = @(Get-Process -Name node -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Root\*" })
         if ($orphans.Count -gt 0) { throw "$($orphans.Count) node.exe still run after the service stopped" }
         Write-Info ("stopped in {0:N1} s with no site process left; starting it" -f $stopped)
-        Start-Service -Name NextServer
+        Start-Service -Name WISP
         foreach ($n in $AllSites) {
             $secs = Wait-SiteAnswers $n 300
             Write-Info ("{0} answers {1:N1} s after the start" -f $n, $secs)
@@ -925,8 +925,8 @@ try {
         if ($r.Status -ne 204) { throw "DELETE /api/sites/beta answered $($r.Status): $($r.Text)" }
         $script:deleted += 'beta'
         $t0 = Get-Date
-        while (Get-Service -Name 'NextServer-site-beta' -ErrorAction SilentlyContinue) {
-            if (((Get-Date) - $t0).TotalSeconds -gt 60) { throw 'the service NextServer-site-beta still exists 60 s after the delete' }
+        while (Get-Service -Name 'WISP-site-beta' -ErrorAction SilentlyContinue) {
+            if (((Get-Date) - $t0).TotalSeconds -gt 60) { throw 'the service WISP-site-beta still exists 60 s after the delete' }
             Start-Sleep -Milliseconds 500
         }
         while (Test-Path -LiteralPath (Join-Path $Root 'sites\beta')) {
@@ -960,16 +960,16 @@ try {
         }
         Write-Info ("running {0:N0} s after enable (version {1})" -f ((Get-Date) - $t0).TotalSeconds, $pg.version)
         $problems = @()
-        $want = 'NT SERVICE\NextServer-postgres'
+        $want = 'NT SERVICE\WISP-postgres'
         $procs = @(Get-Process -Name postgres -IncludeUserName -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Root\*" })
         if ($procs.Count -eq 0) { throw "no postgres.exe from $Root runs" }
         foreach ($p in $procs) {
             if ($p.UserName -ne $want) { $problems += "postgres pid $($p.Id) runs as '$($p.UserName)', want $want" }
         }
         Write-Info "$($procs.Count) postgres.exe run as $(($procs | Select-Object -ExpandProperty UserName -Unique) -join ', ')"
-        $w = Get-CimInstance Win32_Service -Filter "Name='NextServer-postgres'"
-        if (-not $w) { throw 'the service NextServer-postgres does not exist' }
-        Write-Info "service NextServer-postgres: $($w.State), account $($w.StartName), start mode $($w.StartMode)"
+        $w = Get-CimInstance Win32_Service -Filter "Name='WISP-postgres'"
+        if (-not $w) { throw 'the service WISP-postgres does not exist' }
+        Write-Info "service WISP-postgres: $($w.State), account $($w.StartName), start mode $($w.StartMode)"
         $pgSid = (New-Object Security.Principal.NTAccount($want)).Translate([Security.Principal.SecurityIdentifier]).Value
         Invoke-Native 'icacls.exe' @($data) | Out-Null
         if (@(Get-AclEntries $data | Where-Object { $_.Sid -eq $pgSid }).Count -eq 0) { $problems += 'the PostgreSQL account has no entry on the data folder' }
@@ -1003,7 +1003,7 @@ try {
         $script:pgData = $data
         $script:pgSid = $pgSid
         $script:pgPort = $pgPort
-        $script:note = 'postgres.exe runs as NT SERVICE\NextServer-postgres; alpha got DATABASE_URL and signed in'
+        $script:note = 'postgres.exe runs as NT SERVICE\WISP-postgres; alpha got DATABASE_URL and signed in'
     }
 
     Invoke-Step 'backup' @('postgres') @('alpha') {
@@ -1025,7 +1025,7 @@ try {
         Invoke-ApiOk PUT '/api/backups/settings' @{ schedule = @{ kind = 'off' }; destination = $dest; keep = 3 } | Out-Null
         $test = Invoke-ApiOk POST '/api/backups/test' @{ destination = $dest }
         if (-not $test.ok) { throw "Test destination failed on $dest`: $($test.error.message)" }
-        $missing = Invoke-ApiOk POST '/api/backups/test' @{ destination = 'Q:\nextserver-no-such-drive' }
+        $missing = Invoke-ApiOk POST '/api/backups/test' @{ destination = 'Q:\wisp-no-such-drive' }
         Write-Info "Test destination: ok on $dest; on a missing drive: $($missing.error.message)"
 
         $t0 = Get-Date
@@ -1038,7 +1038,7 @@ try {
             if ($run.parts -notcontains $part) { throw "the backup has no $part part (parts: $($run.parts -join ', '))" }
         }
         $file = Join-Path $dest $run.file
-        if ($run.file -notlike 'nextserver-alpha-*.nsbackup' -or -not (Test-Path -LiteralPath $file)) { throw "no backup file $file" }
+        if ($run.file -notlike 'wisp-alpha-*.nsbackup' -or -not (Test-Path -LiteralPath $file)) { throw "no backup file $file" }
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $zip = [IO.Compression.ZipFile]::OpenRead($file)
         try {
@@ -1048,7 +1048,7 @@ try {
             $manifest = $sr.ReadToEnd() | ConvertFrom-Json
             $sr.Close()
         } finally { $zip.Dispose() }
-        if ($manifest.site -ne 'alpha' -or $manifest.format -ne 'nextserver-site-backup' -or -not $manifest.keyId) { throw 'the manifest does not describe alpha' }
+        if ($manifest.site -ne 'alpha' -or $manifest.format -ne 'wisp-site-backup' -or -not $manifest.keyId) { throw 'the manifest does not describe alpha' }
         if (([IO.File]::ReadAllText($file)).Contains($settingValue)) { throw 'the backup file holds the setting in plain text' }
         Write-Info ("backup {0}: {1:N0} bytes, parts {2}, in {3:N1} s (recorded {4} ms)" -f $run.file, $run.sizeBytes, ($run.parts -join ', '), ((Get-Date) - $t0).TotalSeconds, $run.durationMs)
         $staging = @(Get-ChildItem -LiteralPath (Join-Path $Root 'data\backup-staging') -ErrorAction SilentlyContinue)
@@ -1080,19 +1080,19 @@ try {
     }
 
     Invoke-Step 'backup-share' @('backup') @('alpha') {
-        $share = $env:NEXTSERVER_TEST_SHARE
-        if (-not $share -or -not $env:NEXTSERVER_TEST_SHARE_USER -or -not $env:NEXTSERVER_TEST_SHARE_PASSWORD) {
-            Write-Info 'skipped: set NEXTSERVER_TEST_SHARE, NEXTSERVER_TEST_SHARE_USER and NEXTSERVER_TEST_SHARE_PASSWORD to run it'
+        $share = $env:WISP_TEST_SHARE
+        if (-not $share -or -not $env:WISP_TEST_SHARE_USER -or -not $env:WISP_TEST_SHARE_PASSWORD) {
+            Write-Info 'skipped: set WISP_TEST_SHARE, WISP_TEST_SHARE_USER and WISP_TEST_SHARE_PASSWORD to run it'
             $script:note = 'skipped (no share given)'
             return
         }
-        if ($share -notmatch '^\\\\([^\\]+)\\[^\\]+') { throw 'NEXTSERVER_TEST_SHARE must look like \\server\share' }
+        if ($share -notmatch '^\\\\([^\\]+)\\[^\\]+') { throw 'WISP_TEST_SHARE must look like \\server\share' }
         $server = $Matches[1].ToLower()
-        $dest = $share.TrimEnd('\') + '\nextserver-service-test'
+        $dest = $share.TrimEnd('\') + '\wisp-service-test'
         # The body holds the password: send it without printing it.
-        $r = Invoke-Api PUT "/api/backups/signins/$server" @{ username = $env:NEXTSERVER_TEST_SHARE_USER; password = $env:NEXTSERVER_TEST_SHARE_PASSWORD }
+        $r = Invoke-Api PUT "/api/backups/signins/$server" @{ username = $env:WISP_TEST_SHARE_USER; password = $env:WISP_TEST_SHARE_PASSWORD }
         if ($r.Status -ne 200) { throw "saving the sign-in answered $($r.Status)" }
-        if ($r.Text.Contains($env:NEXTSERVER_TEST_SHARE_PASSWORD)) { throw 'the API returned the password' }
+        if ($r.Text.Contains($env:WISP_TEST_SHARE_PASSWORD)) { throw 'the API returned the password' }
         try {
             $test = Invoke-ApiOk POST '/api/backups/test' @{ destination = $dest }
             if (-not $test.ok) { throw "Test destination failed on $dest`: $($test.error.message)" }
@@ -1154,7 +1154,7 @@ try {
         # Who runs it, and where it listens.
         $procs = & $servers
         if ($procs.Count -ne 1) { throw "$($procs.Count) redis-server.exe from $Root run, want 1" }
-        $want = "NT SERVICE\NextServer-site-$site"
+        $want = "NT SERVICE\WISP-site-$site"
         Write-Info "redis-server.exe pid $($procs[0].Id) runs as $($procs[0].UserName)"
         if ($procs[0].UserName -ne $want) { $problems += "redis-server.exe runs as '$($procs[0].UserName)', want $want" }
         $listen = @(Get-NetTCPConnection -State Listen -OwningProcess $procs[0].Id -ErrorAction SilentlyContinue)
@@ -1183,10 +1183,10 @@ try {
 
         # Restarting the control service keeps the data.
         & $expectSite '/set?k=before-restart&v=still' 'ok'
-        Stop-Service -Name NextServer -WarningAction SilentlyContinue
+        Stop-Service -Name WISP -WarningAction SilentlyContinue
         $left = & $servers
         if ($left.Count -gt 0) { $problems += "$($left.Count) redis-server.exe still run after the service stopped" }
-        Start-Service -Name NextServer
+        Start-Service -Name WISP
         & $expectSite '/get?k=before-restart' 'still' 300
         & $expectSite '/get?k=greeting' 'hello' 60
         $procs = & $servers
@@ -1222,7 +1222,7 @@ try {
             if (@($entries | Where-Object { $_.Sid -eq $bad }).Count -ne 0) { $problems += "$bad has an entry on $dataDir" }
         }
         if (@($entries | Where-Object { $_.Sid -eq (Get-SiteSid $site) }).Count -eq 0) { $problems += "$site's account has no entry on $dataDir" }
-        $alphaWorker = Get-CimInstance Win32_Service -Filter "Name='NextServer-site-alpha'"
+        $alphaWorker = Get-CimInstance Win32_Service -Filter "Name='WISP-site-alpha'"
         Write-Info "alpha's account ($alphaSid, worker $($alphaWorker.State)) has no entry on $dataDir"
         if ($problems.Count -gt 0) { throw ($problems -join '; ') }
         $script:note = "redis-server.exe as $want on 127.0.0.1:$($r.port); set/get and a BullMQ job; survived a kill, a service restart and a restore"
@@ -1233,8 +1233,8 @@ try {
     # is installed over the first, as the double-click "Update" does.
     Invoke-Step 'upgrade' @('redis', 'postgres') @('alpha', 'cache') {
         $problems = @()
-        $installedExe = Join-Path $Root 'nextserver.exe'
-        $before = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\NextServer'
+        $installedExe = Join-Path $Root 'WISP.exe'
+        $before = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\WISP'
         Write-Info "installed build: $($before.Version), built $($before.BuildTime), commit $($before.Commit)"
         # Everything the upgrade must stop and bring back is running.
         if ((Invoke-ApiOk GET '/api/sites/cache/redis').state -ne 'running') { throw 'Redis of cache is not running before the upgrade' }
@@ -1244,21 +1244,21 @@ try {
         foreach ($p in $oldProcs) { Write-Info "running from the install folder: pid $($p.ProcessId) $($p.CommandLine)" }
 
         Start-Sleep -Seconds 2 # a different build time
-        Write-Info 'building a second bin\nextserver.exe (build.ps1 -Web) to upgrade to'
+        Write-Info 'building a second bin\WISP.exe (build.ps1 -Web) to upgrade to'
         & (Join-Path $Repo 'build.ps1') -Web
         $v = Invoke-Native $Exe @('version')
-        if ($v.Code -ne 0) { throw "nextserver version failed with exit code $($v.Code)" }
+        if ($v.Code -ne 0) { throw "WISP.exe version failed with exit code $($v.Code)" }
 
         $t0 = Get-Date
         $r = Invoke-Native $Exe @('install')
         $secs = ((Get-Date) - $t0).TotalSeconds
-        if ($r.Code -ne 0) { throw "the upgrade (nextserver install) failed with exit code $($r.Code)" }
+        if ($r.Code -ne 0) { throw "the upgrade (wisp install) failed with exit code $($r.Code)" }
         Write-Info ("upgraded in {0:N0} s" -f $secs)
 
-        $after = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\NextServer'
+        $after = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\WISP'
         Write-Info "installed build now: $($after.Version), built $($after.BuildTime), commit $($after.Commit)"
-        if (-not $after.BuildTime -or $after.BuildTime -eq $before.BuildTime) { $problems += "the build stamp in HKLM\SOFTWARE\NextServer did not change ($($after.BuildTime))" }
-        if ($v.Output -notlike "*built $($after.BuildTime)*") { $problems += "HKLM\SOFTWARE\NextServer says built $($after.BuildTime), the new file says: $($v.Output)" }
+        if (-not $after.BuildTime -or $after.BuildTime -eq $before.BuildTime) { $problems += "the build stamp in HKLM\SOFTWARE\WISP did not change ($($after.BuildTime))" }
+        if ($v.Output -notlike "*built $($after.BuildTime)*") { $problems += "HKLM\SOFTWARE\WISP says built $($after.BuildTime), the new file says: $($v.Output)" }
         if ((Get-FileHash -LiteralPath $installedExe).Hash -ne (Get-FileHash -LiteralPath $Exe).Hash) { $problems += "$installedExe is not the new build" }
         if (Test-Path -LiteralPath "$installedExe.new") { $problems += "$installedExe.new was left behind" }
         $oldIds = @($oldProcs | ForEach-Object { [int]$_.ProcessId })
@@ -1313,15 +1313,15 @@ try {
     }
 
     Invoke-Step 'tunnel' @('create') @('alpha') {
-        $token = $env:NEXTSERVER_TEST_CF_API_TOKEN
-        $zone = "$env:NEXTSERVER_TEST_CF_ZONE".Trim().ToLower()
-        $hostname = "$env:NEXTSERVER_TEST_CF_HOSTNAME".Trim().ToLower()
+        $token = $env:WISP_TEST_CF_API_TOKEN
+        $zone = "$env:WISP_TEST_CF_ZONE".Trim().ToLower()
+        $hostname = "$env:WISP_TEST_CF_HOSTNAME".Trim().ToLower()
         if (-not $token -or -not $zone -or -not $hostname) {
-            Write-Info 'skipped: set NEXTSERVER_TEST_CF_API_TOKEN, NEXTSERVER_TEST_CF_ZONE and NEXTSERVER_TEST_CF_HOSTNAME to run it'
+            Write-Info 'skipped: set WISP_TEST_CF_API_TOKEN, WISP_TEST_CF_ZONE and WISP_TEST_CF_HOSTNAME to run it'
             $script:note = 'skipped (no Cloudflare token given)'
             return
         }
-        if ($hostname -ne $zone -and -not $hostname.EndsWith(".$zone")) { throw 'NEXTSERVER_TEST_CF_HOSTNAME must be in NEXTSERVER_TEST_CF_ZONE' }
+        if ($hostname -ne $zone -and -not $hostname.EndsWith(".$zone")) { throw 'WISP_TEST_CF_HOSTNAME must be in WISP_TEST_CF_ZONE' }
         $problems = @()
         $site = Invoke-ApiOk GET '/api/sites/alpha'
         $before = @($site.domains)
@@ -1345,11 +1345,11 @@ try {
             if ($procs.Count -ne 1) { $problems += "$($procs.Count) cloudflared.exe from $Root run" }
             foreach ($pr in $procs) {
                 Write-Info "cloudflared.exe pid $($pr.Id) runs as $($pr.UserName)"
-                if ($pr.UserName -ne 'NT SERVICE\NextServer-tunnel') { $problems += "cloudflared.exe runs as $($pr.UserName)" }
+                if ($pr.UserName -ne 'NT SERVICE\WISP-tunnel') { $problems += "cloudflared.exe runs as $($pr.UserName)" }
             }
-            $w = Get-CimInstance Win32_Service -Filter "Name='NextServer-tunnel'"
-            Write-Info "service NextServer-tunnel: $($w.State), account $($w.StartName), start mode $($w.StartMode)"
-            $script:tunnelSid = (New-Object Security.Principal.NTAccount('NT SERVICE\NextServer-tunnel')).Translate([Security.Principal.SecurityIdentifier]).Value
+            $w = Get-CimInstance Win32_Service -Filter "Name='WISP-tunnel'"
+            Write-Info "service WISP-tunnel: $($w.State), account $($w.StartName), start mode $($w.StartMode)"
+            $script:tunnelSid = (New-Object Security.Principal.NTAccount('NT SERVICE\WISP-tunnel')).Translate([Security.Principal.SecurityIdentifier]).Value
             if (@(Get-AclEntries (Join-Path $Root 'tunnel') | Where-Object { $_.Sid -eq $script:tunnelSid }).Count -eq 0) { $problems += 'the tunnel account has no entry on tunnel\' }
             if (@(Get-AclEntries (Join-Path $Root 'data') | Where-Object { $_.Sid -eq $script:tunnelSid }).Count -ne 0) { $problems += 'the tunnel account has an entry on data\' }
 
@@ -1402,19 +1402,19 @@ try {
             if (Test-Path -LiteralPath (Join-Path $Root "tunnel\$f")) { $problems += "tunnel\$f is still there after disconnect" }
         }
         if ($problems.Count -gt 0) { throw ($problems -join '; ') }
-        $script:note = "$hostname answered through the tunnel as NT SERVICE\NextServer-tunnel; record and tunnel removed"
+        $script:note = "$hostname answered through the tunnel as NT SERVICE\WISP-tunnel; record and tunnel removed"
     }
 
     Invoke-Step 'github' @('create') @('gh') {
-        $token = $env:NEXTSERVER_TEST_GH_TOKEN
-        $repo = $env:NEXTSERVER_TEST_GH_REPO
-        $branch = $env:NEXTSERVER_TEST_GH_BRANCH
+        $token = $env:WISP_TEST_GH_TOKEN
+        $repo = $env:WISP_TEST_GH_REPO
+        $branch = $env:WISP_TEST_GH_BRANCH
         if (-not $token -or -not $repo -or -not $branch) {
-            Write-Info 'skipped: set NEXTSERVER_TEST_GH_TOKEN, NEXTSERVER_TEST_GH_REPO (owner/name, private) and NEXTSERVER_TEST_GH_BRANCH to run it'
+            Write-Info 'skipped: set WISP_TEST_GH_TOKEN, WISP_TEST_GH_REPO (owner/name, private) and WISP_TEST_GH_BRANCH to run it'
             $script:note = 'skipped (no GitHub token given)'
             return
         }
-        if ($repo -notmatch '^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$') { throw 'NEXTSERVER_TEST_GH_REPO must look like owner/name' }
+        if ($repo -notmatch '^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$') { throw 'WISP_TEST_GH_REPO must look like owner/name' }
         # The body holds the token: send it without printing it.
         $r = Invoke-Api POST '/api/github/token' @{ token = $token }
         if ($r.Text.Contains($token)) { throw 'the API returned the token' }
@@ -1451,11 +1451,11 @@ try {
         }
     }
 
-    # Phase 4: import the nextserver-p4 Docker fixture, Switch over, Switch
+    # Phase 4: import the wisp-p4 Docker fixture, Switch over, Switch
     # back, Switch over again and Done with Docker. Problems that do not stop
     # the run are collected and fail the step at the end, so one run on the
     # Docker PC shows as much as it can.
-    Invoke-Step 'docker' @('setup') @('nextserver-p4') {
+    Invoke-Step 'docker' @('setup') @('wisp-p4') {
         $f = Get-P4Fixture
         $site = $f.Project
         $problems = New-Object System.Collections.Generic.List[string]
@@ -1474,7 +1474,7 @@ try {
             $proj = $null
             if ($st.overview) { $proj = @($st.overview.projects | Where-Object { $_.project -eq $site })[0] }
             if (-not $cli -or $st.state -ne 'running' -or $null -eq $proj) {
-                $why = if (-not $cli) { 'the docker command is not installed' } elseif ($st.state -ne 'running') { "Docker is $($st.state)" } else { "Docker has no project $site (run scripts\fixtures\nextserver-p4\fixture-up.ps1)" }
+                $why = if (-not $cli) { 'the docker command is not installed' } elseif ($st.state -ne 'running') { "Docker is $($st.state)" } else { "Docker has no project $site (run scripts\fixtures\wisp-p4\fixture-up.ps1)" }
                 if (-not $required) {
                     Write-Info "skipped: $why"
                     $script:note = "skipped ($why)"
@@ -1484,9 +1484,9 @@ try {
                 throw "-Only docker, but $why"
             }
             # The service is LocalSystem (the install step checked it), so this is what LocalSystem sees.
-            $svc = Get-CimInstance Win32_Service -Filter "Name='NextServer'"
+            $svc = Get-CimInstance Win32_Service -Filter "Name='WISP'"
             Write-Info "the service runs as $($svc.StartName) and reaches Docker $($st.version) (API $($st.apiVersion)); $(@($st.overview.projects).Count) compose projects"
-            if ($svc.StartName -ne 'LocalSystem') { $problems.Add("the NextServer service runs as $($svc.StartName), not LocalSystem") }
+            if ($svc.StartName -ne 'LocalSystem') { $problems.Add("the WISP service runs as $($svc.StartName), not LocalSystem") }
             Write-Info "overview of ${site}: $($proj.verdict), web $($proj.web), $($proj.running) of $(@($proj.containers).Count) containers running"
             if ($proj.verdict -ne 'importable' -or $proj.web -ne 'web' -or @($proj.containers).Count -ne 5 -or $proj.running -ne 4) {
                 $problems.Add("overview: $($proj.verdict) ($($proj.reason)), web '$($proj.web)', $($proj.running) of $(@($proj.containers).Count) running; want importable, web, 4 of 5")
@@ -1502,7 +1502,7 @@ try {
                 if ($c.State -ne $want.State -or $c.Restart -ne $want.Restart) { $bad += "$n is $($c.State) with restart $($c.Restart)" }
                 if ($c.Labels[$f.Label] -ne 'true') { $bad += "$n lacks the label $($f.Label)" }
             }
-            if ($bad.Count -gt 0) { throw "the fixture is not in its starting state ($($bad -join '; ')). Run scripts\fixtures\nextserver-p4\fixture-up.ps1, then this step again" }
+            if ($bad.Count -gt 0) { throw "the fixture is not in its starting state ($($bad -join '; ')). Run scripts\fixtures\wisp-p4\fixture-up.ps1, then this step again" }
             $dockerData = Wait-P4Data "$($f.Url)/data" '' 60 'linux'
             Write-Info "Docker site: $(Format-P4Data $dockerData)"
             if ($null -eq $dockerData -or -not $dockerData.ok) { throw "the Docker site $($f.Url)/data does not report ok: $($dockerData | ConvertTo-Json -Compress -Depth 4)" }
@@ -1571,7 +1571,7 @@ try {
             foreach ($s in @($imp.steps)) { if ($s.status -ne 'done') { $problems.Add("import step $($s.name) is $($s.status): $($s.message)") } }
 
             # The command report (postgres --version, psql x3, pg_dump).
-            Write-Info 'commands NextServer ran in the database container:'
+            Write-Info 'commands WISP ran in the database container:'
             foreach ($a in $argv) {
                 Write-Info ("  {0,-22} {1,-8} {2}" -f $a.Command, $a.Result, $a.Detail)
                 if ($a.Result -ne 'OK') { $problems.Add("command $($a.Command): $($a.Result) $($a.Detail)") }
@@ -1589,16 +1589,16 @@ try {
                     @{ Name = 'psql (extensions)'; Argv = $psql + @('--command=select extname, extversion from pg_extension order by 1') }
                 )
                 foreach ($x in $runs) {
-                    $o = @(& docker exec @env1 'nextserver-p4-db-1' @($x.Argv) 2>&1 | ForEach-Object { "$_" })
+                    $o = @(& docker exec @env1 'wisp-p4-db-1' @($x.Argv) 2>&1 | ForEach-Object { "$_" })
                     $code = $LASTEXITCODE
                     $line = (($o | Select-Object -First 3) -join ' / ').Replace($us, '|')
                     Write-Info ("  docker exec {0,-22} exit {1}: {2}" -f $x.Name, $code, $line)
                     $rec.dockerArgv += [ordered]@{ command = $x.Name; exit = $code; output = $line }
                     if ($code -ne 0) { $problems.Add("docker exec $($x.Name) exited $code`: $line") }
                 }
-                $dump = Join-Path ([IO.Path]::GetTempPath()) ('nextserver-p4-' + [guid]::NewGuid().ToString('N') + '.dump')
+                $dump = Join-Path ([IO.Path]::GetTempPath()) ('wisp-p4-' + [guid]::NewGuid().ToString('N') + '.dump')
                 $errf = "$dump.err"
-                $args1 = 'exec -e "PGOPTIONS=-c default_transaction_read_only=on" -e PGCONNECT_TIMEOUT=10 -e PGPASSWORD=' + $f.DbPassword + ' nextserver-p4-db-1 pg_dump --format=custom --no-password --username=' + $f.DbUser + ' --dbname=' + $f.DbName
+                $args1 = 'exec -e "PGOPTIONS=-c default_transaction_read_only=on" -e PGCONNECT_TIMEOUT=10 -e PGPASSWORD=' + $f.DbPassword + ' wisp-p4-db-1 pg_dump --format=custom --no-password --username=' + $f.DbUser + ' --dbname=' + $f.DbName
                 try {
                     $proc = Start-Process -FilePath 'docker' -ArgumentList $args1 -NoNewWindow -Wait -PassThru -RedirectStandardOutput $dump -RedirectStandardError $errf
                     $len = 0; $magic = ''
@@ -1628,7 +1628,7 @@ try {
             $wantVals = [ordered]@{
                 DATABASE_URL = $conn.OriginalString; DB_HOST = '127.0.0.1'; DB_PORT = "$($conn.Port)"; DB_USER = [Uri]::UnescapeDataString($creds[0])
                 DB_PASSWORD = [Uri]::UnescapeDataString($creds[1]); DB_NAME = $conn.AbsolutePath.TrimStart('/'); UPLOADS_DIR = (Join-Path $storage 'uploads')
-                SESSION_SECRET = 'p4-fixture-not-a-real-secret'; PUBLIC_SITE_NAME = 'NextServer P4 fixture'
+                SESSION_SECRET = 'p4-fixture-not-a-real-secret'; PUBLIC_SITE_NAME = 'WISP P4 fixture'
             }
             foreach ($k in $wantVals.Keys) {
                 if ($names -notcontains $k) { $problems.Add("the site has no setting $k"); continue }
@@ -1643,15 +1643,15 @@ try {
             if ($s.redis.state -ne 'running') { $problems.Add("the site's Redis is $($s.redis.state)") }
             if (@($s.domains).Count -ne 0) { $problems.Add("the site has domains before Switch over: $(@($s.domains) -join ', ')") }
 
-            # Same data on both, and the worker runs under NextServer (split settings).
+            # Same data on both, and the worker runs under WISP (split settings).
             $nsData = Wait-P4Data "http://127.0.0.1:$ProxyPort/data" "$site.localhost:$ProxyPort" 90 'win32'
             $dockerData = Wait-P4Data "$($f.Url)/data" '' 30 'linux'
-            Write-Info "NextServer: $(Format-P4Data $nsData)"
+            Write-Info "WISP: $(Format-P4Data $nsData)"
             Write-Info "Docker:     $(Format-P4Data $dockerData)"
-            $rec.data.imported = [ordered]@{ docker = $dockerData; nextserver = $nsData }
+            $rec.data.imported = [ordered]@{ docker = $dockerData; wisp = $nsData }
             foreach ($x in @(Compare-P4Data $dockerData $nsData)) { $problems.Add("after the import: $x") }
             if (-not ($nsData.worker.ok -and $nsData.worker.platform -eq 'win32' -and $nsData.worker.ageSeconds -lt 30)) {
-                $problems.Add("the worker does not run under NextServer with the split DB_* settings (heartbeat: $($nsData.worker | ConvertTo-Json -Compress))")
+                $problems.Add("the worker does not run under WISP with the split DB_* settings (heartbeat: $($nsData.worker | ConvertTo-Json -Compress))")
             }
 
             # ---- Switch over, after writing a row to the Docker site.
@@ -1694,9 +1694,9 @@ try {
             $gone = Invoke-Http GET "$($f.Url)/data" '' 5000
             if ($gone.Status -ne 0) { $problems.Add("the Docker site still answers $($gone.Status) after Switch over") }
             $nsData = Wait-P4Data "http://127.0.0.1:$ProxyPort/data" "$site.localhost:$ProxyPort" 120 'win32'
-            Write-Info "NextServer: $(Format-P4Data $nsData)"
+            Write-Info "WISP: $(Format-P4Data $nsData)"
             $rec.data.switched = $nsData
-            if ($nsData.db.latestNote -ne $marker) { $problems.Add("the row written to Docker before Switch over is not in NextServer (latest note '$($nsData.db.latestNote)')") }
+            if ($nsData.db.latestNote -ne $marker) { $problems.Add("the row written to Docker before Switch over is not in WISP (latest note '$($nsData.db.latestNote)')") }
             foreach ($x in @(Compare-P4Data $dockerAfterWrite $nsData)) { $problems.Add("after Switch over: $x") }
             Write-Info "earlier storage files kept in: $(@($imp.previous) -join ', ')"
             if (@($imp.previous).Count -lt 1) { $problems.Add('Switch over copied the volume again but recorded no previous folder') }
@@ -1729,7 +1729,7 @@ try {
             if ($null -eq $dockerBack -or -not $dockerBack.ok -or $dockerBack.db.latestNote -ne $marker) { $problems.Add('the Docker site does not answer with its data after Switch back') }
             $s = Invoke-ApiOk GET "/api/sites/$site"
             if (@($s.domains) -contains $f.Domain) { $problems.Add("Switch back left $($f.Domain) on the site") }
-            if (-not (Wait-P4Data "http://127.0.0.1:$ProxyPort/data" "$site.localhost:$ProxyPort" 60).ok) { $problems.Add('the NextServer site stopped answering after Switch back') }
+            if (-not (Wait-P4Data "http://127.0.0.1:$ProxyPort/data" "$site.localhost:$ProxyPort" 60).ok) { $problems.Add('the WISP site stopped answering after Switch back') }
 
             # ---- Switch over again, then Done with Docker.
             $timings = @{}
@@ -1751,7 +1751,7 @@ try {
             foreach ($n in $f.Containers.Keys) { if ($null -eq $left[$n]) { $problems.Add("Done with Docker: $n no longer exists (containers must never be deleted)") } }
             Write-Info 'Done with Docker: the record is gone; the containers stay (stopped, restart policy "no"); fixture-up.ps1 brings them back'
             $nsData = Wait-P4Data "http://127.0.0.1:$ProxyPort/data" "$site.localhost:$ProxyPort" 60 'win32'
-            if ($null -eq $nsData -or -not $nsData.ok -or $nsData.db.latestNote -ne $marker) { $problems.Add('the NextServer site does not answer with the data after Done with Docker') }
+            if ($null -eq $nsData -or -not $nsData.ok -or $nsData.db.latestNote -ne $marker) { $problems.Add('the WISP site does not answer with the data after Done with Docker') }
         } finally {
             # Leave Docker as it was where possible, then delete the site and its database.
             if ($null -ne $rec) {
@@ -1810,19 +1810,19 @@ try {
     if ($script:installed) {
         Invoke-Step 'uninstall' @() @() {
             $use = $Exe
-            if (-not (Test-Path -LiteralPath $use)) { $use = Join-Path $Root 'nextserver.exe' }
+            if (-not (Test-Path -LiteralPath $use)) { $use = Join-Path $Root 'WISP.exe' }
             $r = Invoke-Native $use @('uninstall', '--no-restart-prompt')
-            $left = @(Get-Service -Name 'NextServer*' -ErrorAction SilentlyContinue)
-            $key = Test-Path 'HKLM:\SOFTWARE\NextServer'
-            if ($r.Code -ne 0) { throw "nextserver uninstall failed with exit code $($r.Code)" }
+            $left = @(Get-Service -Name 'WISP*' -ErrorAction SilentlyContinue)
+            $key = Test-Path 'HKLM:\SOFTWARE\WISP'
+            if ($r.Code -ne 0) { throw "wisp uninstall failed with exit code $($r.Code)" }
             if ($left.Count -gt 0) { throw "services still registered: $(($left | ForEach-Object { $_.Name }) -join ', ')" }
-            if ($key) { throw 'HKLM\SOFTWARE\NextServer still exists' }
+            if ($key) { throw 'HKLM\SOFTWARE\WISP still exists' }
             if ($script:pgSid) {
                 foreach ($p in @($Root, (Join-Path $Root 'postgres'), $script:pgData)) {
                     if ((Test-Path -LiteralPath $p) -and @(Get-AclEntries $p | Where-Object { $_.Sid -eq $script:pgSid }).Count -ne 0) { throw "the PostgreSQL account still has an entry on $p" }
                 }
                 if (-not (Test-Path -LiteralPath (Join-Path $script:pgData 'PG_VERSION'))) { throw 'uninstall removed the PostgreSQL data folder' }
-                $pgProfile = Join-Path $env:SystemRoot 'ServiceProfiles\NextServer-postgres'
+                $pgProfile = Join-Path $env:SystemRoot 'ServiceProfiles\WISP-postgres'
                 if (Test-Path -LiteralPath $pgProfile) { Write-Info "profile folder still present: $pgProfile" }
             }
             if ($script:tunnelSid) {
@@ -1830,7 +1830,7 @@ try {
                     if ((Test-Path -LiteralPath $p) -and @(Get-AclEntries $p | Where-Object { $_.Sid -eq $script:tunnelSid }).Count -ne 0) { throw "the tunnel account still has an entry on $p" }
                 }
             }
-            $script:note = 'no NextServer services left'
+            $script:note = 'no WISP services left'
         }
         # Profile folders Windows still holds must be listed in the one-time
         # startup task. The task is left in place on purpose: it removes them
@@ -1838,11 +1838,11 @@ try {
         Invoke-Step 'leftovers' @('uninstall') @() {
             $profileRoot = Join-Path $env:SystemRoot 'ServiceProfiles'
             $profiles = @(Get-ChildItem -LiteralPath $profileRoot -Directory -ErrorAction SilentlyContinue |
-                Where-Object { $_.Name -like 'NextServer-site-*' -or ($_.Name -split '\.', 2)[0] -in @('NextServer-postgres', 'NextServer-tunnel') })
+                Where-Object { $_.Name -like 'WISP-site-*' -or ($_.Name -split '\.', 2)[0] -in @('WISP-postgres', 'WISP-tunnel') })
             if ($profiles.Count -eq 0) { $script:note = 'no profile folders left'; return }
             foreach ($p in $profiles) { Write-Info "profile folder still present: $($p.FullName)" }
-            $task = Get-ScheduledTask -TaskName 'NextServer cleanup' -ErrorAction SilentlyContinue
-            if (-not $task) { throw "$($profiles.Count) profile folder(s) left and no 'NextServer cleanup' task" }
+            $task = Get-ScheduledTask -TaskName 'WISP cleanup' -ErrorAction SilentlyContinue
+            if (-not $task) { throw "$($profiles.Count) profile folder(s) left and no 'WISP cleanup' task" }
             $action = @($task.Actions)[0]
             Write-Info "task: $($action.Execute) $($action.Arguments) as $($task.Principal.UserId), $(@($task.Triggers | ForEach-Object { $_.CimClass.CimClassName }) -join ', ')"
             if ($action.Arguments -notmatch '"([^"]+\.cmd)"') { throw "the task does not run a .cmd file: $($action.Arguments)" }

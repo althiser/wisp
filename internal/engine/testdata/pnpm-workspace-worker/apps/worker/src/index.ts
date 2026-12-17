@@ -14,8 +14,8 @@ declare function require(name: string): any;
 
 const fs = require("node:fs");
 const file = process.env.HEARTBEAT_FILE || "heartbeat.log";
-const release = process.env.NEXTSERVER_RELEASE_ID || "?";
-const name = process.env.NEXTSERVER_PROCESS || "?";
+const release = process.env.WISP_RELEASE_ID || "?";
+const name = process.env.WISP_PROCESS || "?";
 
 function line(kind: string): void {
   fs.appendFileSync(file, `${Date.now()} ${kind} release=${release} process=${name} pid=${process.pid}\n`);

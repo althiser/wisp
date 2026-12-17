@@ -84,7 +84,7 @@ import (
 	"fmt"
 	"time"
 
-	"nextserver/internal/deploy"
+	"wisp/internal/deploy"
 )
 
 // Time is a timestamp that encodes as RFC 3339 UTC with milliseconds
@@ -489,7 +489,7 @@ type EnvLine struct {
 	Comment string `json:"comment"`
 	// Set: the site has a value. Asked: the last failed deploy's app
 	// output named it. Hidden: the user hid it (only while not set).
-	// Provided: NextServer sets it (NODE_ENV, PORT, HOSTNAME, reserved
+	// Provided: WISP sets it (NODE_ENV, PORT, HOSTNAME, reserved
 	// names, DATABASE_URL with a managed database, REDIS_URL while the
 	// site's Redis is on).
 	Set      bool `json:"set"`
@@ -633,7 +633,7 @@ type SiteRedirect struct {
 
 // Site is the site object (section 5.1).
 type Site struct {
-	Name           string         `json:"name"`
+	Name string `json:"name"`
 	// DisplayName is the friendly name shown in the UI ("" = Name);
 	// Group is the heading the site sits under in the list ("" = none).
 	DisplayName    string         `json:"displayName"`
@@ -669,7 +669,7 @@ type Site struct {
 	EnvFiles []EnvFileInfo `json:"envFiles"`
 	// Redis is the site's Redis summary (section 5.1 "redis").
 	Redis SiteRedis `json:"redis"`
-	// Import is the site's import from Docker while NextServer keeps its
+	// Import is the site's import from Docker while WISP keeps its
 	// record (docs/api.md 15), else nil.
 	Import *ImportSummary `json:"import"`
 	// SuggestedRepo is the GitHub repo a folder site imported from Docker

@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/postgres"
+	"wisp/internal/api"
+	"wisp/internal/postgres"
 )
 
 // api.DatabaseElsewhereBackend: copy from a live Postgres server or restore

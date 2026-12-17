@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/store"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/store"
 )
 
 // The build cache keeps build work between a site's releases, in
@@ -41,7 +41,7 @@ import (
 //   - Turborepo writes straight into turbo/. Its entries are named by a
 //     content hash, so a finished entry is never wrong. A failed or
 //     cancelled build removes every entry written since it started (one
-//     may be half written), and so does the next build after NextServer
+//     may be half written), and so does the next build after WISP
 //     stopped mid-build (the .building marker).
 //   - Turborepo runs with --env-mode=loose (detect.WorkspaceBuildCommand),
 //     so it does not hash the site's variables; turbo.key does, and the

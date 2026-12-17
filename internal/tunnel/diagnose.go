@@ -25,7 +25,7 @@ type Check struct {
 	Detail string
 }
 
-// Diagnosis is "Check connection": what NextServer knows and what
+// Diagnosis is "Check connection": what WISP knows and what
 // Cloudflare answers, with no secret. Account and zone IDs show their
 // first 6 characters only; the tunnel ID is public anyway (every record
 // points at <id>.cfargotunnel.com). Text is the same as plain text to
@@ -68,7 +68,7 @@ type DomainDiagnosis struct {
 	SeesTunnel  Check
 }
 
-// HostFailure is a hostname whose "Make public" failed (since NextServer
+// HostFailure is a hostname whose "Make public" failed (since WISP
 // started).
 type HostFailure struct {
 	Hostname string
@@ -104,7 +104,7 @@ func (m *Manager) Diagnose(ctx context.Context) Diagnosis {
 	if c.Method == MethodToken {
 		api, err := m.apiFor(cctx, "")
 		if err != nil {
-			d.Token = &Check{Result: CheckUnknown, Detail: "NextServer couldn't read its saved token"}
+			d.Token = &Check{Result: CheckUnknown, Detail: "WISP couldn't read its saved token"}
 		} else {
 			tokenAPI = api
 			ch := m.check(api.VerifyToken(cctx))
@@ -125,7 +125,7 @@ func (m *Manager) Diagnose(ctx context.Context) Diagnosis {
 				cert, err = parseCert(b)
 			}
 			if err != nil {
-				dd.SameAccount = Check{Result: CheckUnknown, Detail: "NextServer couldn't read the stored certificate"}
+				dd.SameAccount = Check{Result: CheckUnknown, Detail: "WISP couldn't read the stored certificate"}
 				skip := Check{Result: CheckSkipped}
 				dd.ReadZone, dd.ListRecords, dd.EditRecords, dd.SeesTunnel = skip, skip, skip, skip
 				d.Domains = append(d.Domains, dd)
@@ -159,7 +159,7 @@ func (m *Manager) Diagnose(ctx context.Context) Diagnosis {
 					}
 				}
 			}
-			_, err = api.Records(cctx, z.ID, "nextserver-check."+z.Name)
+			_, err = api.Records(cctx, z.ID, "wisp-check."+z.Name)
 			dd.ListRecords = m.check(err)
 			dd.EditRecords = m.check(api.CanEditDNS(cctx, z.ID))
 		}
@@ -246,7 +246,7 @@ func day(t time.Time) string {
 func (d Diagnosis) text() string {
 	var b strings.Builder
 	line := func(format string, a ...any) { fmt.Fprintf(&b, format+"\n", a...) }
-	line("NextServer Cloudflare check, %s", d.At.Format("2006-01-02 15:04:05 UTC"))
+	line("WISP Cloudflare check, %s", d.At.Format("2006-01-02 15:04:05 UTC"))
 	method := map[string]string{MethodSignIn: "browser sign-in", MethodToken: "API token"}[d.Method]
 	line("Connected with: %s", orDash(method))
 	line("Cloudflare client: %s", orDash(d.Version))

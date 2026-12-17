@@ -18,8 +18,8 @@ func TestCheckInstallRoot(t *testing.T) {
 		DriveType:   func(v string) uint32 { return drives[strings.ToUpper(v)] },
 	}
 	ok := []string{
-		`C:\NextServer`, `c:\nextserver\`, `C:/NextServer`, `D:\Hosting\NextServer`, `C:\Program Files\NextServer`,
-		`C:\ProgramData\NextServer`, `C:\Users2\x`, `C:\UsersData`, `C:\Users..x\y`, `C:\Temporary`, `C:\Windows.old2\x`,
+		`C:\WISP`, `c:\wisp\`, `C:/WISP`, `D:\Hosting\WISP`, `C:\Program Files\WISP`,
+		`C:\ProgramData\WISP`, `C:\Users2\x`, `C:\UsersData`, `C:\Users..x\y`, `C:\Temporary`, `C:\Windows.old2\x`,
 	}
 	for _, p := range ok {
 		if err := checkInstallRoot(p, env); err != nil {
@@ -27,25 +27,25 @@ func TestCheckInstallRoot(t *testing.T) {
 		}
 	}
 	bad := map[string]string{
-		`C:\Users\me\Desktop\nextserver`:   "user profile",
+		`C:\Users\me\Desktop\wisp`:         "user profile",
 		`c:\users\me\Downloads\ns`:         "user profile",
-		`C:\Users`:                           "user profile",
-		`C:\Users\Public\NextServer`:         "user profile",
+		`C:\Users`:                         "user profile",
+		`C:\Users\Public\WISP`:             "user profile",
 		`C:\Users\me\AppData\Local\Temp\x`: "user profile",
-		`C:\Windows\NextServer`:              "Windows folder",
-		`C:\WINDOWS\System32`:                "Windows folder",
-		`C:\Temp\ns`:                         "temporary",
-		`C:\`:                                "root of a drive",
-		`D:\`:                                "root of a drive",
-		`E:\NextServer`:                      "fixed local disk",
-		`Z:\NextServer`:                      "fixed local disk",
-		`\\server\share\NextServer`:          "full local path",
-		`//server/share/NextServer`:          "full local path",
-		`\\?\C:\NextServer`:                  "full local path",
-		`NextServer`:                         "full local path",
-		`C:NextServer`:                       "full local path",
-		`\NextServer`:                        "full local path",
-		``:                                   "full local path",
+		`C:\Windows\WISP`:                  "Windows folder",
+		`C:\WINDOWS\System32`:              "Windows folder",
+		`C:\Temp\ns`:                       "temporary",
+		`C:\`:                              "root of a drive",
+		`D:\`:                              "root of a drive",
+		`E:\WISP`:                          "fixed local disk",
+		`Z:\WISP`:                          "fixed local disk",
+		`\\server\share\WISP`:              "full local path",
+		`//server/share/WISP`:              "full local path",
+		`\\?\C:\WISP`:                      "full local path",
+		`WISP`:                             "full local path",
+		`C:WISP`:                           "full local path",
+		`\WISP`:                            "full local path",
+		``:                                 "full local path",
 	}
 	for p, want := range bad {
 		err := checkInstallRoot(p, env)
@@ -65,7 +65,7 @@ func TestCheckInstallRoot(t *testing.T) {
 
 func TestProposedInstallRoot(t *testing.T) {
 	p := ProposedInstallRoot()
-	if len(p) != len(`C:\NextServer`) || !strings.HasSuffix(p, `:\NextServer`) {
+	if len(p) != len(`C:\WISP`) || !strings.HasSuffix(p, `:\WISP`) {
 		t.Errorf("ProposedInstallRoot = %q", p)
 	}
 	if err := CheckInstallRoot(p); err != nil {

@@ -16,14 +16,14 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/proxy"
-	"nextserver/internal/source"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
-	"nextserver/internal/supervisor/fakerunner"
-	"nextserver/internal/tools"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/proxy"
+	"wisp/internal/source"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
+	"wisp/internal/supervisor/fakerunner"
+	"wisp/internal/tools"
 )
 
 type fakeTools struct {
@@ -888,7 +888,7 @@ func TestBrokenPnpmReinstalled(t *testing.T) {
 	w.brokenPnpm.Store(2)
 	_, m = w.deploy(site.ID, store.TriggerManual)
 	if m.Error == nil || m.Error.Code != ErrToolDownloadFailed || m.Error.Step != StepInstall ||
-		!strings.Contains(m.Error.Message, "pnpm 12.18.0 was installed but does not run, so NextServer removed it again.") {
+		!strings.Contains(m.Error.Message, "pnpm 12.18.0 was installed but does not run, so WISP removed it again.") {
 		t.Fatalf("%+v", m.Error)
 	}
 	if n := w.pnpmRemoved.Load(); n != 3 {

@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/docker"
+	"wisp/internal/detect"
+	"wisp/internal/docker"
 )
 
 // ---------- a fake engine ----------

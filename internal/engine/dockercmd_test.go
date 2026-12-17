@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"nextserver/internal/dockerimport"
-	"nextserver/internal/store"
+	"wisp/internal/dockerimport"
+	"wisp/internal/store"
 )
 
 // The "Use Docker's command" suggestion gets the Dockerfile's build command

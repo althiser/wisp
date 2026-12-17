@@ -3,8 +3,8 @@ package https
 import (
 	"context"
 
-	"nextserver/internal/certstore"
-	"nextserver/internal/proxy"
+	"wisp/internal/certstore"
+	"wisp/internal/proxy"
 )
 
 // What Import from IIS (SPEC section 18) uses of HTTPS on this server: the

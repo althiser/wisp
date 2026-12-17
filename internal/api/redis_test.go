@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 func TestRedisRoutes(t *testing.T) {

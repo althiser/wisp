@@ -41,7 +41,7 @@ export function PublicHosts({ site }: { site: string }) {
 
 const busyLabel: Partial<Record<PublicHost["state"], string>> = {
   creating: "Routing through Cloudflare…",
-  checking: "Checking that NextServer answers…",
+  checking: "Checking that WISP answers…",
   removing: "Removing from Cloudflare…",
 };
 
@@ -252,7 +252,7 @@ function Row({ site, h, c }: { site: string; h: PublicHost; c: Cloudflare }) {
         tone: h.error && h.error.code !== "unreachable" ? "bad" : "busy",
         label: tlsFailure
           ? "Routed, but Cloudflare has no HTTPS certificate for this name"
-          : "Routed, but NextServer isn't answering through Cloudflare",
+          : "Routed, but WISP isn't answering through Cloudflare",
       };
       actions = (
         <>

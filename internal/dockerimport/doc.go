@@ -2,7 +2,7 @@
 // Phase 4 build plan, piece 2). It reads the Docker engine on this PC and
 // the files compose recorded, and turns each compose project into an import
 // plan. It changes nothing: not in Docker (it lists and inspects, and runs
-// only package docker's read-only commands), not in NextServer (no store,
+// only package docker's read-only commands), not in WISP (no store,
 // engine or API). Creating the site from a plan is the engine's job.
 //
 // # What it produces
@@ -20,7 +20,7 @@
 // fixed psql queries in the database container.
 //
 // A Plan never holds a secret. Settings carry a name, a decision (kept,
-// replaced with NextServer's database, Redis or storage path, dropped, or
+// replaced with WISP's database, Redis or storage path, dropped, or
 // needs attention) and a reason, never a value; Git remotes are reduced to
 // owner/repo; commands have passwords masked. It is safe to return from the
 // API and to store. At import time the engine calls [Scanner.Values], which
@@ -61,8 +61,8 @@
 //     missing. The site type and commands come from [Inspector] (package
 //     detect) on the source.
 //   - Settings are the web container's environment. Ones equal to the
-//     image's own are dropped, as are PORT, HOST and HOSTNAME (NextServer
-//     sets them), names NextServer reserves, and nginx-proxy's
+//     image's own are dropped, as are PORT, HOST and HOSTNAME (WISP
+//     sets them), names WISP reserves, and nginx-proxy's
 //     VIRTUAL_HOST and friends (their hostnames become domains). A value
 //     whose host (URL, host:port or bare name) resolves to the planned
 //     database or Redis container is replaced; one under a volume's mount

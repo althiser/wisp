@@ -119,7 +119,7 @@ func TestRemoveNeverBlocks(t *testing.T) {
 	defer func() { cancel(); close(f.block); <-stopped }()
 	time.Sleep(20 * time.Millisecond) // Run is idle
 	done := make(chan error, 1)
-	go func() { done <- c.Remove(sidA, `NT SERVICE\NextServer-site-blog`) }()
+	go func() { done <- c.Remove(sidA, `NT SERVICE\WISP-site-blog`) }()
 	select {
 	case err := <-done:
 		if err != nil {
@@ -238,7 +238,7 @@ func TestDamagedListIsSetAside(t *testing.T) {
 // The real remover reads the registry without elevation and finds no
 // profile for an account that never existed.
 func TestSystemProfilesExists(t *testing.T) {
-	ok, err := SystemProfiles{}.Exists(ServiceSIDString("nextserver-test-never-existed"))
+	ok, err := SystemProfiles{}.Exists(ServiceSIDString("wisp-test-never-existed"))
 	if err != nil || ok {
 		t.Errorf("Exists = %v, %v", ok, err)
 	}

@@ -20,7 +20,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"nextserver/internal/proc"
+	"wisp/internal/proc"
 )
 
 // Behavior is what a fake process does.

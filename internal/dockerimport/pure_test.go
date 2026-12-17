@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Paths Docker records map to the Windows paths NextServer can read.
+// Paths Docker records map to the Windows paths WISP can read.
 func TestClassifyAndCandidates(t *testing.T) {
 	cases := []struct {
 		in   string
@@ -94,7 +94,7 @@ func TestParseHostRef(t *testing.T) {
 
 func TestSiteName(t *testing.T) {
 	for in, want := range map[string]string{
-		"nextserver-s9": "nextserver-s9", "My_Shop": "my-shop", "2024-blog": "site-2024-blog", "--x--": "x", "": "imported-site",
+		"wisp-s9": "wisp-s9", "My_Shop": "my-shop", "2024-blog": "site-2024-blog", "--x--": "x", "": "imported-site",
 		"con": "con-site", strings.Repeat("abcdefghij", 5): "abcdefghijabcdefghijabcdefghijabcdefghij", "a__b..c": "a-b-c",
 	} {
 		if got := SiteName(in); got != want {

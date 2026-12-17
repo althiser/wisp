@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"nextserver/internal/proxy"
+	"wisp/internal/proxy"
 )
 
 // CheckPort reports whether a server could bind 127.0.0.1:port now (nil)
@@ -53,7 +53,7 @@ func (e *PortInUseError) Is(target error) bool { return target == ErrPortInUse }
 // PickPort returns the first port from first to last (inclusive) that is
 // not in assigned and that check accepts (nil error: it can be bound now).
 // assigned holds every port already given to an instance, running or not,
-// and the ports NextServer itself uses (website, admin, PostgreSQL).
+// and the ports WISP itself uses (website, admin, PostgreSQL).
 // first and last of 0 mean DefaultPortFirst and DefaultPortLast.
 func PickPort(first, last int, assigned []int, check func(port int) error) (int, error) {
 	if first == 0 && last == 0 {

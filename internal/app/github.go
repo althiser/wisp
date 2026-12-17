@@ -7,10 +7,10 @@ import (
 	"errors"
 	"net/http"
 
-	"nextserver/internal/api"
-	"nextserver/internal/engine"
-	"nextserver/internal/github"
-	"nextserver/internal/source"
+	"wisp/internal/api"
+	"wisp/internal/engine"
+	"wisp/internal/github"
+	"wisp/internal/source"
 )
 
 // ghWatcher adapts the GitHub connection to the engine's auto-deploy.

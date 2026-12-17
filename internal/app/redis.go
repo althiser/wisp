@@ -5,8 +5,8 @@ package app
 import (
 	"context"
 
-	"nextserver/internal/api"
-	"nextserver/internal/engine"
+	"wisp/internal/api"
+	"wisp/internal/engine"
 )
 
 func redisOut(r engine.Redis) api.Redis {

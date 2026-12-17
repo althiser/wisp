@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/dockerimport"
+	"wisp/internal/api"
+	"wisp/internal/dockerimport"
 )
 
 // Import from Docker, faked: Docker runs with two compose projects, "blog2"
@@ -45,7 +45,7 @@ func fakePlan() dockerimport.Plan {
 		Settings: []dockerimport.Setting{
 			{Name: "DATABASE_URL", Decision: dockerimport.DecisionReplaced, Replace: dockerimport.ReplaceDatabase, Form: dockerimport.FormURL, Reason: "database"},
 			{Name: "SESSION_SECRET", Decision: dockerimport.DecisionKept},
-			{Name: "PORT", Decision: dockerimport.DecisionDropped, Reason: "set_by_nextserver", Message: "NextServer sets PORT for the site."},
+			{Name: "PORT", Decision: dockerimport.DecisionDropped, Reason: "set_by_wisp", Message: "WISP sets PORT for the site."},
 		},
 		Domains: []dockerimport.Domain{{Host: "blog.example.com", From: "virtual-host", Key: "VIRTUAL_HOST"}},
 		Database: &dockerimport.Database{Container: "blog2-db-1", ContainerID: "bbbbbbbbbbbb", Image: "postgres:16", Setting: "DATABASE_URL", Host: "db:5432",
@@ -70,7 +70,7 @@ func (f *Fake) Docker(ctx context.Context) (api.DockerStatus, error) {
 				{ID: "aaaaaaaaaaaa", Name: "blog2-web-1", Service: "web", Image: "blog2-web", State: "running", Status: "Up 3 hours", RestartPolicy: "unless-stopped", Ports: []string{"0.0.0.0:80->3000/tcp"}},
 				{ID: "bbbbbbbbbbbb", Name: "blog2-db-1", Service: "db", Image: "postgres:16", State: "running", Status: "Up 3 hours", RestartPolicy: "unless-stopped", Ports: []string{}},
 			}},
-		{Project: "legacy", Verdict: dockerimport.VerdictCannotImport, Reason: "The database uses TimescaleDB, which NextServer's PostgreSQL doesn't have.",
+		{Project: "legacy", Verdict: dockerimport.VerdictCannotImport, Reason: "The database uses TimescaleDB, which WISP's PostgreSQL doesn't have.",
 			Containers: []dockerimport.ContainerSummary{}},
 	}}
 	v, a := "29.5.2", "1.54"
@@ -105,7 +105,7 @@ func (f *Fake) DockerGitHub(ctx context.Context, repo, branch, commit string) (a
 		return &s
 	}
 	if repo != "acme/blog2" {
-		return api.GitHubAccess{State: "not_signed_in", Message: str("NextServer isn't signed in to GitHub, so it can only read public repos, and " + repo + " isn't one it can see."),
+		return api.GitHubAccess{State: "not_signed_in", Message: str("WISP isn't signed in to GitHub, so it can only read public repos, and " + repo + " isn't one it can see."),
 			Repo: repo, Branch: str(branch), LocalCommit: str(commit), Relation: "unknown"}, nil
 	}
 	head := "1111111111111111111111111111111111111111"

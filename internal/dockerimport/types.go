@@ -1,6 +1,6 @@
 package dockerimport
 
-import "nextserver/internal/requirements"
+import "wisp/internal/requirements"
 
 // Everything here is JSON-serialisable and safe to return from the API and
 // to store with an import: it never holds an environment value, a password,
@@ -17,7 +17,7 @@ const (
 	// review screen asks for (a branch, a name in use).
 	VerdictImportable Verdict = "importable"
 	// VerdictNeedsRepo: the web service's code was not found (an image-only
-	// service, or compose files or build folders NextServer can't read); the
+	// service, or compose files or build folders WISP can't read); the
 	// review asks for the GitHub repo.
 	VerdictNeedsRepo Verdict = "needs_repo"
 	// VerdictCannotImport: nothing can be imported (no web service, a
@@ -90,7 +90,7 @@ type Plan struct {
 	// default) or to set up an empty database.
 	DatabaseAddress *DatabaseAddress `json:"databaseAddress,omitempty"`
 	Redis           *Redis           `json:"redis,omitempty"`
-	Volumes  []Volume  `json:"volumes"`
+	Volumes         []Volume         `json:"volumes"`
 	// Stop are the containers Switch over will stop, with the restart
 	// policies Switch back restores.
 	Stop      []StopContainer `json:"stop"`
@@ -169,10 +169,10 @@ type Detection struct {
 	DetectedBuildCommand   string `json:"detectedBuildCommand,omitempty"`
 	// DockerStart is the image's start command (ENTRYPOINT and CMD of the
 	// Dockerfile's last stage), for comparison.
-	DockerStart string `json:"dockerStart,omitempty"`
-	OutputDir      string    `json:"outputDir,omitempty"`
-	Redis          string    `json:"redis,omitempty"`
-	Problems       []Problem `json:"problems"`
+	DockerStart string    `json:"dockerStart,omitempty"`
+	OutputDir   string    `json:"outputDir,omitempty"`
+	Redis       string    `json:"redis,omitempty"`
+	Problems    []Problem `json:"problems"`
 }
 
 // Problem is a detection problem.
@@ -267,7 +267,7 @@ type Setting struct {
 	// the part of the value below the mount point (slash form).
 	Volume  string `json:"volume,omitempty"`
 	SubPath string `json:"subPath,omitempty"`
-	// Reason is a short code: image_default, set_by_nextserver,
+	// Reason is a short code: image_default, set_by_wisp,
 	// reserved_name, invalid_name, proxy_setting, database, redis, volume,
 	// secret_file, bind_mount, container_host, unknown_host,
 	// other_database, second_database, database_part (a user, password,
@@ -350,7 +350,7 @@ type DatabaseAddress struct {
 	// database_* kind they get when an empty database is set up instead.
 	Parts map[string]string `json:"parts,omitempty"`
 	// Message is the review's sentence: "DATABASE_URL points at
-	// 100.10.0.248:5432, which isn't a container on this PC. NextServer
+	// 100.10.0.248:5432, which isn't a container on this PC. WISP
 	// can't copy that database."
 	Message string `json:"message"`
 }

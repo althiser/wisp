@@ -12,8 +12,8 @@ import (
 
 	"golang.org/x/crypto/argon2"
 
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
 )
 
 // The backup password seals the settings part of every backup (package

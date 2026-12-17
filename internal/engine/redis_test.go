@@ -16,12 +16,12 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/logs"
-	"nextserver/internal/proc"
-	"nextserver/internal/redis"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor/fakerunner"
-	"nextserver/internal/tools"
+	"wisp/internal/logs"
+	"wisp/internal/proc"
+	"wisp/internal/redis"
+	"wisp/internal/store"
+	"wisp/internal/supervisor/fakerunner"
+	"wisp/internal/tools"
 )
 
 // fakeRedisTools is a Redis build that "downloads" on first use.

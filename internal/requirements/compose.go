@@ -84,19 +84,19 @@ var composeNames = []string{"compose.yaml", "compose.yml", "docker-compose.yml",
 
 type composeDoc struct {
 	Services map[string]composeSvc `yaml:"services"`
-	X        *xNextServer          `yaml:"x-nextserver"`
+	X        *xWISP                `yaml:"x-wisp"`
 }
 
 type composeSvc struct {
-	Image       string       `yaml:"image"`
-	Build       yaml.Node    `yaml:"build"`
-	Environment yaml.Node    `yaml:"environment"`
-	X           *xNextServer `yaml:"x-nextserver"`
+	Image       string    `yaml:"image"`
+	Build       yaml.Node `yaml:"build"`
+	Environment yaml.Node `yaml:"environment"`
+	X           *xWISP    `yaml:"x-wisp"`
 }
 
-// xNextServer is the x-nextserver extension: needs states requirements,
+// xWISP is the x-wisp extension: needs states requirements,
 // ignore waives them (by name, service or image).
-type xNextServer struct {
+type xWISP struct {
 	Needs  []string `yaml:"needs"`
 	Ignore []string `yaml:"ignore"`
 }
@@ -105,7 +105,7 @@ type xNextServer struct {
 var imageExtensions = map[string]string{"timescale/timescaledb*": "timescaledb", "timescale/timescaledb-ha": "timescaledb",
 	"postgis/postgis": "postgis", "pgvector/pgvector": "vector", "ankane/pgvector": "vector"}
 
-// compose reads the compose file and returns the names its x-nextserver
+// compose reads the compose file and returns the names its x-wisp
 // ignore lists.
 func (c *collector) compose() []string {
 	var names []string
@@ -197,7 +197,7 @@ func ignoreAlias(ignore *[]string, service, name string) {
 	}
 }
 
-// needs adds what x-nextserver needs states: a catalog program, service or
+// needs adds what x-wisp needs states: a catalog program, service or
 // extension by name, else a program.
 func (c *collector) needs(file string, names []string) {
 	for _, n := range names {
@@ -205,7 +205,7 @@ func (c *collector) needs(file string, names []string) {
 		if n == "" {
 			continue
 		}
-		ev := Evidence{File: file, Text: "x-nextserver needs " + n}
+		ev := Evidence{File: file, Text: "x-wisp needs " + n}
 		switch {
 		case c.cat.Service(n) != nil:
 			s := c.cat.Service(n)

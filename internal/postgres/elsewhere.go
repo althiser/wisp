@@ -24,8 +24,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // Databases from elsewhere (SPEC section 24): one unified copy/restore engine
@@ -220,7 +220,7 @@ func (f *Manager) checkExtensions(ctx context.Context, srv *server, needed []str
 				st.PackID = p.ID
 				st.PackName = p.Name
 				if srcVer != "" && srcVer != p.Version && strings.EqualFold(p.Extension, "timescaledb") {
-					st.Message = fmt.Sprintf("Backup uses TimescaleDB %s; NextServer will restore with %s and upgrade in place to %s.", srcVer, srcVer, p.Version)
+					st.Message = fmt.Sprintf("Backup uses TimescaleDB %s; WISP will restore with %s and upgrade in place to %s.", srcVer, srcVer, p.Version)
 				}
 			}
 			out = append(out, st)
@@ -231,7 +231,7 @@ func (f *Manager) checkExtensions(ctx context.Context, srv *server, needed []str
 			lic := p.License
 			msg := fmt.Sprintf("Available via the %s extension pack.", p.Name)
 			if srcVer != "" && srcVer != p.Version && strings.EqualFold(p.Extension, "timescaledb") {
-				msg = fmt.Sprintf("Backup uses TimescaleDB %s; NextServer will install the %s pack, restore with %s, and upgrade in place to %s.", srcVer, p.Name, srcVer, p.Version)
+				msg = fmt.Sprintf("Backup uses TimescaleDB %s; WISP will install the %s pack, restore with %s, and upgrade in place to %s.", srcVer, p.Name, srcVer, p.Version)
 			}
 			out = append(out, ExtensionStatus{
 				Name:          ext,
@@ -315,7 +315,7 @@ func (f *Manager) InspectRemoteDatabase(ctx context.Context, remoteURL string, t
 	if err != nil {
 		if looksDockerOnlyHost(host) {
 			out.DockerOnly = true
-			out.Message = fmt.Sprintf("%s only works inside Docker's own network; NextServer can't reach it from this PC. Use the database's published address on this PC, or export a dump file and use Restore from a file.", host)
+			out.Message = fmt.Sprintf("%s only works inside Docker's own network; WISP can't reach it from this PC. Use the database's published address on this PC, or export a dump file and use Restore from a file.", host)
 			return out, nil
 		}
 		return RemoteInspect{}, fmt.Errorf("couldn't connect to %s:%d/%s: %w", host, port, db, err)
@@ -462,7 +462,7 @@ func gunzipToTemp(src string) (string, error) {
 		return "", err
 	}
 	defer gr.Close()
-	out, err := os.CreateTemp("", "nextserver-gunzip-*")
+	out, err := os.CreateTemp("", "wisp-gunzip-*")
 	if err != nil {
 		return "", err
 	}
@@ -499,7 +499,7 @@ func utf16ToUTF8Temp(src string, bigEndian bool) (string, error) {
 		}
 	}
 	runes := utf16.Decode(u16)
-	out, err := os.CreateTemp("", "nextserver-utf8-*.sql")
+	out, err := os.CreateTemp("", "wisp-utf8-*.sql")
 	if err != nil {
 		return "", err
 	}
@@ -675,7 +675,7 @@ func (f *Manager) CopyFromRemote(ctx context.Context, req CopyRemoteRequest) (El
 	}
 
 	// Dump the remote database to a temp file using PGPASSWORD (never on CLI).
-	tmpDir, err := os.MkdirTemp("", "nextserver-pgcopy-*")
+	tmpDir, err := os.MkdirTemp("", "wisp-pgcopy-*")
 	if err != nil {
 		return ElsewhereResult{}, err
 	}

@@ -12,7 +12,7 @@ export function exampleVars(pe: ProjectEnv | null): EnvVarLine[] {
   return out;
 }
 
-/** Names the project lists that the site has no value for: not supplied by NextServer and not hidden. */
+/** Names the project lists that the site has no value for: not supplied by WISP and not hidden. */
 export function missingSettings(site: Site): string[] {
   return exampleVars(site.projectEnv)
     .filter((l) => !l.set && !l.provided && !l.hidden)

@@ -1,9 +1,9 @@
-// Package store is NextServer's persistent state: one SQLite database
+// Package store is WISP's persistent state: one SQLite database
 // (data/state.db) accessed through the pure-Go modernc.org/sqlite driver.
 //
 // The schema is created and upgraded by numbered migrations (migrations.go)
 // that run inside a transaction when [Open] is called; a database written by
-// a newer NextServer is refused rather than modified. A [Store] is safe for
+// a newer WISP is refused rather than modified. A [Store] is safe for
 // concurrent use: it uses WAL mode, a busy timeout and IMMEDIATE write
 // transactions.
 //

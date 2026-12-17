@@ -121,15 +121,15 @@ func (m *Manager) detailsOf(parts ...string) string {
 func refusedProblem(method, zone string) *Problem {
 	if method == MethodToken {
 		return &Problem{Code: ProblemSignInRefused, Action: ActionSettings,
-			Message: "Cloudflare refused NextServer's API token for " + zone + ". Connect again in Settings, Internet, with a token that has DNS: Edit for " + zone + "."}
+			Message: "Cloudflare refused WISP's API token for " + zone + ". Connect again in Settings, Internet, with a token that has DNS: Edit for " + zone + "."}
 	}
 	return &Problem{Code: ProblemSignInRefused, Action: ActionReconnect, Domain: zone,
-		Message: "Cloudflare refused NextServer's sign-in for " + zone + ". Connect " + zone + " again in Settings, Internet."}
+		Message: "Cloudflare refused WISP's sign-in for " + zone + ". Connect " + zone + " again in Settings, Internet."}
 }
 
 func otherAccountProblem(zone string) *Problem {
 	return &Problem{Code: ProblemOtherAccount, Action: ActionSettings,
-		Message: "This domain is in a different Cloudflare account than NextServer's tunnel. Move " + zone + " into the tunnel's account in Cloudflare, or disconnect and connect again with " + zone + " first."}
+		Message: "This domain is in a different Cloudflare account than WISP's tunnel. Move " + zone + " into the tunnel's account in Cloudflare, or disconnect and connect again with " + zone + " first."}
 }
 
 func inactiveProblem(zone string) *Problem {
@@ -142,12 +142,12 @@ func rateProblem() *Problem {
 }
 
 func networkProblem() *Problem {
-	return &Problem{Code: ProblemNetwork, Message: "NextServer can't reach Cloudflare. Check this PC's internet connection, then try again."}
+	return &Problem{Code: ProblemNetwork, Message: "WISP can't reach Cloudflare. Check this PC's internet connection, then try again."}
 }
 
 func tunnelGoneProblem() *Problem {
 	return &Problem{Code: ProblemTunnelGone, Action: ActionSettings,
-		Message: "NextServer's tunnel is gone from Cloudflare. Disconnect in Settings, Internet, and connect again."}
+		Message: "WISP's tunnel is gone from Cloudflare. Disconnect in Settings, Internet, and connect again."}
 }
 
 // recordProblem is the problem for a failed record creation in zone.

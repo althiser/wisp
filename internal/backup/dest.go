@@ -63,11 +63,11 @@ func ParseDestination(raw string, driveType func(root string) uint32) (Destinati
 	switch driveType(letter + `\`) {
 	case driveFixed, driveRemovable, driveRAMDisk:
 	case driveRemote:
-		return Destination{}, letter + ` is a mapped network drive, which the NextServer service can't see. Use its network path instead, like \\server\folder.`
+		return Destination{}, letter + ` is a mapped network drive, which the WISP service can't see. Use its network path instead, like \\server\folder.`
 	case driveCDROM:
 		return Destination{}, letter + " is a CD or DVD drive. Choose a folder on a disk."
 	default:
-		return Destination{}, `NextServer can't see drive ` + letter + `. If it's a mapped network drive, use its network path instead, like \\server\folder; if it's a USB disk, plug it in.`
+		return Destination{}, `WISP can't see drive ` + letter + `. If it's a mapped network drive, use its network path instead, like \\server\folder; if it's a USB disk, plug it in.`
 	}
 	return Destination{Path: filepath.Clean(letter + p[2:])}, ""
 }

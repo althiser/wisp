@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/tools"
+	"wisp/internal/tools"
 )
 
 // Workspace is a multi-package project found at the top of a source: a

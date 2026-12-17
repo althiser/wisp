@@ -383,12 +383,12 @@ const (
 	DecisionKept    = "kept"
 	DecisionDropped = "dropped"
 
-	ReasonMachine    = "machine"    // equal to this server's own environment
-	ReasonWindows    = "windows"    // set by Windows for the user who started PM2
-	ReasonPM2        = "pm2"        // PM2's own
-	ReasonPort       = "port"       // NextServer assigns ports
-	ReasonNextServer = "nextserver" // NextServer sets it (NODE_ENV, HOSTNAME, …)
-	ReasonInvalid    = "invalid"    // not a valid setting name
+	ReasonMachine = "machine" // equal to this server's own environment
+	ReasonWindows = "windows" // set by Windows for the user who started PM2
+	ReasonPM2     = "pm2"     // PM2's own
+	ReasonPort    = "port"    // WISP assigns ports
+	ReasonWISP    = "wisp"    // WISP sets it (NODE_ENV, HOSTNAME, …)
+	ReasonInvalid = "invalid" // not a valid setting name
 )
 
 // windowsSession are names Windows sets per user or per session; their
@@ -418,7 +418,7 @@ var validEnvName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 // EnvDecision says whether an app setting is kept, and why not. machine is
 // this server's own environment (upper-case names); provided reports the
-// names NextServer sets itself.
+// names WISP sets itself.
 func EnvDecision(name, value string, machine map[string]string, provided func(string) bool) (decision, reason string) {
 	u := strings.ToUpper(name)
 	switch {
@@ -429,7 +429,7 @@ func EnvDecision(name, value string, machine map[string]string, provided func(st
 	case windowsSession[u]:
 		return DecisionDropped, ReasonWindows
 	case provided != nil && provided(name):
-		return DecisionDropped, ReasonNextServer
+		return DecisionDropped, ReasonWISP
 	case !validEnvName.MatchString(name):
 		return DecisionDropped, ReasonInvalid
 	}
@@ -439,7 +439,7 @@ func EnvDecision(name, value string, machine map[string]string, provided func(st
 	return DecisionKept, ""
 }
 
-// KeptEnv is the app's environment as the NextServer site gets it: the
+// KeptEnv is the app's environment as the WISP site gets it: the
 // kept settings with their values.
 func KeptEnv(a App, machine map[string]string, provided func(string) bool) map[string]string {
 	out := map[string]string{}

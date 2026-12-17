@@ -14,11 +14,11 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/docker"
-	"nextserver/internal/dockerimport"
-	"nextserver/internal/iisimport"
-	"nextserver/internal/source"
-	"nextserver/internal/store"
+	"wisp/internal/docker"
+	"wisp/internal/dockerimport"
+	"wisp/internal/iisimport"
+	"wisp/internal/source"
+	"wisp/internal/store"
 )
 
 // Import from Docker (SPEC section 14, "Import" and "Switch over"). The
@@ -82,7 +82,7 @@ const (
 // Import error codes (Import.Error.Code).
 const (
 	ImportErrChanged     = "changed"       // the Docker site changed since the review
-	ImportErrInterrupted = "interrupted"   // NextServer stopped during the step
+	ImportErrInterrupted = "interrupted"   // WISP stopped during the step
 	ImportErrDocker      = "docker"        // Docker could not be reached or refused
 	ImportErrPortBusy    = "port_busy"     // the sites port stayed taken
 	ImportErrStep        = "step_failed"   // the step failed; Message says why
@@ -148,30 +148,30 @@ type ImportDatabase interface {
 type ImportDNS interface {
 	// ForeignTunnelRecord reports whether hostname's DNS record is one
 	// CNAME to another Cloudflare tunnel (<id>.cfargotunnel.com, not
-	// NextServer's) in a domain NextServer is connected to, and its target.
+	// WISP's) in a domain WISP is connected to, and its target.
 	ForeignTunnelRecord(ctx context.Context, hostname string) (target string, ok bool, err error)
 	// Repoint replaces that record (still pointing at target) with
-	// NextServer's own record for site.
+	// WISP's own record for site.
 	Repoint(ctx context.Context, site, hostname, target string) error
-	// Restore removes NextServer's record for hostname and puts back a
+	// Restore removes WISP's record for hostname and puts back a
 	// CNAME to target.
 	Restore(ctx context.Context, site, hostname, target string) error
 	// Connected reports whether hostname is under a domain connected to
-	// Cloudflare (with NextServer's tunnel): only those are routed and
+	// Cloudflare (with WISP's tunnel): only those are routed and
 	// checked (SPEC section 19).
 	Connected(hostname string) bool
 	// WildcardOnly reports whether hostname has no DNS record of its own
 	// and a wildcard record ("*.<parent>") that does not send it to
-	// NextServer's tunnel covers it; wildcard is that record's name and
+	// WISP's tunnel covers it; wildcard is that record's name and
 	// content its target. Read-only.
 	WildcardOnly(ctx context.Context, hostname string) (wildcard, content string, ok bool, err error)
-	// Route creates NextServer's record for hostname (one of site's
+	// Route creates WISP's record for hostname (one of site's
 	// domains) on its tunnel, never replacing a record.
 	Route(ctx context.Context, site, hostname string) error
 	// Unroute removes the record Route made (nothing else).
 	Unroute(ctx context.Context, site, hostname string) error
 	// Check fetches hostname's identity path through Cloudflare once
-	// (SPEC section 16): nil when this NextServer answered.
+	// (SPEC section 16): nil when this WISP answered.
 	Check(ctx context.Context, hostname string) *NameProblem
 	// SiteChanged says the site's domains are now domains (records of
 	// removed ones go).
@@ -218,7 +218,7 @@ type GitHubAccess struct {
 	// that does not help).
 	InstallURL string `json:"installUrl"`
 	// CanDeploy: the code can be fetched now (ok, or a public repo while
-	// NextServer isn't signed in).
+	// WISP isn't signed in).
 	CanDeploy   bool   `json:"canDeploy"`
 	Repo        string `json:"repo"`
 	Branch      string `json:"branch"`
@@ -257,15 +257,15 @@ type ImportDeps struct {
 	// StopGrace is how long a container may take to stop (default 10 s).
 	StopGrace time.Duration
 	// CheckWait bounds how long Switch over checks each name until it
-	// reaches NextServer (default 60 s); CheckPoll is the interval
+	// reaches WISP (default 60 s); CheckPoll is the interval
 	// (default 5 s).
 	CheckWait, CheckPoll time.Duration
 	// IIS is Import from IIS (iisimports.go). nil: not available.
 	IIS *IISDeps
 }
 
-// NameProblem is why a name did not reach NextServer (the codes of
-// docs/api.md 11.2: tunnel_down, other_server, not_nextserver,
+// NameProblem is why a name did not reach WISP (the codes of
+// docs/api.md 11.2: tunnel_down, other_server, not_wisp,
 // unreachable).
 type NameProblem struct {
 	Code    string
@@ -278,7 +278,7 @@ type NameProblem struct {
 // DockerStatus is GET /api/docker.
 type DockerStatus struct {
 	// State: running, not_running, not_answering, access_denied, too_old,
-	// error, unavailable (this NextServer has no Docker support).
+	// error, unavailable (this WISP has no Docker support).
 	State      string                 `json:"state"`
 	Message    *string                `json:"message"`
 	Version    *string                `json:"version"`
@@ -291,7 +291,7 @@ type DockerPlan struct {
 	Plan dockerimport.Plan `json:"plan"`
 	// NameTaken: a site of the plan's name exists.
 	NameTaken bool `json:"nameTaken"`
-	// Import is this project's import NextServer keeps, if any.
+	// Import is this project's import WISP keeps, if any.
 	Import *ImportSummary `json:"import"`
 	// GitHub is the access check of the plan's GitHub source (nil unless
 	// the source is a GitHub repo and GitHub can be checked).
@@ -388,18 +388,18 @@ type ImportDNSChange struct {
 	Repointed      bool   `json:"repointed"`
 	Restored       bool   `json:"restored"`
 	// Wildcard is the wildcard record ("*.example.com") that answered for
-	// the name before NextServer created a record of its own; nil for a
+	// the name before WISP created a record of its own; nil for a
 	// repointed record.
 	Wildcard *string `json:"wildcard"`
 }
 
-// ImportNameCheck is whether a domain reached NextServer after Switch
+// ImportNameCheck is whether a domain reached WISP after Switch
 // over (SPEC section 19).
 type ImportNameCheck struct {
 	Hostname string `json:"hostname"`
 	OK       bool   `json:"ok"`
 	// Code and Message say why not (nil when OK): tunnel_down,
-	// other_server, not_nextserver or unreachable.
+	// other_server, not_wisp or unreachable.
 	Code      *string `json:"code"`
 	Message   *string `json:"message"`
 	Details   *string `json:"details"`
@@ -414,7 +414,7 @@ type ImportSwitch struct {
 	// Hints are the DNS or proxy changes the user makes by hand.
 	Hints []string `json:"hints"`
 	// Checks are the last checks of the domains under a connected
-	// Cloudflare domain; Warning is true when one did not reach NextServer.
+	// Cloudflare domain; Warning is true when one did not reach WISP.
 	Checks  []ImportNameCheck `json:"checks"`
 	Warning bool              `json:"warning"`
 	// IIS is what Switch over changed in IIS, PM2 and HTTPS on this server
@@ -517,7 +517,7 @@ type dnsRec struct {
 	Repointed bool   `json:"repointed"`
 	Restored  bool   `json:"restored"`
 	// Wildcard: the name had no record of its own and this wildcard
-	// covered it; Switch over created NextServer's record (Repointed) and
+	// covered it; Switch over created WISP's record (Repointed) and
 	// Switch back deletes it. Target is the wildcard's content.
 	Wildcard string `json:"wildcard,omitempty"`
 }
@@ -592,7 +592,7 @@ var stepLabels = map[string]string{
 	"restart_policy": "Keep the containers stopped",
 	"port":           "Wait for the sites port",
 	"domains":        "Move the domains",
-	"reach":          "Check the domains reach NextServer",
+	"reach":          "Check the domains reach WISP",
 	"start":          "Start the containers",
 }
 
@@ -816,11 +816,11 @@ func (im *importer) run(id int64, job func(ctx context.Context)) {
 // docker returns the engine client, or a refusal.
 func (e *Engine) importDocker() (ImportDocker, error) {
 	if e.imp.deps.Docker == nil {
-		return nil, errf(CodeInvalidState, "Import from Docker isn't available in this NextServer.")
+		return nil, errf(CodeInvalidState, "Import from Docker isn't available in this WISP.")
 	}
 	d, err := e.imp.deps.Docker()
 	if err != nil {
-		return nil, &Error{Code: CodeDocker, Message: "NextServer couldn't open Docker's engine.", Err: err}
+		return nil, &Error{Code: CodeDocker, Message: "WISP couldn't open Docker's engine.", Err: err}
 	}
 	return d, nil
 }
@@ -853,12 +853,12 @@ func dockerErr(err error) error {
 // compose project on this PC. Docker not running is a normal answer.
 func (e *Engine) DockerStatus(ctx context.Context) (DockerStatus, error) {
 	if e.imp.deps.Docker == nil {
-		m := "Import from Docker isn't available in this NextServer."
+		m := "Import from Docker isn't available in this WISP."
 		return DockerStatus{State: "unavailable", Message: &m}, nil
 	}
 	d, err := e.imp.deps.Docker()
 	if err != nil {
-		m := "NextServer couldn't open Docker's engine."
+		m := "WISP couldn't open Docker's engine."
 		return DockerStatus{State: "error", Message: &m}, nil
 	}
 	fail := func(err error) (DockerStatus, error) {
@@ -989,7 +989,7 @@ func (e *Engine) CheckImportGitHub(ctx context.Context, repo, branch, commit str
 	}
 	a := e.githubAccess(ctx, repo, branch, commit)
 	if a == nil {
-		return GitHubAccess{}, errf(CodeInvalidState, "GitHub isn't available in this NextServer.")
+		return GitHubAccess{}, errf(CodeInvalidState, "GitHub isn't available in this WISP.")
 	}
 	return *a, nil
 }
@@ -1088,7 +1088,7 @@ func (e *Engine) StartImport(ctx context.Context, req StartImportRequest) (Impor
 		src = ImportFromFolder
 	case p.Source.Kind == "":
 		if src == ImportFromFolder {
-			fields["source"] = "NextServer can't read this site's build folder. Choose its GitHub repo."
+			fields["source"] = "WISP can't read this site's build folder. Choose its GitHub repo."
 		}
 		src = ImportFromGitHub
 	case src == ImportFromFolder && !hasFolder:
@@ -1096,13 +1096,13 @@ func (e *Engine) StartImport(ctx context.Context, req StartImportRequest) (Impor
 	case src == "" && !hasFolder:
 		src = ImportFromGitHub
 	case src == "":
-		// No choice made: GitHub when NextServer can deploy from it now.
+		// No choice made: GitHub when WISP can deploy from it now.
 		if a := e.githubAccess(ctx, p.Source.Repo, planBranch, ""); a == nil || a.CanDeploy {
 			src = ImportFromGitHub
 		} else if a.State == AccessBranchMissing {
 			fields["branch"] = sentence(a.Message, "The branch "+planBranch+" no longer exists on GitHub.") + " Choose another branch, or import from the folder."
 		} else {
-			fields["source"] = sentence(a.Message, "NextServer can't read the GitHub repo.") + " Choose to import from GitHub or from the folder."
+			fields["source"] = sentence(a.Message, "WISP can't read the GitHub repo.") + " Choose to import from GitHub or from the folder."
 		}
 	}
 	ch.Source = src
@@ -1203,7 +1203,7 @@ func (e *Engine) StartImport(ctx context.Context, req StartImportRequest) (Impor
 	x.row = row
 	e.log.Info("import from Docker started", "project", req.Project, "site", ch.Name, "import", row.ID)
 	if !e.imp.claim(row.ID) {
-		return Import{}, errf(CodeInvalidState, "NextServer is stopping.")
+		return Import{}, errf(CodeInvalidState, "WISP is stopping.")
 	}
 	e.publishImport(x)
 	e.imp.run(row.ID, func(ctx context.Context) { e.runImport(ctx, row.ID) })
@@ -1218,7 +1218,7 @@ func sentence(s, def string) string {
 	return s
 }
 
-// ListImports returns every import NextServer keeps, oldest first.
+// ListImports returns every import WISP keeps, oldest first.
 func (e *Engine) ListImports(ctx context.Context) ([]Import, error) {
 	rows, err := e.st.ListImports(ctx)
 	if err != nil {
@@ -1326,7 +1326,7 @@ func (e *Engine) beginAction(x *importRec, action string) error {
 		return errf(CodeInvalidState, importStateRefusal(x.row.State))
 	}
 	if !e.imp.claim(x.row.ID) {
-		return errf(CodeInvalidState, "NextServer is stopping, or this import is busy.")
+		return errf(CodeInvalidState, "WISP is stopping, or this import is busy.")
 	}
 	return nil
 }
@@ -1438,7 +1438,7 @@ func (e *Engine) DoneWithDocker(ctx context.Context, id string) error {
 }
 
 // DoneWithImport ("Done with Docker", "Done with IIS") forgets a switched
-// import's record. Nothing in Docker, IIS, PM2 or NextServer changes.
+// import's record. Nothing in Docker, IIS, PM2 or WISP changes.
 func (e *Engine) DoneWithImport(ctx context.Context, id string) error {
 	x, err := e.loadImport(ctx, id)
 	if err != nil {
@@ -1567,7 +1567,7 @@ func (e *Engine) recoverImports(ctx context.Context) error {
 		case ImportSwitchBackFailed:
 			what = "Switch back"
 		}
-		x.row.Error = "NextServer stopped during " + what
+		x.row.Error = "WISP stopped during " + what
 		if x.row.Step != "" {
 			x.row.Error += ", at the step \"" + stepLabel(x.row.Step) + "\""
 		}

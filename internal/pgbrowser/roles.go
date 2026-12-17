@@ -188,7 +188,7 @@ func (m *Manager) ResetRolePassword(ctx context.Context, major int, database, ro
 		return RolePasswordResult{}, errors.New("choose a role")
 	}
 	if role == "postgres" {
-		return RolePasswordResult{}, errors.New("NextServer manages the postgres superuser password itself")
+		return RolePasswordResult{}, errors.New("WISP manages the postgres superuser password itself")
 	}
 	pw := password
 	if pw == "" {

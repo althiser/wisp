@@ -1,4 +1,4 @@
-// Package proxy is NextServer's public HTTP listener (SPEC section 6): one
+// Package proxy is WISP's public HTTP listener (SPEC section 6): one
 // server that routes each request by its Host header to a site's current
 // upstream (a release process on a local port) or static folder.
 //

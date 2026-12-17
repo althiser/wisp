@@ -3,7 +3,7 @@
 // Package exeproc finds, waits for and ends the processes that run one
 // executable, matched by its full image path (never by file name alone),
 // and asks the Windows Restart Manager which programs hold a file. The
-// installer uses it to make sure nothing runs the installed nextserver.exe
+// installer uses it to make sure nothing runs the installed WISP.exe
 // before it replaces that file.
 //
 // Exported surface: [Process] (Role, Describe, IsPostgresWorker), [List],
@@ -43,12 +43,12 @@ func (p Process) args() []string {
 	return a[1:]
 }
 
-// Role says in plain words what a nextserver.exe process is, from its
-// command line: "the NextServer service", "the PostgreSQL worker (service
-// NextServer-postgres)", ...
+// Role says in plain words what a WISP.exe process is, from its
+// command line: "the WISP service", "the PostgreSQL worker (service
+// WISP-postgres)", ...
 func (p Process) Role() string {
 	if p.CommandLine == "" {
-		return "a NextServer process"
+		return "a WISP process"
 	}
 	a := p.args()
 	flag := func(name string) (string, bool) {
@@ -66,32 +66,32 @@ func (p Process) Role() string {
 		return "", false
 	}
 	if len(a) == 0 {
-		return "the NextServer window"
+		return "the WISP window"
 	}
 	switch a[0] {
 	case "service":
-		return "the NextServer service"
+		return "the WISP service"
 	case "worker":
 		if v, ok := flag("--postgres"); ok {
 			if v != "" && !strings.HasPrefix(v, "-") {
-				return "the PostgreSQL " + v + " worker, service NextServer-postgres-" + v
+				return "the PostgreSQL " + v + " worker, service WISP-postgres-" + v
 			}
-			return "the PostgreSQL worker, service NextServer-postgres"
+			return "the PostgreSQL worker, service WISP-postgres"
 		}
 		if _, ok := flag("--tunnel"); ok {
-			return "the Cloudflare Tunnel worker, service NextServer-tunnel"
+			return "the Cloudflare Tunnel worker, service WISP-tunnel"
 		}
 		site, _ := flag("--site")
 		if _, ok := flag("--pipe"); ok {
 			return "the worker of site " + site + ", console mode"
 		}
-		return "the worker of site " + site + ", service NextServer-site-" + site
+		return "the worker of site " + site + ", service WISP-site-" + site
 	case "run":
-		return "NextServer running in a console window"
+		return "WISP running in a console window"
 	case "install", "uninstall":
-		return "another NextServer " + a[0]
+		return "another WISP " + a[0]
 	}
-	return "a NextServer process (" + strings.Join(a, " ") + ")"
+	return "a WISP process (" + strings.Join(a, " ") + ")"
 }
 
 // IsPostgresWorker reports whether p is the PostgreSQL worker.
@@ -108,7 +108,7 @@ func (p Process) IsPostgresWorker() bool {
 	return false
 }
 
-// Describe is "process 1234: the NextServer service".
+// Describe is "process 1234: the WISP service".
 func (p Process) Describe() string { return fmt.Sprintf("process %d: %s", p.PID, p.Role()) }
 
 // snapshot lists every process with its parent and file name.
@@ -131,7 +131,7 @@ func snapshot() ([]windows.ProcessEntry32, error) {
 
 // List returns the processes whose image is exe (compared as full paths,
 // ignoring case), leaving out this process and the processes that started
-// it (the NextServer window that runs an elevated install waits for it).
+// it (the WISP window that runs an elevated install waits for it).
 // A process that cannot be opened to read its path is left out.
 func List(exe string) ([]Process, error) {
 	exe = filepath.Clean(exe)
@@ -180,7 +180,7 @@ func Children(pid uint32) []string {
 }
 
 // Query returns a process's image path and command line (any program, not
-// only NextServer's). Import from IIS reads the command line of the
+// only WISP's). Import from IIS reads the command line of the
 // process listening on an upstream port.
 func Query(pid uint32) (path, cmd string, err error) { return query(pid) }
 

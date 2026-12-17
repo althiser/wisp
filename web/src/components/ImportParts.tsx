@@ -367,7 +367,7 @@ export function ImportActions({
       >
         <div className="flex flex-col gap-3 text-[14.5px] text-muted">
           <p>
-            This affects only the import of <span className="font-medium text-text">{site}</span>: NextServer forgets it, and Switch back will no longer be offered for this site.
+            This affects only the import of <span className="font-medium text-text">{site}</span>: WISP forgets it, and Switch back will no longer be offered for this site.
           </p>
           <p>{iis ? "The IIS site and the PM2 app stay stopped. Nothing is deleted in IIS or PM2." : "The Docker containers stay stopped. Nothing is deleted in Docker."}</p>
           {dialogError("done") && (
@@ -532,7 +532,7 @@ function SwitchOverDialog({
             {domains.length > 0 && (
               <li>
                 {andList(domains)} {domains.length > 1 ? "move" : "moves"} to {site}.
-                {cf?.method ? " A Cloudflare record that points at another tunnel is pointed at NextServer." : ""}
+                {cf?.method ? " A Cloudflare record that points at another tunnel is pointed at WISP." : ""}
               </li>
             )}
             <li>Switch back undoes all of this.</li>

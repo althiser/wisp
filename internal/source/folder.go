@@ -32,7 +32,7 @@ var DefaultFolderExcludes = []string{
 var defaultFileExcludes = []string{".DS_Store", "Thumbs.db"}
 
 // CopyIgnoredEnvFiles: a file named .env or .env.<name> is copied even when
-// a .gitignore leaves it out, because someone pointing NextServer at their
+// a .gitignore leaves it out, because someone pointing WISP at their
 // own folder expects their settings to come along. Example files
 // (.env.example, .env.sample, .env.template, .env.defaults, .env.dist)
 // follow the normal rules.
@@ -51,7 +51,7 @@ var readDir = os.ReadDir
 // Folder fetches local folders.
 type Folder struct {
 	// SkipAbs lists absolute folders never copied (for example the
-	// NextServer root, in case a source folder contains it).
+	// WISP root, in case a source folder contains it).
 	SkipAbs []string
 }
 
@@ -65,7 +65,7 @@ func (f *Folder) Resolve(ctx context.Context, s Spec) (Revision, error) {
 	case errors.Is(err, fs.ErrNotExist):
 		return Revision{}, &Error{Code: CodeNotFound, Message: fmt.Sprintf("The folder %s does not exist.", s.Path), Err: err}
 	case err != nil:
-		return Revision{}, &Error{Code: CodeNotFound, Message: fmt.Sprintf("NextServer can't read the folder %s.", s.Path), Err: err}
+		return Revision{}, &Error{Code: CodeNotFound, Message: fmt.Sprintf("WISP can't read the folder %s.", s.Path), Err: err}
 	case !fi.IsDir():
 		return Revision{}, &Error{Code: CodeNotAFolder, Message: fmt.Sprintf("%s is a file, not a folder.", s.Path)}
 	}
@@ -125,7 +125,7 @@ func (f *Folder) Fetch(ctx context.Context, rev Revision, dest string, opt Fetch
 		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 			return c.res, err
 		}
-		return c.res, &Error{Code: CodeFetchFailed, Message: "NextServer could not copy the site's folder.", Err: err}
+		return c.res, &Error{Code: CodeFetchFailed, Message: "WISP could not copy the site's folder.", Err: err}
 	}
 	c.res.Ref = "f" + hex.EncodeToString(c.sum.Sum(nil))[:15]
 	c.res.Manifest = c.manifest

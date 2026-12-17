@@ -1,4 +1,4 @@
-module nextserver
+module wisp
 
 go 1.27
 

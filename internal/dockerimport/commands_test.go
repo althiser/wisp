@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/docker"
+	"wisp/internal/detect"
+	"wisp/internal/docker"
 )
 
 func TestDockerfileCopies(t *testing.T) {

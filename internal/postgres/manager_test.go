@@ -17,11 +17,11 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // ---- fakes ----------------------------------------------------------------
@@ -665,7 +665,7 @@ func TestDownloadFailureAndSignInFailure(t *testing.T) {
 	if s := h.waitState(StateFailed); s.Error == nil || s.Error.Code != ProblemDownload {
 		t.Fatalf("error %+v", s.Error)
 	}
-	// A cluster whose superuser password NextServer lacks.
+	// A cluster whose superuser password WISP lacks.
 	h2 := newHarness(t)
 	foreign := t.TempDir()
 	os.WriteFile(filepath.Join(foreign, "PG_VERSION"), []byte("18\n"), 0o600)

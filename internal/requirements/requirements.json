@@ -41,7 +41,7 @@
     { "match": ["build-essential", "build-base", "make", "g++", "gcc", "python3-dev", "pkg-config", "pkgconfig", "libc-dev", "musl-dev", "node-gyp"], "none": "Build tools for native modules; on Windows the install uses prebuilt binaries or explains what is missing." },
     { "match": ["libvips", "libvips-dev", "vips", "vips-dev"], "none": "sharp ships its own Windows build of libvips." },
     { "match": ["fonts-*", "font-*", "fontconfig", "libnss3", "libatk*", "libgbm*", "libxss1", "libasound2", "libgtk-3-0", "libx11-*", "libxcomposite1", "libxdamage1", "libxrandr2", "libdrm2", "libcups2", "libpango*", "libcairo2", "xvfb"], "none": "Libraries and fonts a browser needs on Linux; Windows has them." },
-    { "match": ["nginx", "caddy", "supervisor"], "none": "NextServer runs and routes the app itself." },
+    { "match": ["nginx", "caddy", "supervisor"], "none": "WISP runs and routes the app itself." },
     { "match": ["inotify-tools"], "linuxOnly": "It uses Linux's inotify, which Windows doesn't have." },
     { "match": ["cron", "cronie", "dcron", "busybox-openrc"], "linuxOnly": "It's a Linux scheduler. Run the job as a background process instead." },
     { "match": ["systemd", "openrc", "runit"], "linuxOnly": "It's a Linux service manager." },

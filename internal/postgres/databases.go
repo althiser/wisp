@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/dotenv"
-	"nextserver/internal/proc"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/dotenv"
+	"wisp/internal/proc"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // DefaultEnvKey is the variable a site's connection string goes into.
@@ -38,7 +38,7 @@ func (m *server) running(ctx context.Context) (tools.Postgres, config, string, e
 		return tools.Postgres{}, config{}, "", err
 	}
 	if !ok {
-		return tools.Postgres{}, config{}, "", invalidState("NextServer can't sign in to the database server.")
+		return tools.Postgres{}, config{}, "", invalidState("WISP can't sign in to the database server.")
 	}
 	return pg, m.config(), pw, nil
 }
@@ -127,7 +127,7 @@ func (m *server) createDatabase(ctx context.Context, siteName, envKey string, re
 			m.dropQuietly(ctx, pg, c.Port, superPW, name)
 		}
 		if strings.Contains(res.Stderr, "already exists") {
-			return nil, invalidState("The database server already has a database named " + name + " that NextServer did not make.")
+			return nil, invalidState("The database server already has a database named " + name + " that WISP did not make.")
 		}
 		return nil, fmt.Errorf("create database %s: %w", name, err)
 	}

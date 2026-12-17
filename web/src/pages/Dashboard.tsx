@@ -723,7 +723,7 @@ function SiteRow({
   );
 }
 
-/** A small note on a site NextServer is importing from Docker or IIS, until "Done with Docker" or "Done with IIS". */
+/** A small note on a site WISP is importing from Docker or IIS, until "Done with Docker" or "Done with IIS". */
 function ImportMarker({ state, kind }: { state: string; kind?: string }) {
   const from = kind === "iis" ? "IIS" : "Docker";
   const stuck = ["import_failed", "port_busy", "switch_failed", "switch_back_failed"].includes(state);

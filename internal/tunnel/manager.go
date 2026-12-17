@@ -16,12 +16,12 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/logs"
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/logs"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // Settings keys. The configuration is plain JSON; every secret is sealed
@@ -44,7 +44,7 @@ type Installer interface {
 
 // Host is the account the tunnel client runs as. Console mode: this
 // process's own (Runner proc.Direct). Service mode: the worker service
-// NextServer-tunnel on its own virtual account (Runner a worker.Runner
+// WISP-tunnel on its own virtual account (Runner a worker.Runner
 // whose launcher starts that service; Prepare grants the account its
 // folder; Release stops the worker).
 type Host struct {
@@ -153,7 +153,7 @@ type zoneConf struct {
 	AddedAt   time.Time `json:"addedAt"`
 }
 
-// record is a DNS record NextServer created: removal only ever touches
+// record is a DNS record WISP created: removal only ever touches
 // these, by RecordID (or, when Cloudflare gave no ID, the CNAME of that
 // name pointing at this tunnel).
 type record struct {
@@ -173,7 +173,7 @@ type leftover struct {
 	At           time.Time `json:"at"`
 }
 
-// Manager connects NextServer to Cloudflare, runs the tunnel client and
+// Manager connects WISP to Cloudflare, runs the tunnel client and
 // makes sites' hostnames public. It is safe for concurrent use.
 type Manager struct {
 	o   Options
@@ -345,7 +345,7 @@ func (m *Manager) update(fn func(s *Status)) {
 	m.mu.Unlock()
 	if after != before {
 		m.log.Info("cloudflare tunnel", "state", after)
-		m.tlog.WriteLine("system", "NextServer: tunnel "+strings.ReplaceAll(after, "_", " "))
+		m.tlog.WriteLine("system", "WISP: tunnel "+strings.ReplaceAll(after, "_", " "))
 	}
 }
 
@@ -452,7 +452,7 @@ func (m *Manager) editConfig(ctx context.Context, fn func(c *config)) error {
 	return m.saveConfig(ctx, c)
 }
 
-func secretAAD(key string) []byte { return []byte("nextserver/" + key) }
+func secretAAD(key string) []byte { return []byte("wisp/" + key) }
 
 func (m *Manager) saveSecret(ctx context.Context, key string, plain []byte) error {
 	ct, err := m.o.Secrets.Seal(plain, secretAAD(key))
@@ -528,7 +528,7 @@ func (m *Manager) apiFor(ctx context.Context, zoneID string) (API, error) {
 
 // Start loads the saved settings and, when a tunnel is set up, starts the
 // client in the background. It also removes records of hostnames that no
-// site has any more (a change while NextServer was not running).
+// site has any more (a change while WISP was not running).
 func (m *Manager) Start(ctx context.Context) error {
 	if err := m.loadConfig(ctx); err != nil {
 		return err
@@ -549,7 +549,7 @@ func (m *Manager) Start(ctx context.Context) error {
 }
 
 // Close stops the client and every background task (the connection stays
-// set up and starts again with NextServer).
+// set up and starts again with WISP).
 func (m *Manager) Close() error {
 	m.opMu.Lock()
 	defer m.opMu.Unlock()
@@ -761,7 +761,7 @@ func tunnelsDashboard(accountID string) string {
 
 var nonName = regexp.MustCompile(`[^a-z0-9]+`)
 
-// tunnelName is "nextserver-<pc>-<4 hex>": recognisable in Cloudflare's
+// tunnelName is "wisp-<pc>-<4 hex>": recognisable in Cloudflare's
 // list, and never the name of a tunnel left by an earlier install.
 func (m *Manager) tunnelName() string {
 	n := m.o.MachineName
@@ -775,7 +775,7 @@ func (m *Manager) tunnelName() string {
 	if n == "" {
 		n = "pc"
 	}
-	return "nextserver-" + n + "-" + randHex(2)
+	return "wisp-" + n + "-" + randHex(2)
 }
 
 // ExportToken returns the pasted API token when the tunnel was set up with

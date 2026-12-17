@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 func TestCloudflareRoutes(t *testing.T) {
@@ -106,10 +106,10 @@ func TestCloudflareRoutesList(t *testing.T) {
 	var rt api.CloudflareRoutes
 	c.decode(r, 200, &rt)
 	if rt.Tunnel.ID == "" || len(rt.Names) != 1 || rt.Names[0].Hostname != "shop.example.com" || rt.Names[0].Site == nil ||
-		!rt.Names[0].CreatedByNextServer || rt.Unreadable == nil || len(rt.Elsewhere) != 1 || rt.Elsewhere[0].Tunnel == nil {
+		!rt.Names[0].CreatedByWISP || rt.Unreadable == nil || len(rt.Elsewhere) != 1 || rt.Elsewhere[0].Tunnel == nil {
 		t.Fatalf("routes %s", r.body)
 	}
-	for _, k := range []string{`"createdByNextServer":true`, `"missing":false`, `"wildcard":true`, `"service":null`, `"unreadable":[]`} {
+	for _, k := range []string{`"createdByWISP":true`, `"missing":false`, `"wildcard":true`, `"service":null`, `"unreadable":[]`} {
 		if !strings.Contains(string(r.body), k) {
 			t.Fatalf("no %s in %s", k, r.body)
 		}

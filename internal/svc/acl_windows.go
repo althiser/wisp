@@ -13,7 +13,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 // File access masks used by the plan (same values as spike S8).
@@ -31,7 +31,7 @@ const (
 )
 
 // ExeName is the executable's file name inside the install root.
-const ExeName = "nextserver.exe"
+const ExeName = "WISP.exe"
 
 const (
 	sidSystem = "S-1-5-18"
@@ -161,7 +161,7 @@ func ApplyRules(rules []Rule) error {
 
 // aclMu serialises read-modify-write DACL updates across concurrent
 // PrepareSite / PreparePostgres / PrepareTunnel calls, which all touch
-// shared paths (the install root, sites\ and nextserver.exe).
+// shared paths (the install root, sites\ and WISP.exe).
 var aclMu sync.Mutex
 
 // aclWritten is called before every DACL write (local: without propagation

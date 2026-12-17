@@ -606,7 +606,7 @@ func PlaceNodeFiles(exists func(rel string) bool, dirs []string, line string) Fi
 // FileProblem is the sentence for a node file not in the folder a command
 // runs in: what names the command ("The background process worker").
 func FileProblem(what, file, tried string, p FilePlace) string {
-	s := fmt.Sprintf("%s runs node %s, but there is no such file in %s (NextServer looked for %s)", what, file, FolderName(tried),
+	s := fmt.Sprintf("%s runs node %s, but there is no such file in %s (WISP looked for %s)", what, file, FolderName(tried),
 		path.Join(tried, filepath.ToSlash(file)))
 	if p.Found {
 		return s + "; it is in " + FolderName(p.Dir) + "."

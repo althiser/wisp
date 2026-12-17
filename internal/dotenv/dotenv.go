@@ -1,6 +1,6 @@
 // Package dotenv parses pasted .env text with the rules in docs/api.md
 // section 8 ("POST /api/env/parse"). It is the one .env parser in
-// NextServer: the API uses it for the parse endpoint and package detect for
+// WISP: the API uses it for the parse endpoint and package detect for
 // .env.example files.
 //
 // Rules: one KEY=value per line; a leading "export " is ignored; blank lines

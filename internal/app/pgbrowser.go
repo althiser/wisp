@@ -7,9 +7,9 @@ import (
 	"errors"
 	"net/http"
 
-	"nextserver/internal/api"
-	"nextserver/internal/pgbrowser"
-	"nextserver/internal/postgres"
+	"wisp/internal/api"
+	"wisp/internal/pgbrowser"
+	"wisp/internal/postgres"
 )
 
 // api.DatabaseBrowserBackend: database browser and query tool (SPEC section 23).

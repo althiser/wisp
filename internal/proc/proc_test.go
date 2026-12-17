@@ -20,9 +20,9 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/testhelper"
-	"nextserver/internal/winjob"
+	"wisp/internal/paths"
+	"wisp/internal/testhelper"
+	"wisp/internal/winjob"
 )
 
 func TestMain(m *testing.M) { testhelper.Main(m.Run, nil) }
@@ -40,7 +40,7 @@ func testEnv(t *testing.T, vars map[string]string) *Env {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e.Set(testhelper.EnvMode, "1") // NEXTSERVER_* is reserved for site vars, so set it directly
+	e.Set(testhelper.EnvMode, "1") // WISP_* is reserved for site vars, so set it directly
 	return e
 }
 
@@ -66,7 +66,7 @@ func TestBuildEnvFromScratch(t *testing.T) {
 	root := t.TempDir()
 	l, _ := paths.New(root)
 	e, ignored, err := BuildEnv(SiteBaseEnv(l, "blog", `C:\ns\tools\node\v26`, `C:\ns\tools\pnpm\12`),
-		map[string]string{"API_URL": "https://x", "Path": "evil", "NEXTSERVER_SHUTDOWN_PIPE": "x", "nextserver_storage": `C:\elsewhere`, "NODE_OPTIONS": "--max-old-space-size=512"})
+		map[string]string{"API_URL": "https://x", "Path": "evil", "WISP_SHUTDOWN_PIPE": "x", "wisp_storage": `C:\elsewhere`, "NODE_OPTIONS": "--max-old-space-size=512"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ func TestBuildEnvFromScratch(t *testing.T) {
 		"TMP":                     l.SiteTemp("blog"),
 		"LOCALAPPDATA":            l.SiteLocalAppData("blog"),
 		"PNPM_CONFIG_STORE_DIR":   l.SiteStore("blog"),
-		"NEXTSERVER_STORAGE":      l.SiteStorage("blog"),
+		"WISP_STORAGE":            l.SiteStorage("blog"),
 		"NEXT_TELEMETRY_DISABLED": "1",
 		"API_URL":                 "https://x",
 		"NODE_OPTIONS":            "--max-old-space-size=512",
@@ -96,7 +96,7 @@ func TestBuildEnvFromScratch(t *testing.T) {
 	if !strings.HasPrefix(got["PATH"], `C:\ns\tools\node\v26;C:\ns\tools\pnpm\12;`) {
 		t.Errorf("PATH = %q", got["PATH"])
 	}
-	if strings.Join(ignored, ",") != "NEXTSERVER_SHUTDOWN_PIPE,Path,nextserver_storage" {
+	if strings.Join(ignored, ",") != "Path,WISP_SHUTDOWN_PIPE,wisp_storage" {
 		t.Errorf("ignored = %v", ignored)
 	}
 	// Nothing from our own environment leaks in.

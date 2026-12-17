@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/detect"
+	"wisp/internal/detect"
 )
 
 func writeFiles(t *testing.T, dir string, files map[string]string) {

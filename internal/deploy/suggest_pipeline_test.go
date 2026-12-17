@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 // TestStartStallNoted: a start that prints only spinner frames is noted on

@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 // MoveResult is what a move between versions did.

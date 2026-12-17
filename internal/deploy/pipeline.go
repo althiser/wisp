@@ -15,13 +15,13 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/logs"
-	"nextserver/internal/proc"
-	"nextserver/internal/source"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
-	"nextserver/internal/tools"
+	"wisp/internal/detect"
+	"wisp/internal/logs"
+	"wisp/internal/proc"
+	"wisp/internal/source"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
+	"wisp/internal/tools"
 )
 
 // stepError is a step failure with a deploy error code and a sentence.
@@ -233,7 +233,7 @@ func (j *job) finish(err error, step string) {
 	case errors.Is(err, errUserCancel) || (j.ctx.Err() != nil && errors.Is(context.Cause(j.ctx), errUserCancel)):
 		j.dep.Status, j.dep.Error = store.DeployCanceled, ""
 	default:
-		code, msg := ErrInterrupted, "NextServer stopped during this deploy."
+		code, msg := ErrInterrupted, "WISP stopped during this deploy."
 		var se *stepError
 		var output []string
 		var unreachable *Unreachable
@@ -532,7 +532,7 @@ func (j *job) settle(startedAt time.Time) {
 			if p.LastError != "" {
 				msg += " (" + p.LastError + ")"
 			}
-			j.sys("%s. The website is live; NextServer keeps restarting %s and the site shows a warning.", msg, p.Name)
+			j.sys("%s. The website is live; WISP keeps restarting %s and the site shows a warning.", msg, p.Name)
 		}
 	}
 }
@@ -912,7 +912,7 @@ func (j *job) install(ctx context.Context, b *built) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return fail(ErrToolDownloadFailed, "NextServer could not find a Node version matching the site's setting.", err)
+		return fail(ErrToolDownloadFailed, "WISP could not find a Node version matching the site's setting.", err)
 	}
 	j.sys("Using Node %s (%s).", res.Version, res.Source)
 	var logMu sync.Mutex
@@ -976,7 +976,7 @@ func (j *job) install(ctx context.Context, b *built) error {
 		return err
 	}
 	for _, k := range ignored {
-		j.sys("Ignored the variable %s: NextServer sets it.", k)
+		j.sys("Ignored the variable %s: WISP sets it.", k)
 	}
 	b.env = env
 	b.legacy = hasLegacyOpenSSL(env)
@@ -1639,7 +1639,7 @@ func (j *job) reachReader(ctx context.Context) func(output []string) *Unreachabl
 }
 
 // siteEndpoints are the URL settings the new version gets: the site's own
-// variables, and what NextServer supplies where the site has no value.
+// variables, and what WISP supplies where the site has no value.
 func (j *job) siteEndpoints(ctx context.Context) []Endpoint {
 	vars := map[string]string{}
 	if supplied, err := j.d.o.Env.SuppliedEnv(ctx, j.site, false); err == nil {

@@ -6,9 +6,9 @@ import (
 	"context"
 	"net/url"
 
-	"nextserver/internal/api"
-	"nextserver/internal/postgres"
-	"nextserver/internal/svc"
+	"wisp/internal/api"
+	"wisp/internal/postgres"
+	"wisp/internal/svc"
 )
 
 // api.PostgresVersionsBackend: several PostgreSQL versions and extension

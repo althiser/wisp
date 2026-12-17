@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/proc"
+	"wisp/internal/proc"
 )
 
 // PathFinder is the real [ProgramFinder]: it searches folders the way

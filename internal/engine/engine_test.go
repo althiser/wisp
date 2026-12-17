@@ -20,14 +20,14 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/logs"
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
-	"nextserver/internal/supervisor/fakerunner"
-	"nextserver/internal/tools"
+	"wisp/internal/logs"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
+	"wisp/internal/supervisor/fakerunner"
+	"wisp/internal/tools"
 )
 
 type fakeTools struct{ dir string }
@@ -520,7 +520,7 @@ func TestEngineStaticSiteAndRestartRecovery(t *testing.T) {
 		t.Fatal(err)
 	}
 	en.waitState("blog", StateStopped)
-	// Simulate a deploy cut short by a crash of NextServer.
+	// Simulate a deploy cut short by a crash of WISP.
 	s, _ := en.st.GetSiteByName(ctx, "docs")
 	en.st.CreateDeploy(ctx, store.Deploy{SiteID: s.ID, Status: store.DeployRunning, Meta: `{"steps":[{"name":"fetch","status":"running"}],"source":{"kind":"folder"},"finished":false}`})
 	en.close()

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/github/githubtest"
+	"wisp/internal/detect"
+	"wisp/internal/github/githubtest"
 )
 
 // brainrotRepo is shaped like the pnpm/Turborepo workspace that made the

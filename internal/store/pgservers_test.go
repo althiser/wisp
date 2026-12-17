@@ -82,7 +82,7 @@ func TestMigrationSingleServerBecomesDefault(t *testing.T) {
 // that never enabled PostgreSQL has no server.
 func TestMigrationDisabledAndFresh(t *testing.T) {
 	ctx := context.Background()
-	s := openAt(t, 15, `INSERT INTO settings(key, value, updated_at) VALUES('postgres', '{"enabled":false,"dataDir":"C:\\NextServer\\pgdata","port":5433}', 1)`)
+	s := openAt(t, 15, `INSERT INTO settings(key, value, updated_at) VALUES('postgres', '{"enabled":false,"dataDir":"C:\\WISP\\pgdata","port":5433}', 1)`)
 	srv, _ := s.ListPGServers(ctx)
 	if len(srv) != 1 || srv[0].Enabled || srv[0].Port != 5433 {
 		t.Fatalf("servers %+v", srv)

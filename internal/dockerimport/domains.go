@@ -14,7 +14,7 @@ type Domain struct {
 	From string `json:"from"`
 	// Key is the label (or "VIRTUAL_HOST") it came from.
 	Key string `json:"key"`
-	// Path is a path prefix the rule also required, if any; NextServer
+	// Path is a path prefix the rule also required, if any; WISP
 	// routes whole hostnames, so the review shows it.
 	Path string `json:"path,omitempty"`
 }

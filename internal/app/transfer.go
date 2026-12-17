@@ -10,12 +10,12 @@ import (
 	"sort"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/engine"
-	"nextserver/internal/github"
-	"nextserver/internal/https"
-	"nextserver/internal/secrets"
-	"nextserver/internal/tunnel"
+	"wisp/internal/api"
+	"wisp/internal/engine"
+	"wisp/internal/github"
+	"wisp/internal/https"
+	"wisp/internal/secrets"
+	"wisp/internal/tunnel"
 )
 
 // Secrets export and import (SPEC section 8, docs/api.md section 13).
@@ -38,14 +38,14 @@ import (
 //     credentials: they belong to this PC's tunnel and its DNS records; the
 //     new PC creates its own tunnel;
 //   - the managed database's connection variable while it still holds the
-//     value NextServer set, the database passwords and the PostgreSQL
+//     value WISP set, the database passwords and the PostgreSQL
 //     superuser password: they belong to this PC's database server (the
 //     variable is set again when the database is created on the new PC);
 //   - the admin password (set on first run), the secrets key itself (it
 //     never leaves this PC) and the per-site Server Actions keys (made anew;
 //     open browser tabs reload once).
 
-const exportFormat = "nextserver-secrets"
+const exportFormat = "wisp-secrets"
 
 type exportPayload struct {
 	Format          string         `json:"format"`
@@ -136,7 +136,7 @@ func (b *backend) collectExport(ctx context.Context) (exportPayload, error) {
 	}
 	p.Excluded = append([]string{}, excludedAlways...)
 	if dbVar {
-		p.Excluded = append(p.Excluded, "Database connection variables NextServer set (set again when the database is created)")
+		p.Excluded = append(p.Excluded, "Database connection variables WISP set (set again when the database is created)")
 	}
 	return p, nil
 }
@@ -183,7 +183,7 @@ func (b *backend) ExportSecrets(ctx context.Context, pass string) (api.ExportFil
 		return api.ExportFile{}, errOut(err)
 	}
 	b.a.log.Info("secrets exported", "sites", len(p.Sites))
-	return api.ExportFile{Name: "nextserver-secrets-" + time.Now().Format("20060102") + ".nxsecrets", Data: data}, nil
+	return api.ExportFile{Name: "wisp-secrets-" + time.Now().Format("20060102") + ".nxsecrets", Data: data}, nil
 }
 
 // openImport decrypts and checks a file.
@@ -194,16 +194,16 @@ func openImport(file []byte, pass string) (exportPayload, error) {
 	case errors.Is(err, secrets.ErrWrongPassphrase):
 		return p, api.ErrInvalidInput("passphrase", "The passphrase is wrong.")
 	case errors.Is(err, secrets.ErrExportVersion):
-		return p, api.ErrInvalidInput("file", "This file was made by a newer NextServer; update NextServer first.")
+		return p, api.ErrInvalidInput("file", "This file was made by a newer WISP; update WISP first.")
 	case err != nil:
-		return p, api.ErrInvalidInput("file", "This file is not a NextServer secrets export, or it is damaged.")
+		return p, api.ErrInvalidInput("file", "This file is not a WISP secrets export, or it is damaged.")
 	}
 	defer clear(plain)
 	if err := json.Unmarshal(plain, &p); err != nil || p.Format != exportFormat {
-		return p, api.ErrInvalidInput("file", "This file is not a NextServer secrets export, or it is damaged.")
+		return p, api.ErrInvalidInput("file", "This file is not a WISP secrets export, or it is damaged.")
 	}
 	if p.Version != 1 {
-		return p, api.ErrInvalidInput("file", "This file was made by a newer NextServer; update NextServer first.")
+		return p, api.ErrInvalidInput("file", "This file was made by a newer WISP; update WISP first.")
 	}
 	return p, nil
 }

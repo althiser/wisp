@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/deploy"
-	"nextserver/internal/store"
+	"wisp/internal/deploy"
+	"wisp/internal/store"
 )
 
 // Watcher is what auto-deploy needs from the GitHub connection
@@ -268,7 +268,7 @@ func (p *poller) check(s store.Site) {
 			msg = se.Sentence()
 		}
 		prev := w.err
-		w.err = fmt.Sprintf("%s NextServer tries again at %s.", strings.TrimSuffix(msg, "."), next.Local().Format("15:04"))
+		w.err = fmt.Sprintf("%s WISP tries again at %s.", strings.TrimSuffix(msg, "."), next.Local().Format("15:04"))
 		p.mu.Unlock()
 		p.e.log.Warn("auto-deploy check failed", "site", s.Name, "failures", w.failures, "err", err)
 		if prev != w.err {

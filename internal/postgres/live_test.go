@@ -17,23 +17,23 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // TestLivePostgres runs the real pinned PostgreSQL build in console mode
 // (as the current user, on a high port): enable with a real download and
 // initdb, two site databases with real sign-ins, isolation between them,
 // size and connection reporting, stop and start, an unclean kill, drop and
-// disable. Opt in with NEXTSERVER_LIVE_TESTS=1. The download goes to
+// disable. Opt in with WISP_LIVE_TESTS=1. The download goes to
 // .cache\live-postgres\tools and is removed afterwards unless it was there
 // before. No password or connection string is printed.
 func TestLivePostgres(t *testing.T) {
-	if os.Getenv("NEXTSERVER_LIVE_TESTS") != "1" {
-		t.Skip("set NEXTSERVER_LIVE_TESTS=1 to run against a real PostgreSQL download")
+	if os.Getenv("WISP_LIVE_TESTS") != "1" {
+		t.Skip("set WISP_LIVE_TESTS=1 to run against a real PostgreSQL download")
 	}
 	if windows.GetCurrentProcessToken().IsElevated() {
 		t.Skip("PostgreSQL refuses administrator rights; run the live test unelevated")
@@ -308,9 +308,9 @@ func TestLivePostgres(t *testing.T) {
 		t.Fatalf("after kill: %s rows", c)
 	}
 
-	// 5b. An unclean stop with NextServer gone too: every postgres.exe is
-	// killed at once (what the kill-on-close job does when NextServer dies),
-	// postmaster.pid stays behind, and a fresh NextServer starts.
+	// 5b. An unclean stop with WISP gone too: every postgres.exe is
+	// killed at once (what the kill-on-close job does when WISP dies),
+	// postmaster.pid stays behind, and a fresh WISP starts.
 	m.def().o.Backoff = func(int) time.Duration { return time.Hour } // this manager must not restart it
 	killAll(t, pg)
 	deadline = time.Now().Add(30 * time.Second)

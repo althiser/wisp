@@ -12,13 +12,13 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/logs"
-	"nextserver/internal/proc"
-	"nextserver/internal/redis"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
-	"nextserver/internal/tools"
+	"wisp/internal/detect"
+	"wisp/internal/logs"
+	"wisp/internal/proc"
+	"wisp/internal/redis"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
+	"wisp/internal/tools"
 )
 
 // A site's Redis server (SPEC section 9a): one redis-server process per site
@@ -264,7 +264,7 @@ func (e *Engine) setRedisState(name string, r *redisRun, state string, fn func(r
 	})
 	if changed {
 		e.log.Info("redis", "site", name, "state", state)
-		r.writeLog("NextServer: Redis is " + state)
+		r.writeLog("WISP: Redis is " + state)
 	}
 	e.publishRedis(name, r, changed)
 }
@@ -391,7 +391,7 @@ func (e *Engine) hasVar(ctx context.Context, siteID int64, key string) (bool, er
 // ---- user actions -------------------------------------------------------
 
 // EnableRedis turns Redis on for the site: a port (avoiding every assigned
-// Redis port and NextServer's own ports) and a password are made, or those
+// Redis port and WISP's own ports) and a password are made, or those
 // of data kept from before are used again, and the server is downloaded if
 // needed and started in the background. maxMemoryMB 0 keeps the current or
 // default cap. A running website gets a pending restart (it reads REDIS_URL
@@ -408,7 +408,7 @@ func (e *Engine) EnableRedis(ctx context.Context, name string, maxMemoryMB int) 
 		return Redis{}, errf(CodeInvalidState, "A static site has no server code, so it can't use Redis.")
 	}
 	if e.redisTools() == nil {
-		return Redis{}, errf(CodeInvalidState, "Redis isn't available in this NextServer.")
+		return Redis{}, errf(CodeInvalidState, "Redis isn't available in this WISP.")
 	}
 	if err := e.enableRedis(ctx, s, maxMemoryMB); err != nil {
 		return Redis{}, err
@@ -468,11 +468,11 @@ func (e *Engine) saveRedisPort(ctx context.Context, rec *store.SiteRedis, keep b
 			return err
 		}
 	}
-	return errf(CodeInvalidState, "NextServer couldn't find a free port for Redis.")
+	return errf(CodeInvalidState, "WISP couldn't find a free port for Redis.")
 }
 
 // pickRedisPort returns a free port no other site's Redis is assigned and
-// NextServer does not use (sites port, admin port, the database port, every
+// WISP does not use (sites port, admin port, the database port, every
 // site's port block).
 func (e *Engine) pickRedisPort(ctx context.Context, siteID int64, also ...int) (int, error) {
 	var assigned []int
@@ -499,7 +499,7 @@ func (e *Engine) pickRedisPort(ctx context.Context, siteID int64, also ...int) (
 	}
 	p, err := redis.PickPort(e.o.RedisPorts[0], e.o.RedisPorts[1], assigned, e.o.RedisCheckPort)
 	if errors.Is(err, redis.ErrNoFreePort) {
-		return 0, errf(CodeInvalidState, "NextServer couldn't find a free port for Redis.")
+		return 0, errf(CodeInvalidState, "WISP couldn't find a free port for Redis.")
 	}
 	return p, err
 }
@@ -830,7 +830,7 @@ func (e *Engine) superviseRedis(ctx context.Context, name string, r *redisRun, b
 			moved++
 			if perr := e.moveRedisPort(ctx, name, r, pe); perr != nil {
 				e.setRedisState(name, r, RedisFailed, func(r *redisRun) {
-					r.err = &RedisError{Code: RedisProblemPort, Message: "NextServer couldn't find a free port for Redis."}
+					r.err = &RedisError{Code: RedisProblemPort, Message: "WISP couldn't find a free port for Redis."}
 				})
 				return
 			}
@@ -870,13 +870,13 @@ func (e *Engine) superviseRedis(ctx context.Context, name string, r *redisRun, b
 				code = st.Code
 			}
 			e.log.Warn("redis server exited", "site", name, "code", code)
-			r.writeLog(fmt.Sprintf("NextServer: Redis exited with code %d", code))
+			r.writeLog(fmt.Sprintf("WISP: Redis exited with code %d", code))
 		} else {
 			if ctx.Err() != nil {
 				return
 			}
 			e.log.Warn("start Redis", "site", name, "err", redis.RedactURL(err.Error()))
-			r.writeLog("NextServer: start failed: " + redis.RedactURL(err.Error()))
+			r.writeLog("WISP: start failed: " + redis.RedactURL(err.Error()))
 		}
 		now := time.Now()
 		failures = append(failures, now)
@@ -964,7 +964,7 @@ func (e *Engine) moveRedisPort(ctx context.Context, name string, r *redisRun, pe
 	}
 	line := fmt.Sprintf("Redis port %d is used by %s, so Redis moved to port %d; the site gets the new REDIS_URL.", old, who, rec.Port)
 	e.log.Info("redis port moved", "site", name, "from", old, "to", rec.Port, "heldBy", pe.Holder)
-	r.writeLog("NextServer: " + line)
+	r.writeLog("WISP: " + line)
 	if l := e.sup.Log(name); l != nil {
 		l.WriteLine("sys", line)
 	}

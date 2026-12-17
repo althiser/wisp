@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/github"
-	"nextserver/internal/github/githubtest"
-	"nextserver/internal/source"
+	"wisp/internal/github"
+	"wisp/internal/github/githubtest"
+	"wisp/internal/source"
 )
 
 // testWatcher polls the fake GitHub with a personal access token.

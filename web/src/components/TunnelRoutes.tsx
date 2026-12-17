@@ -53,7 +53,7 @@ export function TunnelRoutes({
   const q = useQuery<CloudflareRoutes>(routesKey, api.cloudflareRoutes);
   const act = useAction();
 
-  // NextServer's records changed (routed or removed somewhere): read again.
+  // WISP's records changed (routed or removed somewhere): read again.
   const recordKey = c.records.map((r) => r.hostname).join(",");
   const lastKey = useRef(recordKey);
   useEffect(() => {

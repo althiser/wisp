@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/iisimport"
+	"wisp/internal/api"
+	"wisp/internal/iisimport"
 )
 
 // Import from IIS, faked: IIS has the site "Shop" (a Next.js app behind
@@ -44,7 +44,7 @@ func fakeIISPlan() iisimport.Plan {
 }
 
 func fakeIntranetPlan() iisimport.Plan {
-	return iisimport.Plan{Site: "Intranet", SiteID: 5, Name: "intranet", Kind: iisimport.KindUnsupported, Reason: "It's a classic ASP.NET app, which NextServer doesn't run.",
+	return iisimport.Plan{Site: "Intranet", SiteID: 5, Name: "intranet", Kind: iisimport.KindUnsupported, Reason: "It's a classic ASP.NET app, which WISP doesn't run.",
 		ServerAutoStart: true, PhysicalPath: `D:\sites\intranet`, Bindings: []iisimport.Binding{{Protocol: "http", IP: "10.0.0.7", Port: 80, Host: "intranet.contoso.local"}},
 		Domains: []string{"intranet.contoso.local"}, AnyName: []string{}, Settings: []iisimport.Setting{}, EnvFiles: []iisimport.EnvFile{},
 		Certificates: []iisimport.Certificate{}, Ports: []iisimport.Port{}, Conflicts: []iisimport.Conflict{}, Attention: []iisimport.Note{}, Fingerprint: "v1:intranet"}

@@ -7,8 +7,8 @@ import (
 	"sort"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/secrets"
+	"wisp/internal/api"
+	"wisp/internal/secrets"
 )
 
 // The fake export is a real encrypted file (cheap key derivation) holding
@@ -62,7 +62,7 @@ func (f *Fake) ExportSecrets(_ context.Context, pass string) (api.ExportFile, er
 	if err != nil {
 		return api.ExportFile{}, err
 	}
-	return api.ExportFile{Name: "nextserver-secrets-" + time.Now().Format("20060102") + ".nxsecrets", Data: data}, nil
+	return api.ExportFile{Name: "wisp-secrets-" + time.Now().Format("20060102") + ".nxsecrets", Data: data}, nil
 }
 
 func fakeOpen(file []byte, pass string) (fakeExport, error) {
@@ -72,12 +72,12 @@ func fakeOpen(file []byte, pass string) (fakeExport, error) {
 	case errors.Is(err, secrets.ErrWrongPassphrase):
 		return ex, api.ErrInvalidInput("passphrase", "The passphrase is wrong.")
 	case errors.Is(err, secrets.ErrExportVersion):
-		return ex, api.ErrInvalidInput("file", "This file was made by a newer NextServer; update NextServer first.")
+		return ex, api.ErrInvalidInput("file", "This file was made by a newer WISP; update WISP first.")
 	case err != nil:
-		return ex, api.ErrInvalidInput("file", "This file is not a NextServer secrets export, or it is damaged.")
+		return ex, api.ErrInvalidInput("file", "This file is not a WISP secrets export, or it is damaged.")
 	}
 	if err := json.Unmarshal(b, &ex); err != nil {
-		return ex, api.ErrInvalidInput("file", "This file is not a NextServer secrets export, or it is damaged.")
+		return ex, api.ErrInvalidInput("file", "This file is not a WISP secrets export, or it is damaged.")
 	}
 	return ex, nil
 }

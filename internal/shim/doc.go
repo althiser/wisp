@@ -1,6 +1,6 @@
 // Package shim gives Node apps a graceful-shutdown signal without a console
 // (spike S3): a preload script, loaded through NODE_OPTIONS, connects to a
-// private per-process named pipe; NextServer sends "shutdown" and the script
+// private per-process named pipe; WISP sends "shutdown" and the script
 // raises SIGTERM inside the app.
 //
 // Typical use by the supervisor for one start of one process:

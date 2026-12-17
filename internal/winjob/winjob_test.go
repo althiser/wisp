@@ -13,7 +13,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/testhelper"
+	"wisp/internal/testhelper"
 )
 
 func TestMain(m *testing.M) {

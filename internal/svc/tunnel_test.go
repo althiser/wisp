@@ -6,14 +6,14 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 func TestTunnelServiceIdentity(t *testing.T) {
 	if _, ok := SiteFromWorkerServiceName(TunnelServiceName); ok {
 		t.Fatal("the tunnel service is taken for a site's worker")
 	}
-	if got := workerSites([]string{TunnelServiceName, PostgresServiceName, "NextServer-site-shop"}); len(got) != 1 || got[0] != "shop" {
+	if got := workerSites([]string{TunnelServiceName, PostgresServiceName, "WISP-site-shop"}); len(got) != 1 || got[0] != "shop" {
 		t.Fatalf("workerSites %v", got)
 	}
 	sid, err := TunnelSID()
@@ -25,11 +25,11 @@ func TestTunnelServiceIdentity(t *testing.T) {
 	if site == sid.String() || pg.Equals(sid) {
 		t.Fatal("the tunnel account is shared with another account")
 	}
-	if c := tunnelConfig(); c.ServiceStartName != `NT SERVICE\NextServer-tunnel` || c.StartType != 3 {
+	if c := tunnelConfig(); c.ServiceStartName != `NT SERVICE\WISP-tunnel` || c.StartType != 3 {
 		t.Fatalf("config %+v", c)
 	}
 	// Leftover cleanup covers the tunnel account by its exact name only.
-	for name, want := range map[string]bool{"NextServer-tunnel": true, "nextserver-TUNNEL": true, "NextServer-tunnels": false, "NextServer-tunnel2": false} {
+	for name, want := range map[string]bool{"WISP-tunnel": true, "wisp-TUNNEL": true, "WISP-tunnels": false, "WISP-tunnel2": false} {
 		if got := ownService(name); got != want {
 			t.Errorf("ownService(%q) = %v", name, got)
 		}
@@ -37,16 +37,16 @@ func TestTunnelServiceIdentity(t *testing.T) {
 }
 
 func TestTunnelPlan(t *testing.T) {
-	l, _ := paths.New(`C:\NextServer`)
+	l, _ := paths.New(`C:\WISP`)
 	sid, _ := TunnelSID()
 	rules := TunnelPlan(l, sid)
 	want := map[string]struct {
 		mask    uint32
 		inherit uint32
 	}{
-		`C:\NextServer`:                {MaskReadAttr, InheritNone},
-		`C:\NextServer\tunnel`:         {MaskModify, InheritAll},
-		`C:\NextServer\nextserver.exe`: {MaskRX, InheritNone},
+		`C:\WISP`:          {MaskReadAttr, InheritNone},
+		`C:\WISP\tunnel`:   {MaskModify, InheritAll},
+		`C:\WISP\WISP.exe`: {MaskRX, InheritNone},
 	}
 	if len(rules) != len(want) {
 		t.Fatalf("rules %v", rules)

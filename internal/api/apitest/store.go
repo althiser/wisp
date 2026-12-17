@@ -6,7 +6,7 @@ import (
 	"maps"
 	"sync"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 // Store is an in-memory auth.SettingsStore.

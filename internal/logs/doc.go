@@ -8,7 +8,7 @@
 // (UTC timestamp, stream tag, " | ", text). [Log.Stream] returns a
 // [StreamWriter] (an io.Writer) for one stream (for example "out" and "err" from proc.Spec) that
 // splits arbitrary output fragments into lines; [Log.WriteLine] writes one
-// whole line (for NextServer's own messages, tag "sys").
+// whole line (for WISP's own messages, tag "sys").
 //
 // App logs rotate: when the file would pass MaxBytes it becomes <name>.1,
 // older files shift up, and at most MaxFiles files are kept (defaults 10 MB

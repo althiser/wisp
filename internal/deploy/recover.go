@@ -165,7 +165,7 @@ func linkCount(p string) (uint32, error) {
 // removed (os.Root.Remove ignores the read-only attribute without clearing
 // it, so the other names keep it), and the copy is renamed into place.
 func privateCopy(p string, fi fs.FileInfo) error {
-	tmp := p + ".nextserver-copy"
+	tmp := p + ".wisp-copy"
 	in, err := os.Open(p)
 	if err != nil {
 		return err
@@ -282,7 +282,7 @@ func (j *job) readOnlyRecovery(b *built, step string) recovery {
 			b.readOnly = 0
 			return nil
 		},
-		couldNot: "NextServer could not make the files writable",
+		couldNot: "WISP could not make the files writable",
 		remember: j.copyEveryFileFromNowOn,
 	}
 }
@@ -310,7 +310,7 @@ func (j *job) prepareRerun(ctx context.Context, b *built, step string) error {
 
 func recoverStartLine(step string) string {
 	what := map[string]string{StepInstall: "install", StepBuild: "build", StepRelease: "release command"}[step]
-	return fmt.Sprintf("The %s was refused write access to a file. Image, font and other asset files in this release are read-only because they are shared with the last deploy; NextServer made them private and writable and is running the %s again.", what, what)
+	return fmt.Sprintf("The %s was refused write access to a file. Image, font and other asset files in this release are read-only because they are shared with the last deploy; WISP made them private and writable and is running the %s again.", what, what)
 }
 
 // copyEveryFileFromNowOn turns "Copy every file on each deploy" on after

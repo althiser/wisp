@@ -40,13 +40,13 @@ type GitHub struct {
 	// request is then tried once more with whatever Token returns next.
 	Rejected func(token string)
 	// NotFoundHint, if set, returns a sentence added to "not found"
-	// messages (for example how to give NextServer access).
+	// messages (for example how to give WISP access).
 	NotFoundHint func() string
 	// MaxArchiveBytes bounds the compressed archive (default
 	// DefaultMaxArchiveBytes). MaxFiles and MaxBytes bound extraction.
 	MaxArchiveBytes int64
 	Limits          ExtractLimits
-	// UserAgent defaults to "NextServer".
+	// UserAgent defaults to "WISP".
 	UserAgent string
 	// SparseMaxBlob is the largest file a sparse copy (Sparse) reads
 	// (default DefaultSparseMaxBlob).
@@ -131,7 +131,7 @@ func (g *GitHub) token(ctx context.Context) (string, error) {
 		if ctx.Err() != nil {
 			return "", ctx.Err()
 		}
-		return "", &Error{Code: CodeFetchFailed, Message: "NextServer could not renew its GitHub sign-in; try again later.", Err: err}
+		return "", &Error{Code: CodeFetchFailed, Message: "WISP could not renew its GitHub sign-in; try again later.", Err: err}
 	}
 	return tok, nil
 }
@@ -143,7 +143,7 @@ func (g *GitHub) send(ctx context.Context, path, accept, tok string) (*http.Resp
 	}
 	ua := g.UserAgent
 	if ua == "" {
-		ua = "NextServer"
+		ua = "WISP"
 	}
 	req.Header.Set("User-Agent", ua)
 	req.Header.Set("Accept", accept)
@@ -218,7 +218,7 @@ func apiError(resp *http.Response, notFound string, authed bool) error {
 	case resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusUnprocessableEntity:
 		return &Error{Code: CodeNotFound, Message: notFound, Err: cause}
 	case resp.StatusCode == http.StatusForbidden && resp.Header.Get("X-GitHub-SSO") != "":
-		return &Error{Code: CodeNotFound, Message: "This organisation uses single sign-on; authorise NextServer for it on GitHub, then try again.", Err: cause}
+		return &Error{Code: CodeNotFound, Message: "This organisation uses single sign-on; authorise WISP for it on GitHub, then try again.", Err: cause}
 	case (resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusTooManyRequests) &&
 		(resp.Header.Get("X-RateLimit-Remaining") == "0" || resp.Header.Get("Retry-After") != ""):
 		what := "GitHub's request limit"
@@ -235,7 +235,7 @@ func apiError(resp *http.Response, notFound string, authed bool) error {
 		}
 		return &Error{Code: CodeFetchFailed, Message: msg, Err: cause}
 	case resp.StatusCode == http.StatusUnauthorized:
-		return &Error{Code: CodeNotFound, Message: "GitHub no longer accepts NextServer's sign-in; sign in again in Settings.", Err: cause}
+		return &Error{Code: CodeNotFound, Message: "GitHub no longer accepts WISP's sign-in; sign in again in Settings.", Err: cause}
 	}
 	return &Error{Code: CodeFetchFailed, Message: fmt.Sprintf("GitHub answered with an error (HTTP %d); try again later.", resp.StatusCode), Err: cause}
 }
@@ -250,7 +250,7 @@ func (g *GitHub) getJSON(ctx context.Context, path, notFound string, v any) erro
 		return g.apiError(resp, notFound)
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(v); err != nil {
-		return &Error{Code: CodeFetchFailed, Message: "GitHub sent a response NextServer could not read.", Err: err}
+		return &Error{Code: CodeFetchFailed, Message: "GitHub sent a response WISP could not read.", Err: err}
 	}
 	return nil
 }
@@ -321,7 +321,7 @@ func (g *GitHub) commit(ctx context.Context, repoPath, ref, notFound string) (*C
 		return nil, err
 	}
 	if len(c.SHA) != 40 {
-		return nil, &Error{Code: CodeFetchFailed, Message: "GitHub sent a response NextServer could not read.", Err: fmt.Errorf("bad sha %q", c.SHA)}
+		return nil, &Error{Code: CodeFetchFailed, Message: "GitHub sent a response WISP could not read.", Err: fmt.Errorf("bad sha %q", c.SHA)}
 	}
 	msg, _, _ := strings.Cut(strings.TrimSpace(c.Commit.Message), "\n")
 	at := c.Commit.Committer.Date
@@ -364,7 +364,7 @@ func (g *GitHub) fetchArchive(ctx context.Context, rev Revision, dest string, op
 	st, err := ExtractTarGz(ctx, lr, dest, g.Limits)
 	if err != nil {
 		if lr.over {
-			return Result{}, nil, &Error{Code: CodeFetchFailed, Message: fmt.Sprintf("The repo download is over %s, which NextServer treats as a mistake.", SizeText(max)), Err: err}
+			return Result{}, nil, &Error{Code: CodeFetchFailed, Message: fmt.Sprintf("The repo download is over %s, which WISP treats as a mistake.", SizeText(max)), Err: err}
 		}
 		if e, ok := AsError(err); ok {
 			return Result{}, nil, e

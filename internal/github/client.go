@@ -17,10 +17,10 @@ import (
 
 // The GitHub App registered by the publisher. A client ID is a public
 // identifier; there is no client secret. Declared as var so self-builders
-// can override them via -ldflags "-X nextserver/internal/github.ClientID=...".
+// can override them via -ldflags "-X wisp/internal/github.ClientID=...".
 var (
 	ClientID = "Iv23lizecO8Ls6SiEr8p"
-	AppSlug  = "windows-easy-next-server"
+	AppSlug  = ""
 )
 
 // Official endpoints.
@@ -30,11 +30,16 @@ const (
 )
 
 // UserAgent is sent with every request; it names no user or machine.
-const UserAgent = "NextServer"
+const UserAgent = "WISP"
 
 // InstallURL is where the user installs the app on accounts and picks
 // repositories.
-func InstallURL(slug string) string { return OfficialWeb + "/apps/" + slug + "/installations/new" }
+func InstallURL(slug string) string {
+	if slug == "" {
+		return OfficialWeb + "/settings/installations"
+	}
+	return OfficialWeb + "/apps/" + url.PathEscape(slug) + "/installations/new"
+}
 
 // Kind classifies an APIError.
 type Kind string
@@ -228,7 +233,7 @@ func (c *Client) postForm(ctx context.Context, path string, form url.Values, out
 	}
 	if resp.StatusCode == http.StatusNotFound {
 		// A wrong client ID answers 404 (spike S6): a publisher bug.
-		return &APIError{Kind: KindOAuth, Status: 404, OAuthCode: "not_found", Message: "GitHub does not know this app; NextServer's GitHub settings are wrong."}
+		return &APIError{Kind: KindOAuth, Status: 404, OAuthCode: "not_found", Message: "GitHub does not know this app; WISP's GitHub settings are wrong."}
 	}
 	if resp.StatusCode >= 500 {
 		return &APIError{Kind: KindServer, Status: resp.StatusCode, Message: "GitHub answered with an error; try again later.", cause: fmt.Sprintf("HTTP %d", resp.StatusCode)}
@@ -238,7 +243,7 @@ func (c *Client) postForm(ctx context.Context, path string, form url.Values, out
 		Interval int    `json:"interval"`
 	}
 	if json.Unmarshal(body, &e) != nil {
-		return &APIError{Kind: KindServer, Status: resp.StatusCode, Message: "GitHub sent an answer NextServer could not read.", cause: fmt.Sprintf("HTTP %d, not JSON", resp.StatusCode)}
+		return &APIError{Kind: KindServer, Status: resp.StatusCode, Message: "GitHub sent an answer WISP could not read.", cause: fmt.Sprintf("HTTP %d, not JSON", resp.StatusCode)}
 	}
 	if e.Error != "" {
 		return &APIError{Kind: KindOAuth, Status: resp.StatusCode, OAuthCode: e.Error, Interval: time.Duration(e.Interval) * time.Second,
@@ -248,7 +253,7 @@ func (c *Client) postForm(ctx context.Context, path string, form url.Values, out
 		return &APIError{Kind: KindServer, Status: resp.StatusCode, Message: "GitHub answered with an error; try again later.", cause: fmt.Sprintf("HTTP %d", resp.StatusCode)}
 	}
 	if err := json.Unmarshal(body, out); err != nil {
-		return &APIError{Kind: KindServer, Message: "GitHub sent an answer NextServer could not read.", cause: err.Error()}
+		return &APIError{Kind: KindServer, Message: "GitHub sent an answer WISP could not read.", cause: err.Error()}
 	}
 	return nil
 }
@@ -258,13 +263,13 @@ func oauthMessage(code string) string {
 	case "authorization_pending":
 		return "Waiting for approval on GitHub."
 	case "slow_down":
-		return "GitHub asked NextServer to check less often."
+		return "GitHub asked WISP to check less often."
 	case "expired_token":
 		return "The code expired before it was entered."
 	case "access_denied":
 		return "The request was declined on GitHub."
 	case "device_flow_disabled", "incorrect_client_credentials", "unsupported_grant_type", "not_found":
-		return "GitHub refused NextServer's app settings."
+		return "GitHub refused WISP's app settings."
 	case "bad_refresh_token":
 		return "GitHub no longer accepts the saved sign-in."
 	case "incorrect_device_code":
@@ -286,7 +291,7 @@ func (c *Client) StartDevice(ctx context.Context) (DeviceCode, error) {
 		return DeviceCode{}, err
 	}
 	if r.DeviceCode == "" || r.UserCode == "" || r.VerificationURI == "" {
-		return DeviceCode{}, &APIError{Kind: KindServer, Message: "GitHub sent an answer NextServer could not read.", cause: "device code answer incomplete"}
+		return DeviceCode{}, &APIError{Kind: KindServer, Message: "GitHub sent an answer WISP could not read.", cause: "device code answer incomplete"}
 	}
 	dc := DeviceCode{DeviceCode: r.DeviceCode, UserCode: r.UserCode, VerificationURI: r.VerificationURI,
 		ExpiresIn: time.Duration(r.ExpiresIn) * time.Second, Interval: time.Duration(r.Interval) * time.Second}
@@ -308,7 +313,7 @@ type tokenAnswer struct {
 
 func (t tokenAnswer) token() (Token, error) {
 	if t.AccessToken == "" {
-		return Token{}, &APIError{Kind: KindServer, Message: "GitHub sent an answer NextServer could not read.", cause: "no access token"}
+		return Token{}, &APIError{Kind: KindServer, Message: "GitHub sent an answer WISP could not read.", cause: "no access token"}
 	}
 	return Token{Access: t.AccessToken, Refresh: t.RefreshToken, ExpiresIn: time.Duration(t.ExpiresIn) * time.Second,
 		RefreshExpiresIn: time.Duration(t.RefreshTokenExpiresIn) * time.Second}, nil
@@ -433,7 +438,7 @@ func ResponseError(resp *http.Response, notFound string) *APIError {
 			mins = 1
 		}
 		return &APIError{Kind: KindRateLimited, Status: resp.StatusCode, ResetAt: reset, cause: cause,
-			Message: fmt.Sprintf("GitHub's request limit has been reached; NextServer tries again in %d minutes.", mins)}
+			Message: fmt.Sprintf("GitHub's request limit has been reached; WISP tries again in %d minutes.", mins)}
 	}
 	switch resp.StatusCode {
 	case http.StatusUnauthorized:
@@ -457,7 +462,7 @@ func (c *Client) getJSON(ctx context.Context, token, path, notFound string, v an
 		return nil, ResponseError(resp, notFound)
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(v); err != nil {
-		return nil, &APIError{Kind: KindServer, Message: "GitHub sent an answer NextServer could not read.", cause: err.Error()}
+		return nil, &APIError{Kind: KindServer, Message: "GitHub sent an answer WISP could not read.", cause: err.Error()}
 	}
 	return resp.Header, nil
 }
@@ -492,7 +497,7 @@ func (c *Client) pages(ctx context.Context, token, path, notFound string, decode
 			return err
 		}
 		if err := decode(raw); err != nil {
-			return &APIError{Kind: KindServer, Message: "GitHub sent an answer NextServer could not read.", cause: err.Error()}
+			return &APIError{Kind: KindServer, Message: "GitHub sent an answer WISP could not read.", cause: err.Error()}
 		}
 		next = nextLink(h)
 	}
@@ -551,7 +556,7 @@ func (c *Client) Installations(ctx context.Context, token string) ([]Installatio
 	return out, err
 }
 
-// Repo is a repository NextServer may read.
+// Repo is a repository WISP may read.
 type Repo struct {
 	Owner         string
 	Name          string
@@ -617,7 +622,7 @@ func (c *Client) UserRepos(ctx context.Context, token string) ([]Repo, error) {
 func (c *Client) Branches(ctx context.Context, token, owner, repo string) ([]string, error) {
 	out := []string{}
 	path := "/repos/" + url.PathEscape(owner) + "/" + url.PathEscape(repo) + "/branches?per_page=100"
-	err := c.pages(ctx, token, path, "This repo does not exist, or NextServer may not read it.", func(raw json.RawMessage) error {
+	err := c.pages(ctx, token, path, "This repo does not exist, or WISP may not read it.", func(raw json.RawMessage) error {
 		var page []struct {
 			Name string `json:"name"`
 		}
@@ -636,7 +641,7 @@ func (c *Client) Branches(ctx context.Context, token, owner, repo string) ([]str
 func (c *Client) GetRepo(ctx context.Context, token, owner, repo string) (Repo, error) {
 	var r repoJSON
 	path := "/repos/" + url.PathEscape(owner) + "/" + url.PathEscape(repo)
-	if _, err := c.getJSON(ctx, token, path, "This repo does not exist, or NextServer may not read it.", &r); err != nil {
+	if _, err := c.getJSON(ctx, token, path, "This repo does not exist, or WISP may not read it.", &r); err != nil {
 		return Repo{}, err
 	}
 	return r.repo(), nil
@@ -672,11 +677,11 @@ func (c *Client) BranchHead(ctx context.Context, token, owner, repo, branch, eta
 		}
 		sha := strings.TrimSpace(string(b))
 		if len(sha) != 40 || strings.Trim(sha, "0123456789abcdef") != "" {
-			return Head{}, &APIError{Kind: KindServer, Message: "GitHub sent an answer NextServer could not read.", cause: "branch head is not a SHA"}
+			return Head{}, &APIError{Kind: KindServer, Message: "GitHub sent an answer WISP could not read.", cause: "branch head is not a SHA"}
 		}
 		return Head{SHA: sha, ETag: resp.Header.Get("ETag")}, nil
 	}
-	return Head{}, ResponseError(resp, fmt.Sprintf("The branch %s no longer exists in %s/%s, or NextServer may not read it.", branch, owner, repo))
+	return Head{}, ResponseError(resp, fmt.Sprintf("The branch %s no longer exists in %s/%s, or WISP may not read it.", branch, owner, repo))
 }
 
 // Compare reports how head relates to base: "ahead" (head has commits

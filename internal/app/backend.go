@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"sync"
 
-	"nextserver/internal/api"
-	"nextserver/internal/engine"
-	"nextserver/internal/logs"
-	"nextserver/internal/postgres"
-	"nextserver/internal/tunnel"
+	"wisp/internal/api"
+	"wisp/internal/engine"
+	"wisp/internal/logs"
+	"wisp/internal/postgres"
+	"wisp/internal/tunnel"
 )
 
 // backend implements api.Backend on the engine.

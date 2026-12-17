@@ -25,7 +25,7 @@
 // (<id> | --token-file <tunnel\tunnel.token>)", an environment built from
 // scratch (no TUNNEL_* variables), readiness from its /ready endpoint,
 // backoff restarts and five failures in two minutes marking it crashed.
-// In service mode it runs as NT SERVICE\NextServer-tunnel; sign-in and
+// In service mode it runs as NT SERVICE\WISP-tunnel; sign-in and
 // management commands run as the control service and the tunnel account
 // never sees a certificate.
 //
@@ -42,7 +42,7 @@
 //
 // Per site, [Manager.MakePublic] creates one proxied CNAME to the tunnel
 // without looking the name up first; an existing record is replaced only
-// with the confirmation key of exactly the records shown. NextServer keeps
+// with the confirmation key of exactly the records shown. WISP keeps
 // each record it created (ID, hostname, zone, site) and removal touches
 // only those ([Manager.RemovePublic], [Manager.SiteChanged],
 // [Manager.SiteDeleted]); what cannot be removed becomes a leftover with a

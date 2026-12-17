@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"nextserver/internal/proc"
+	"wisp/internal/proc"
 )
 
 // The commands Switch over and Switch back run (SPEC section 18): pm2 with
@@ -68,7 +68,7 @@ func ResolvePM2(fsys FS, home Home, machinePath string) (PM2Command, error) {
 var safePM2Name = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._@:+ -]{0,99}$`)
 
 // ErrUnsafeName: the PM2 app's name can't be passed through cmd.exe safely.
-var ErrUnsafeName = errors.New("the PM2 app's name has characters NextServer can't pass to pm2 safely")
+var ErrUnsafeName = errors.New("the PM2 app's name has characters WISP can't pass to pm2 safely")
 
 // PM2Spec builds "pm2 <args>" for the app's home: cmd.exe runs pm2.cmd
 // (an npm shim) with PM2_HOME set, the user's profile folders set when the

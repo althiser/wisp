@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 func TestStepsForLiveFolder(t *testing.T) {
@@ -119,9 +119,9 @@ func TestLiveFolderMissing(t *testing.T) {
 	if m.Error == nil || m.Error.Step != StepSwap || !strings.Contains(m.Error.Message, "does not exist") {
 		t.Fatalf("missing folder: %+v", m.Error)
 	}
-	// A folder inside NextServer's own folders is refused.
+	// A folder inside WISP's own folders is refused.
 	if err := CheckLiveDir(w.layout, w.layout.SiteDir("gone")); err == nil {
-		t.Fatal("a folder inside NextServer's folders must be refused")
+		t.Fatal("a folder inside WISP's folders must be refused")
 	}
 }
 

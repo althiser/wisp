@@ -9,9 +9,9 @@ import (
 	"strings"
 	"sync"
 
-	"nextserver/internal/deploy"
-	"nextserver/internal/detect"
-	"nextserver/internal/store"
+	"wisp/internal/deploy"
+	"wisp/internal/detect"
+	"wisp/internal/store"
 )
 
 // Where the release command and background processes find their scripts

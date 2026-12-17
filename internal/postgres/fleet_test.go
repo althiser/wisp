@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // ---- fakes for several servers ------------------------------------------------
@@ -292,7 +292,7 @@ func TestInstallAnotherVersion(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(fh.layout.LogsDir(), "postgres-17", "server.log")); err != nil {
 		t.Fatal(err)
 	}
-	// After a restart of NextServer both come back.
+	// After a restart of WISP both come back.
 	fh.m.Close()
 	m2, err := New(fh.m.o)
 	if err != nil {

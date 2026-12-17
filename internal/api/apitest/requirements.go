@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/requirements"
+	"wisp/internal/api"
+	"wisp/internal/requirements"
 )
 
 // What an app needs, faked: every site needs TimescaleDB (no Windows build
@@ -180,7 +180,7 @@ func (f *Fake) InstallRequirement(ctx context.Context, id string) (api.Requireme
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if id != "program:ffmpeg" {
-		return api.RequirementInstall{}, api.ErrInvalidState("NextServer has no winget package for this requirement.")
+		return api.RequirementInstall{}, api.ErrInvalidState("WISP has no winget package for this requirement.")
 	}
 	r := f.reqsLocked()
 	r.ffmpeg = true

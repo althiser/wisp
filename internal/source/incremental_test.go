@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/github/githubtest"
+	"wisp/internal/github/githubtest"
 )
 
 // incrementalRepo is commit A of the incremental tests: plain files, a

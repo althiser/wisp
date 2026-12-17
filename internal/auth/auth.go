@@ -19,7 +19,7 @@ import (
 
 	"golang.org/x/crypto/argon2"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 // SettingPassword is the store setting that holds the password hash.

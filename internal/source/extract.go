@@ -40,10 +40,10 @@ type ExtractStats struct {
 // an archive cannot carry.
 func (st *ExtractStats) Refusal() error {
 	if len(st.Gitmodules) > 0 {
-		return &Error{Code: CodeSubmodules, Message: "This repo uses Git submodules, which NextServer can't fetch."}
+		return &Error{Code: CodeSubmodules, Message: "This repo uses Git submodules, which WISP can't fetch."}
 	}
 	if len(st.LFSAttr) > 0 || len(st.LFSPointers) > 0 {
-		return &Error{Code: CodeLFS, Message: "This repo stores files with Git LFS, which NextServer can't fetch."}
+		return &Error{Code: CodeLFS, Message: "This repo stores files with Git LFS, which WISP can't fetch."}
 	}
 	return nil
 }
@@ -162,10 +162,10 @@ func ExtractTarGz(ctx context.Context, r io.Reader, dest string, lim ExtractLimi
 			st.Files++
 			st.Bytes += h.Size
 			if st.Files > lim.MaxFiles {
-				return st, &Error{Code: CodeFetchFailed, Message: fmt.Sprintf("The repo has more than %s files, the most NextServer accepts.", countText(lim.MaxFiles))}
+				return st, &Error{Code: CodeFetchFailed, Message: fmt.Sprintf("The repo has more than %s files, the most WISP accepts.", countText(lim.MaxFiles))}
 			}
 			if st.Bytes > lim.MaxBytes {
-				return st, &Error{Code: CodeFetchFailed, Message: fmt.Sprintf("The repo is over %s, larger than NextServer allows.", SizeText(lim.MaxBytes))}
+				return st, &Error{Code: CodeFetchFailed, Message: fmt.Sprintf("The repo is over %s, larger than WISP allows.", SizeText(lim.MaxBytes))}
 			}
 			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 				return st, err

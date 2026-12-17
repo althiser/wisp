@@ -1,6 +1,6 @@
 # Networking, Domains & HTTPS
 
-NextServer includes a built-in hostname-based reverse proxy (with WebSocket and streaming/SSE support) and two ways to serve sites over HTTPS: **Cloudflare Tunnel** or **native HTTPS on this server**. Both can be used independently or together.
+WISP includes a built-in hostname-based reverse proxy (with WebSocket and streaming/SSE support) and two ways to serve sites over HTTPS: **Cloudflare Tunnel** or **native HTTPS on this server**. Both can be used independently or together.
 
 ## Local Access & Reverse Proxy
 
@@ -16,14 +16,14 @@ Cloudflare Tunnel exposes your sites on the public internet without port forward
 
 1. Ensure your domain is managed in a Cloudflare account.
 2. Go to **Settings → Internet** and click **Connect Cloudflare**.
-3. NextServer downloads a verified `cloudflared` binary and displays a sign-in link (and QR code) to authorize your domain in Cloudflare—or you can paste a Cloudflare API token (`Cloudflare Tunnel: Edit`, `DNS: Edit`, `Zone: Read`).
-4. NextServer creates one tunnel with a catch-all route to its local proxy and supervises `cloudflared` under a dedicated virtual account (`NT SERVICE\NextServer-tunnel`).
+3. WISP downloads a verified `cloudflared` binary and displays a sign-in link (and QR code) to authorize your domain in Cloudflare—or you can paste a Cloudflare API token (`Cloudflare Tunnel: Edit`, `DNS: Edit`, `Zone: Read`).
+4. WISP creates one tunnel with a catch-all route to its local proxy and supervises `cloudflared` under a dedicated virtual account (`NT SERVICE\WISP-tunnel`).
 
 ### Making a site public
 
 - Add a hostname under your connected domain on the site page and click **Make public**.
-- NextServer creates a proxied CNAME record pointing to your tunnel (existing records are never overwritten without confirmation) and verifies reachability via `1.1.1.1`.
-- Removing a domain or deleting the site cleans up DNS records that NextServer created.
+- WISP creates a proxied CNAME record pointing to your tunnel (existing records are never overwritten without confirmation) and verifies reachability via `1.1.1.1`.
+- Removing a domain or deleting the site cleans up DNS records that WISP created.
 - Use **Check connection** in **Settings → Internet** for read-only diagnostics if routing doesn't behave as expected.
 
 ## Option 2: Native HTTPS on This Server
@@ -32,7 +32,7 @@ For intranet servers, direct public IPs, or IIS replacements where clients conne
 
 1. Go to **Settings → Internet** and enable **HTTPS on this server**.
 2. Choose the HTTPS port (default `443`) and bind address (**All addresses** or a specific IP—useful when running side by side with IIS during a migration).
-3. NextServer verifies the port is free (identifying the holding process or IIS site if taken) and adds scoped Windows Firewall rules (`NextServer HTTP` and `NextServer HTTPS`), which are removed automatically if you disable HTTPS or uninstall.
+3. WISP verifies the port is free (identifying the holding process or IIS site if taken) and adds scoped Windows Firewall rules (`WISP HTTP` and `WISP HTTPS`), which are removed automatically if you disable HTTPS or uninstall.
 
 ### Certificate sources
 
@@ -48,4 +48,4 @@ Each domain on a site can choose one of four HTTPS modes:
 ### Redirects & Expiry Alerts
 
 - **Redirect HTTP to HTTPS:** Enabled per site by default once a domain has a certificate (`308 Permanent Redirect`). Loopback requests and `/.well-known/acme-challenge/` are never redirected.
-- **Expiry warnings:** NextServer alerts you on the dashboard and site page 21 days before an active certificate expires if no renewal is found.
+- **Expiry warnings:** WISP alerts you on the dashboard and site page 21 days before an active certificate expires if no renewal is found.

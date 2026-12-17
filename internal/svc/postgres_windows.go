@@ -17,18 +17,18 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/svc/mgr"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 // PostgresServiceName is the worker service the managed PostgreSQL server
 // runs in (SPEC section 9). postgres.exe refuses to run with administrator
 // rights, so it cannot run as the LocalSystem control service; like a
 // site, it gets a demand-start worker service on its own virtual account,
-// NT SERVICE\NextServer-postgres, with SeChangeNotifyPrivilege only. The
+// NT SERVICE\WISP-postgres, with SeChangeNotifyPrivilege only. The
 // name has no "site-" part, so it never collides with a site's worker and
 // ListWorkers and Sweep never treat it as one. FindLeftovers does cover its
 // profile folder, by this exact name, once the service is gone.
-const PostgresServiceName = "NextServer-postgres"
+const PostgresServiceName = "WISP-postgres"
 
 // PostgresWorkerArgs is the PostgreSQL worker's command line after the exe.
 var PostgresWorkerArgs = []string{"worker", "--postgres"}
@@ -43,8 +43,8 @@ func PostgresSID() (*windows.SID, error) { return ServiceSID(PostgresServiceName
 func postgresConfig() mgr.Config {
 	return mgr.Config{
 		ServiceType:      windows.SERVICE_WIN32_OWN_PROCESS,
-		DisplayName:      "NextServer PostgreSQL",
-		Description:      "Runs NextServer's built-in PostgreSQL server under its own account. Started and stopped by NextServer.",
+		DisplayName:      "WISP PostgreSQL",
+		Description:      "Runs WISP's built-in PostgreSQL server under its own account. Started and stopped by WISP.",
 		StartType:        mgr.StartManual,
 		ErrorControl:     mgr.ErrorNormal,
 		ServiceStartName: PostgresAccount,
@@ -177,7 +177,7 @@ type PostgresLauncher struct {
 }
 
 // NewPostgresLauncher returns the launcher for the install root l, whose
-// executable must be l.Root()\nextserver.exe.
+// executable must be l.Root()\WISP.exe.
 func NewPostgresLauncher(l paths.Layout, log *slog.Logger) (*PostgresLauncher, error) {
 	exe := filepath.Join(l.Root(), ExeName)
 	if _, err := os.Stat(exe); err != nil {
@@ -222,7 +222,7 @@ func (p *PostgresLauncher) Stop(string) error { return StopPostgresWorker(Worker
 // ---- other major versions (SPEC section 22) ----------------------------------
 
 // PostgresVersionPrefix starts the worker service name of every PostgreSQL
-// server besides the default one: NextServer-postgres-<major>, each on its
+// server besides the default one: WISP-postgres-<major>, each on its
 // own virtual account, run folder (postgres-<major>\) and data folder.
 const PostgresVersionPrefix = PostgresServiceName + "-"
 
@@ -230,7 +230,7 @@ const PostgresVersionPrefix = PostgresServiceName + "-"
 func PostgresServiceNameFor(major int) string { return PostgresVersionPrefix + strconv.Itoa(major) }
 
 // PostgresMajorFromServiceName returns the major version of a
-// NextServer-postgres-<major> service name.
+// WISP-postgres-<major> service name.
 func PostgresMajorFromServiceName(name string) (int, bool) {
 	rest, ok := cutPrefixFold(name, PostgresVersionPrefix)
 	if !ok || rest == "" || len(rest) > 3 {
@@ -257,13 +257,13 @@ func PostgresRunDirFor(l paths.Layout, major int) string {
 
 func postgresConfigFor(major int) mgr.Config {
 	c := postgresConfig()
-	c.DisplayName = "NextServer PostgreSQL " + strconv.Itoa(major)
+	c.DisplayName = "WISP PostgreSQL " + strconv.Itoa(major)
 	c.ServiceStartName = `NT SERVICE\` + PostgresServiceNameFor(major)
 	return c
 }
 
 // PostgresVersionLauncher is the worker.Launcher of a major version's
-// server (NextServer-postgres-<major>, "<exe> worker --postgres <major>").
+// server (WISP-postgres-<major>, "<exe> worker --postgres <major>").
 type PostgresVersionLauncher struct {
 	exe   string
 	major int
@@ -357,7 +357,7 @@ func PreparePostgresFor(l paths.Layout, major int, dataDir string) error {
 	return ApplyRules(rules)
 }
 
-// PostgresVersionServices lists the installed NextServer-postgres-<major>
+// PostgresVersionServices lists the installed WISP-postgres-<major>
 // services by major version.
 func PostgresVersionServices() ([]int, error) {
 	m, err := mgr.Connect()
@@ -378,7 +378,7 @@ func PostgresVersionServices() ([]int, error) {
 	return out, nil
 }
 
-// StopPostgresVersionWorkers stops every NextServer-postgres-<major>
+// StopPostgresVersionWorkers stops every WISP-postgres-<major>
 // service (upgrade and uninstall).
 func StopPostgresVersionWorkers(timeout time.Duration) error {
 	majors, err := PostgresVersionServices()
@@ -394,7 +394,7 @@ func StopPostgresVersionWorkers(timeout time.Duration) error {
 	return errors.Join(errs...)
 }
 
-// RemovePostgresVersions deletes every NextServer-postgres-<major> service
+// RemovePostgresVersions deletes every WISP-postgres-<major> service
 // and revokes its account's entries on the root, the exe and its run
 // folder (data folders are kept and keep their entries, like the default
 // server's when its folder is not known). One attempt is made to remove

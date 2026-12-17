@@ -97,7 +97,7 @@ func TestNoIndex(t *testing.T) {
 
 func TestEmbedded(t *testing.T) {
 	w := serve(Handler(), "GET", "/", nil)
-	if w.Code != 200 || !strings.Contains(w.Body.String(), "NextServer") {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "WISP") {
 		t.Fatalf("embedded index: %d %q", w.Code, w.Body.String())
 	}
 	if w := serve(Handler(), "GET", "/.gitignore", nil); w.Code != 404 {

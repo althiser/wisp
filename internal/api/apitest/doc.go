@@ -13,9 +13,9 @@
 // "submodule", "yarn", "old-lock", "static", "node", "private".
 //
 // [Store] is an in-memory auth.SettingsStore. TestDevServer (dev_test.go)
-// serves the real UI against the fake when NEXTSERVER_DEV_ADDR is set:
+// serves the real UI against the fake when WISP_DEV_ADDR is set:
 //
-//	NEXTSERVER_DEV_ADDR=127.0.0.1:7080 go test ./internal/api/apitest -run TestDevServer -timeout 0
+//	WISP_DEV_ADDR=127.0.0.1:7080 go test ./internal/api/apitest -run TestDevServer -timeout 0
 //
 // Exported surface: [New], [Options], [Fake] (the Backend methods plus
 // Close, EmitLog, Subscribers, SetSiteState), [Store], [NewStore].

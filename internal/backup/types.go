@@ -171,7 +171,7 @@ type Plan struct {
 	File, Path  string
 	CreatedAt   time.Time
 	Site        string
-	NextServer  string
+	WISP        string
 	SizeBytes   int64
 	Format      string
 	Parts       []PlanPart

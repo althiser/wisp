@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/proc/proctest"
+	"wisp/internal/detect"
+	"wisp/internal/proc/proctest"
 )
 
 func write(t *testing.T, path, body string) {
@@ -232,7 +232,7 @@ func TestEnvDecision(t *testing.T) {
 		{"npm_config_prefix", "x", DecisionDropped, ReasonPM2},
 		{"APPDATA", "x", DecisionDropped, ReasonWindows},
 		{"Path", "x", DecisionDropped, ReasonWindows},
-		{"NODE_ENV", "production", DecisionDropped, ReasonNextServer},
+		{"NODE_ENV", "production", DecisionDropped, ReasonWISP},
 		{"TZ", "UTC", DecisionDropped, ReasonMachine},
 		{"TZ", "Europe/London", DecisionKept, ""},
 		{"API_KEY", "k", DecisionKept, ""},
@@ -281,7 +281,7 @@ func TestPlan(t *testing.T) {
 			t.Error("SESSION_SECRET not marked secret")
 		}
 	}
-	want := map[string]string{"PORT": "dropped/port", "NODE_ENV": "dropped/nextserver", "DATABASE_URL": "kept/", "SESSION_SECRET": "kept/",
+	want := map[string]string{"PORT": "dropped/port", "NODE_ENV": "dropped/wisp", "DATABASE_URL": "kept/", "SESSION_SECRET": "kept/",
 		"NEXT_PUBLIC_SITE_URL": "kept/", "TZ": "dropped/machine", "PM2_HOME": "dropped/pm2", "PM2_USAGE": "dropped/pm2", "APPDATA": "dropped/windows",
 		"USERPROFILE": "dropped/windows", "Path": "dropped/windows", "COMPUTERNAME": "dropped/windows", "npm_config_prefix": "dropped/pm2",
 		"unique_id": "dropped/pm2", "NODE_APP_INSTANCE": "dropped/pm2"}
@@ -305,7 +305,7 @@ func TestPlan(t *testing.T) {
 		t.Errorf("shop ports %+v", shop.Ports)
 	}
 	// Default Web Site's *:443 takes the shop's address too; every site on
-	// port 80 holds NextServer's sites port (all addresses).
+	// port 80 holds WISP's sites port (all addresses).
 	conf := map[string]string{}
 	for _, c := range shop.Conflicts {
 		conf[c.Site+":"+itoa(c.Port)] = strings.Join(c.Bindings, ",")

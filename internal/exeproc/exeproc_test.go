@@ -12,22 +12,22 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/testhelper"
+	"wisp/internal/testhelper"
 )
 
 func TestMain(m *testing.M) { testhelper.Main(m.Run, nil) }
 
 func TestRoles(t *testing.T) {
 	cases := map[string]string{
-		`C:\NextServer\nextserver.exe`:                             "the NextServer window",
-		`"C:\NextServer\nextserver.exe" service`:                   "the NextServer service",
-		`C:\NextServer\nextserver.exe worker --postgres`:           "the PostgreSQL worker, service NextServer-postgres",
-		`C:\NextServer\nextserver.exe worker --tunnel`:             "the Cloudflare Tunnel worker, service NextServer-tunnel",
-		`C:\NextServer\nextserver.exe worker --site blog`:          "the worker of site blog, service NextServer-site-blog",
-		`C:\NextServer\nextserver.exe worker --site blog --pipe x`: "the worker of site blog, console mode",
-		`C:\NextServer\nextserver.exe run`:                         "NextServer running in a console window",
-		`C:\NextServer\nextserver.exe uninstall --result-file x`:   "another NextServer uninstall",
-		``: "a NextServer process",
+		`C:\WISP\WISP.exe`:                             "the WISP window",
+		`"C:\WISP\WISP.exe" service`:                   "the WISP service",
+		`C:\WISP\WISP.exe worker --postgres`:           "the PostgreSQL worker, service WISP-postgres",
+		`C:\WISP\WISP.exe worker --tunnel`:             "the Cloudflare Tunnel worker, service WISP-tunnel",
+		`C:\WISP\WISP.exe worker --site blog`:          "the worker of site blog, service WISP-site-blog",
+		`C:\WISP\WISP.exe worker --site blog --pipe x`: "the worker of site blog, console mode",
+		`C:\WISP\WISP.exe run`:                         "WISP running in a console window",
+		`C:\WISP\WISP.exe uninstall --result-file x`:   "another WISP uninstall",
+		``: "a WISP process",
 	}
 	for cmd, want := range cases {
 		if got := (Process{CommandLine: cmd}).Role(); got != want {
@@ -37,7 +37,7 @@ func TestRoles(t *testing.T) {
 	if !(Process{CommandLine: `x.exe worker --postgres`}).IsPostgresWorker() || (Process{CommandLine: `x.exe service`}).IsPostgresWorker() {
 		t.Error("IsPostgresWorker")
 	}
-	if d := (Process{PID: 7, CommandLine: `x service`}).Describe(); d != "process 7: the NextServer service" {
+	if d := (Process{PID: 7, CommandLine: `x service`}).Describe(); d != "process 7: the WISP service" {
 		t.Error(d)
 	}
 }
@@ -68,7 +68,7 @@ func copyFile(t *testing.T, src, dst string) {
 func TestHeldProgram(t *testing.T) {
 	self, _ := testhelper.Command()
 	dir := t.TempDir()
-	held := filepath.Join(dir, "nextserver.exe")
+	held := filepath.Join(dir, "WISP.exe")
 	copyFile(t, self, held)
 	cmd := exec.Command(held, "--", "sleep", "60")
 	cmd.Env = append(os.Environ(), testhelper.EnvMode+"=1")
@@ -79,7 +79,7 @@ func TestHeldProgram(t *testing.T) {
 	pid := uint32(cmd.Process.Pid)
 
 	// A copy elsewhere with the same name is not a match.
-	other := filepath.Join(t.TempDir(), "nextserver.exe")
+	other := filepath.Join(t.TempDir(), "WISP.exe")
 	copyFile(t, self, other)
 	ps, err := List(other)
 	if err != nil || len(ps) != 0 {

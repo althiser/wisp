@@ -54,23 +54,23 @@ func TestWorkerNameRejectsAwkwardSites(t *testing.T) {
 
 func TestSiteFromForeignServiceNames(t *testing.T) {
 	for _, n := range []string{
-		"", "NextServer", WorkerPrefix, WorkerPrefix + "Bad Name", WorkerPrefix + "a--b",
-		WorkerPrefix + "con", "NextServer-sitex", "Spooler", "xNextServer-site-blog",
+		"", "WISP", WorkerPrefix, WorkerPrefix + "Bad Name", WorkerPrefix + "a--b",
+		WorkerPrefix + "con", "WISP-sitex", "Spooler", "xWISP-site-blog",
 	} {
 		if site, ok := SiteFromWorkerServiceName(n); ok {
 			t.Errorf("SiteFromWorkerServiceName(%q) = %q, want no match", n, site)
 		}
 	}
-	got := workerSites([]string{"Spooler", WorkerPrefix + "zeta", "nextserver-site-alpha", "NextServer", WorkerPrefix + "Bad Name"})
+	got := workerSites([]string{"Spooler", WorkerPrefix + "zeta", "wisp-site-alpha", "WISP", WorkerPrefix + "Bad Name"})
 	if strings.Join(got, ",") != "alpha,zeta" {
 		t.Errorf("workerSites = %v", got)
 	}
 }
 
 func TestServiceSIDKnownPair(t *testing.T) {
-	const name = "nextserver-spike-s8-7a3f436a-w"
-	const want = "S-1-5-80-2863307126-3200346131-511775098-3911955341-731795104"
-	for _, n := range []string{name, strings.ToUpper(name), "NextServer-Spike-S8-7A3F436A-W"} {
+	const name = "wisp-spike-s8-7a3f436a-w"
+	const want = "S-1-5-80-1853662333-1121178143-689974003-3165309496-1128667681"
+	for _, n := range []string{name, strings.ToUpper(name), "WISP-Spike-S8-7A3F436A-W"} {
 		if got := ServiceSIDString(n); got != want {
 			t.Errorf("ServiceSIDString(%q) = %s, want %s", n, got, want)
 		}
@@ -112,13 +112,13 @@ func TestSiteSID(t *testing.T) {
 
 func TestExeFromCommandLine(t *testing.T) {
 	for in, want := range map[string]string{
-		`"C:\NextServer\nextserver.exe" service`:       `C:\NextServer\nextserver.exe`,
-		`"C:\Program Files\NS\nextserver.exe" service`: `C:\Program Files\NS\nextserver.exe`,
-		`C:\NextServer\nextserver.exe service`:         `C:\NextServer\nextserver.exe`,
-		`C:\NextServer\nextserver.exe`:                 `C:\NextServer\nextserver.exe`,
-		`  "C:\NextServerTest\nextserver.exe"  `:       `C:\NextServerTest\nextserver.exe`,
-		``:                                             ``,
-		`"C:\unterminated`:                             ``,
+		`"C:\WISP\WISP.exe" service`:             `C:\WISP\WISP.exe`,
+		`"C:\Program Files\NS\WISP.exe" service`: `C:\Program Files\NS\WISP.exe`,
+		`C:\WISP\WISP.exe service`:               `C:\WISP\WISP.exe`,
+		`C:\WISP\WISP.exe`:                       `C:\WISP\WISP.exe`,
+		`  "C:\WISPTest\WISP.exe"  `:             `C:\WISPTest\WISP.exe`,
+		``:                                       ``,
+		`"C:\unterminated`:                       ``,
 	} {
 		if got := ExeFromCommandLine(in); got != want {
 			t.Errorf("ExeFromCommandLine(%q) = %q, want %q", in, got, want)

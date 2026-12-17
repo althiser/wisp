@@ -165,7 +165,7 @@ var nextBin = filepath.Join("node_modules", "next", "dist", "bin", "next")
 // PlanStart plans the start command of a site whose project folder is dir.
 //   - "next start [flags]" (also via npx) becomes node.exe
 //     node_modules/next/dist/bin/next start [flags]; -p/--port and
-//     -H/--hostname are dropped because NextServer assigns them.
+//     -H/--hostname are dropped because WISP assigns them.
 //   - "node <file> [args]" runs node.exe directly.
 //   - "<pnpm|npm> start" or "<pnpm|npm> run <script>" resolves the script
 //     from package.json and plans its body the same way when it is simple;
@@ -186,7 +186,7 @@ func PlanStartIn(dir, top, startCommand string) (Invocation, error) {
 	return planStart(OS, dir, top, startCommand, 0)
 }
 
-// KnownRunners are Node programs a start script may name that NextServer
+// KnownRunners are Node programs a start script may name that WISP
 // runs with node.exe directly: command -> package, with the bin script used
 // when the package is not installed yet (inspection).
 var KnownRunners = map[string]struct{ Package, Bin string }{

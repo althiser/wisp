@@ -28,7 +28,7 @@ type Suggestion struct {
 	// with forward slashes (not_built).
 	Path string `json:"path,omitempty"`
 	// Command is the build command Docker used, for "Use Docker's
-	// command" (not_built with a Dockerfile); BuiltWith is NextServer's.
+	// command" (not_built with a Dockerfile); BuiltWith is WISP's.
 	Command   string `json:"command,omitempty"`
 	BuiltWith string `json:"builtWith,omitempty"`
 	// Node is the Node version to try (native_build), else "".

@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/proxy"
-	"nextserver/internal/shim"
-	"nextserver/internal/supervisor/fakerunner"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/proxy"
+	"wisp/internal/shim"
+	"wisp/internal/supervisor/fakerunner"
 )
 
 type harness struct {
@@ -41,7 +41,7 @@ func newHarness(t *testing.T) *harness {
 				return 3
 			}}
 		}
-		rel := fakerunner.Env(spec, "NEXTSERVER_RELEASE_ID")
+		rel := fakerunner.Env(spec, "WISP_RELEASE_ID")
 		return fakerunner.Behavior{Serve: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.URL.Path == "/slow" {
 				time.Sleep(200 * time.Millisecond)
@@ -52,7 +52,7 @@ func newHarness(t *testing.T) *harness {
 	resolver := ResolverFunc(func(ctx context.Context, site string, releaseID int64) (Launch, error) {
 		env := proc.NewEnv()
 		env.Set("SystemRoot", `C:\Windows`)
-		env.Set("NEXTSERVER_RELEASE_ID", fmt.Sprint(releaseID))
+		env.Set("WISP_RELEASE_ID", fmt.Sprint(releaseID))
 		return Launch{ReleaseID: releaseID, Exe: `C:\fake\node.exe`, Args: []string{"server.js"}, Dir: `C:\fake`, Env: env, HealthPath: "/"}, nil
 	})
 	h.sup = New(Options{

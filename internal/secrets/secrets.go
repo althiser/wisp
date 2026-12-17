@@ -33,7 +33,7 @@ const (
 
 // dpapiEntropy is fixed secondary entropy so a DPAPI blob made by another
 // program for the same account cannot be substituted for our key file.
-const dpapiEntropy = "NextServer data key v1"
+const dpapiEntropy = "WISP data key v1"
 
 // ErrDecrypt is returned when a ciphertext fails authentication: wrong key,
 // wrong associated data, or tampering.
@@ -159,7 +159,7 @@ func loadKey(path string) ([]byte, error) {
 		return nil, fmt.Errorf("%w: read %s: %w", ErrKeyFile, path, err)
 	}
 	if len(raw) < headerSize || string(raw[:4]) != fileMagic {
-		return nil, fmt.Errorf("%w: %s is not a NextServer key file", ErrKeyFile, path)
+		return nil, fmt.Errorf("%w: %s is not a WISP key file", ErrKeyFile, path)
 	}
 	if raw[4] != fileVersion {
 		return nil, fmt.Errorf("%w: %s has unsupported version %d", ErrKeyFile, path, raw[4])

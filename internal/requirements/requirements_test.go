@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/proc"
-	"nextserver/internal/proc/proctest"
+	"wisp/internal/proc"
+	"wisp/internal/proc/proctest"
 )
 
 type osFS struct{}
@@ -216,7 +216,7 @@ CMD ["server.js"]
 	}
 }
 
-// apt packages, a compose file with x-nextserver, a platform package in
+// apt packages, a compose file with x-wisp, a platform package in
 // package-lock.json, programs from scripts and sources, a browser.
 func TestCollectAptComposeNeedsIgnore(t *testing.T) {
 	got := collect(t, "aptapp", nil)
@@ -360,7 +360,7 @@ func TestCheckStates(t *testing.T) {
 	if l.Message != "Needs the Postgres extension timescaledb. No Windows build is available for Postgres 18 yet." || !l.UseServer {
 		t.Errorf("timescaledb message %q", l.Message)
 	}
-	if l := expect("extension:pg_trgm", StateReady, ""); l.Found != "NextServer's Postgres 18" {
+	if l := expect("extension:pg_trgm", StateReady, ""); l.Found != "WISP's Postgres 18" {
 		t.Errorf("pg_trgm found %q", l.Found)
 	}
 	if l := expect("extension:vector", StateProvide, ActionPack); l.Action.Pack != "pgvector" {

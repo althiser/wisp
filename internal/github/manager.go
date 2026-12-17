@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
 )
 
 // Connection states (docs/api.md section 12.1).
@@ -24,7 +24,7 @@ const (
 	StateNeedsSignIn = "needs_signin"
 )
 
-// How NextServer is connected.
+// How WISP is connected.
 const (
 	MethodApp   = "app"   // GitHub App, device flow
 	MethodToken = "token" // a pasted fine-grained personal access token
@@ -47,7 +47,7 @@ const (
 	settingToken  = "github.token"
 )
 
-func tokenAAD() []byte { return []byte("nextserver/" + settingToken) }
+func tokenAAD() []byte { return []byte("wisp/" + settingToken) }
 
 // ErrNotConnected and ErrNeedsSignIn are returned by Token.
 var (
@@ -684,7 +684,7 @@ func (m *Manager) NotFoundHint() string {
 	defer m.mu.Unlock()
 	switch m.state {
 	case StateConnected:
-		return "If it is private, add it to NextServer's GitHub app on GitHub."
+		return "If it is private, add it to WISP's GitHub app on GitHub."
 	case StateNeedsSignIn:
 		return "Sign in to GitHub again in Settings."
 	}
@@ -747,7 +747,7 @@ func (m *Manager) Connect(ctx context.Context) (Status, error) {
 	if err != nil {
 		e, _ := AsAPIError(err)
 		if e != nil && e.Kind == KindOAuth {
-			return Status{}, &Error{Kind: KindGitHub, Message: "GitHub refused NextServer's app settings; this NextServer build can't connect to GitHub."}
+			return Status{}, &Error{Kind: KindGitHub, Message: "GitHub refused WISP's app settings; this WISP build can't connect to GitHub."}
 		}
 		msg := "GitHub could not be reached; check the server's internet connection."
 		if e != nil {
@@ -763,7 +763,7 @@ func (m *Manager) Connect(ctx context.Context) (Status, error) {
 	if m.closed {
 		m.mu.Unlock()
 		cancel()
-		return Status{}, invalidState("NextServer is stopping.")
+		return Status{}, invalidState("WISP is stopping.")
 	}
 	m.signin, m.state, m.problem = run, StateSigningIn, nil
 	m.publishLocked()
@@ -868,7 +868,7 @@ func (m *Manager) pollDevice(ctx context.Context, run *signInRun, dc DeviceCode)
 			m.endSignIn(run, &Problem{Code: ProblemDeclined, Message: "You declined on GitHub. Start again to connect."})
 			return
 		case "device_flow_disabled", "incorrect_client_credentials", "unsupported_grant_type", "not_found":
-			m.endSignIn(run, &Problem{Code: ProblemAppMisconfigured, Message: "GitHub refused NextServer's app settings; this NextServer build can't connect to GitHub."})
+			m.endSignIn(run, &Problem{Code: ProblemAppMisconfigured, Message: "GitHub refused WISP's app settings; this WISP build can't connect to GitHub."})
 			return
 		default:
 			m.endSignIn(run, &Problem{Code: ProblemSignInFailed, Message: "GitHub refused the sign-in; start again."})
@@ -1185,7 +1185,7 @@ func (m *Manager) Branches(ctx context.Context, owner, repo string) (string, []s
 	}
 	if err != nil {
 		if IsKind(err, KindNotFound) {
-			return "", nil, &Error{Kind: KindNotFoundErr, Message: "This repo does not exist, or NextServer may not read it."}
+			return "", nil, &Error{Kind: KindNotFoundErr, Message: "This repo does not exist, or WISP may not read it."}
 		}
 		return "", nil, repoErr(err)
 	}
@@ -1210,7 +1210,7 @@ func (m *Manager) BranchHead(ctx context.Context, owner, repo, branch, etag stri
 	return h, err
 }
 
-// ExportToken returns the personal access token when NextServer is
+// ExportToken returns the personal access token when WISP is
 // connected with one (secrets export); ok is false otherwise, including
 // for an app sign-in, whose tokens change at every renewal and would break
 // on one PC or the other. Never log it.

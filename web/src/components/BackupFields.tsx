@@ -194,7 +194,7 @@ export function TestDestination({ destination, disabled }: { destination: string
       {current && "test" in current && current.test.ok && (
         <p role="status" className="flex items-center gap-1.5 text-[14px] text-ok ns-fade-in">
           <CircleCheck aria-hidden className="size-4" />
-          NextServer can write there
+          WISP can write there
         </p>
       )}
       {current && "test" in current && !current.test.ok && (

@@ -269,7 +269,7 @@ CREATE TABLE site_requirements (
 	// 22). pg_servers holds one row per installed major version; the single
 	// server of earlier builds (the "postgres" setting, always major 18)
 	// becomes the default server, keeping its data folder, port, service
-	// (NextServer-postgres) and superuser password setting. preload is the
+	// (WISP-postgres) and superuser password setting. preload is the
 	// server's shared_preload_libraries (comma-separated). databases.server
 	// is the major version a database lives on (0 = the default server);
 	// databases.packs is a JSON array of the extension packs installed in it.

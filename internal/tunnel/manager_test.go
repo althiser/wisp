@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/store"
+	"wisp/internal/store"
 )
 
 func TestSignInConnectsAndRuns(t *testing.T) {
@@ -53,7 +53,7 @@ func TestSignInConnectsAndRuns(t *testing.T) {
 	w.waitState(StateConnected)
 	w.unapprove()
 	s = w.m.Status()
-	if s.Method != MethodSignIn || s.TunnelID == "" || !strings.HasPrefix(s.TunnelName, "nextserver-test-pc-") || s.Version == "" ||
+	if s.Method != MethodSignIn || s.TunnelID == "" || !strings.HasPrefix(s.TunnelName, "wisp-test-pc-") || s.Version == "" ||
 		len(s.Domains) != 1 || s.Domains[0].Name != "example.com" || s.SignIn != nil || s.Connections != 4 || s.ConnectedAt.IsZero() {
 		t.Fatalf("connected %+v", s)
 	}
@@ -315,7 +315,7 @@ func TestSupervision(t *testing.T) {
 	if s := w.m.Status(); s.Crash != nil || s.Restarts != 0 {
 		t.Fatalf("after restart %+v", s)
 	}
-	// Close stops the client; it starts again with NextServer.
+	// Close stops the client; it starts again with WISP.
 	w.m.Close()
 	if s := w.m.Status(); s.State == StateConnected {
 		// the state is whatever it was; the process must be gone
@@ -374,7 +374,7 @@ func TestPublicRecordsWithToken(t *testing.T) {
 	w := newWorld(t)
 	ctx := context.Background()
 	w.sites.set("shop", "www.example.com", "example.com", "shop.other.net")
-	// Records of the user's that NextServer must never touch.
+	// Records of the user's that WISP must never touch.
 	blog := w.cf.addRecord(zoneID, "A", "blog.example.com", "198.51.100.1")
 	if h := w.host("shop", "www.example.com"); h.State != HostNone {
 		t.Fatalf("before connecting %+v", h)
@@ -447,7 +447,7 @@ func TestPublicRecordsWithToken(t *testing.T) {
 		t.Fatalf("records %+v", s.Records)
 	}
 
-	// Remove: only NextServer's record goes.
+	// Remove: only WISP's record goes.
 	h, err = w.m.RemovePublic(ctx, "shop", "www.example.com")
 	if err != nil || h.State != HostAvailable {
 		t.Fatalf("remove %+v %v", h, err)
@@ -734,7 +734,7 @@ func TestReconcileAtStart(t *testing.T) {
 	w.m.MakePublic(ctx, "shop", "www.example.com", "")
 	w.waitHost("shop", "www.example.com", HostPublic)
 	w.m.Close()
-	// The site was deleted while NextServer was not running.
+	// The site was deleted while WISP was not running.
 	w.sites.set("shop")
 	m2, err := New(w.m.o)
 	if err != nil {

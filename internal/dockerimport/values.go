@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"nextserver/internal/docker"
+	"wisp/internal/docker"
 )
 
 // fingerprint identifies the containers a plan was made from: each one's ID,

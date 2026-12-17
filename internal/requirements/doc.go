@@ -5,8 +5,8 @@
 // Collect reads a project's own files (migration SQL, example env files,
 // lockfiles, package scripts and sources, Node version files, the
 // Dockerfile and the compose file) and returns [Requirement]s with the
-// evidence each came from. Nothing in a project is read for NextServer's
-// sake except a compose file's x-nextserver extension.
+// evidence each came from. Nothing in a project is read for WISP's
+// sake except a compose file's x-wisp extension.
 //
 // Check turns requirements into [Line]s with one state each (ready,
 // provide, install, another_server, cant_run, not_needed) and at most one

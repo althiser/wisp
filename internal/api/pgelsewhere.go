@@ -5,7 +5,7 @@ import (
 	"io"
 	"net/http"
 
-	"nextserver/internal/postgres"
+	"wisp/internal/postgres"
 )
 
 // DatabaseElsewhereBackend serves copying from an existing live Postgres

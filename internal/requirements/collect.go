@@ -206,7 +206,7 @@ func skipSourceDir(name string) bool {
 	return false
 }
 
-// ignore drops requirements a compose file's x-nextserver ignore lists.
+// ignore drops requirements a compose file's x-wisp ignore lists.
 func (c *collector) ignore(name string) {
 	n := strings.ToLower(strings.TrimSpace(name))
 	if n == "" {

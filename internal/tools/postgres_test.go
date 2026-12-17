@@ -14,7 +14,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 func makePostgresZip(t *testing.T) []byte {

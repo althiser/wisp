@@ -9,8 +9,8 @@ import (
 	"regexp"
 	"strings"
 
-	"nextserver/internal/proxy"
-	"nextserver/internal/store"
+	"wisp/internal/proxy"
+	"wisp/internal/store"
 )
 
 func toProxyRedirects(rs []store.SiteRedirect) []proxy.Redirect {
@@ -90,7 +90,7 @@ func (e *Engine) ensureManagedProxyDir() (string, error) {
 	}
 	idx := filepath.Join(dir, "index.html")
 	if _, err := os.Stat(idx); err != nil {
-		_ = os.WriteFile(idx, []byte("<!doctype html><title>NextServer Proxy</title>\n"), 0o644)
+		_ = os.WriteFile(idx, []byte("<!doctype html><title>WISP Proxy</title>\n"), 0o644)
 	}
 	return dir, nil
 }

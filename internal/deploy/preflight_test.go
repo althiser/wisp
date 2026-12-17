@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/proc"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
+	"wisp/internal/proc"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
 )
 
 func supRegistration(s store.Site) supervisor.SiteConfig {
@@ -185,7 +185,7 @@ func TestBackgroundNodeFileInAnotherFolder(t *testing.T) {
 	w.sup.Register(supRegistration(site))
 	w.hook = func(spec proc.Spec, stdout, stderr io.Writer) (int, bool) { return 0, true }
 	_, m := w.deploy(site.ID, store.TriggerCreate)
-	want := "The background process worker runs node apps/worker/src/main.ts, but there is no such file in apps/web (NextServer looked for apps/web/apps/worker/src/main.ts); it is in the top folder."
+	want := "The background process worker runs node apps/worker/src/main.ts, but there is no such file in apps/web (WISP looked for apps/web/apps/worker/src/main.ts); it is in the top folder."
 	if m.Error == nil || m.Error.Code != ErrScriptMissing || m.Error.Message != want || m.Error.Step != StepFetch {
 		t.Fatalf("error %+v", m.Error)
 	}

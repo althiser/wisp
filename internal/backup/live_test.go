@@ -19,13 +19,13 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/postgres"
-	"nextserver/internal/proc"
-	"nextserver/internal/redis"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/paths"
+	"wisp/internal/postgres"
+	"wisp/internal/proc"
+	"wisp/internal/redis"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // liveEnv is a site variable store for the live test (postgres.Env and the
@@ -135,13 +135,13 @@ func (s *liveSites) CreateDatabase(context.Context, string) (string, error) {
 // ports), to a local temporary folder: a site with a database, Redis, a
 // storage file and settings is backed up, all four are changed, the backup
 // is restored and all four are back. Then retention, Test destination and a
-// backup with the server off. Opt in with NEXTSERVER_LIVE_TESTS=1. The
+// backup with the server off. Opt in with WISP_LIVE_TESTS=1. The
 // downloads go to .cache\live-backup\tools (removed afterwards unless they
 // were there before) and .cache\live-tools (Redis, shared with package
 // redis). No password or connection string is printed.
 func TestLiveBackupRestore(t *testing.T) {
-	if os.Getenv("NEXTSERVER_LIVE_TESTS") != "1" {
-		t.Skip("set NEXTSERVER_LIVE_TESTS=1 to run against real PostgreSQL and Redis downloads")
+	if os.Getenv("WISP_LIVE_TESTS") != "1" {
+		t.Skip("set WISP_LIVE_TESTS=1 to run against real PostgreSQL and Redis downloads")
 	}
 	if windows.GetCurrentProcessToken().IsElevated() {
 		t.Skip("PostgreSQL refuses administrator rights; run the live test unelevated")
@@ -163,7 +163,7 @@ func TestLiveBackupRestore(t *testing.T) {
 		if !hadRoot {
 			gone = cacheRoot
 		}
-		if !hadTools && os.Getenv("NEXTSERVER_KEEP_LIVE_CACHE") != "1" {
+		if !hadTools && os.Getenv("WISP_KEEP_LIVE_CACHE") != "1" {
 			os.RemoveAll(gone)
 		}
 	})

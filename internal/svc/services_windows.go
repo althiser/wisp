@@ -16,8 +16,8 @@ import (
 	wsvc "golang.org/x/sys/windows/svc"
 	"golang.org/x/sys/windows/svc/mgr"
 
-	"nextserver/internal/firewall"
-	"nextserver/internal/proc"
+	"wisp/internal/firewall"
+	"wisp/internal/proc"
 )
 
 // ErrNotAdmin is matched (errors.Is) by every error returned because the
@@ -27,7 +27,7 @@ var ErrNotAdmin = errors.New("administrator rights are required")
 type adminError struct{ what string }
 
 func (e adminError) Error() string {
-	return e.what + " needs administrator rights, so run NextServer as administrator"
+	return e.what + " needs administrator rights, so run WISP as administrator"
 }
 func (e adminError) Is(t error) bool { return t == ErrNotAdmin }
 
@@ -42,7 +42,7 @@ var isAdmin = func() bool {
 	return err == nil && ok
 }
 
-// IsAdmin reports whether this process has the rights NextServer's service
+// IsAdmin reports whether this process has the rights WISP's service
 // and folder-permission changes need: an elevated token or LocalSystem.
 func IsAdmin() bool { return isAdmin() }
 
@@ -397,7 +397,7 @@ var recoveryActions = []mgr.RecoveryAction{
 func controlConfig() mgr.Config {
 	return mgr.Config{
 		ServiceType:      windows.SERVICE_WIN32_OWN_PROCESS,
-		DisplayName:      "NextServer",
+		DisplayName:      "WISP",
 		Description:      controlDescription,
 		StartType:        mgr.StartAutomatic,
 		ErrorControl:     mgr.ErrorNormal,
@@ -406,7 +406,7 @@ func controlConfig() mgr.Config {
 	}
 }
 
-// InstallControl registers the NextServer service, or updates it when it
+// InstallControl registers the WISP service, or updates it when it
 // exists: LocalSystem, automatic start without delay, and restart-on-failure
 // recovery that also applies to a failure exit. exe (absolute) and args form
 // the command line. It needs administrator rights.
@@ -414,7 +414,7 @@ func InstallControl(exe string, args ...string) error {
 	if err := checkExe(exe); err != nil {
 		return err
 	}
-	what := "registering the NextServer service"
+	what := "registering the WISP service"
 	if err := requireAdmin(what); err != nil {
 		return err
 	}
@@ -456,10 +456,10 @@ func InstallControl(exe string, args ...string) error {
 	}
 	defer s.Close()
 	if err := s.SetRecoveryActions(recoveryActions, uint32((24 * time.Hour).Seconds())); err != nil {
-		return wrapErr("setting the NextServer service's recovery actions", err)
+		return wrapErr("setting the WISP service's recovery actions", err)
 	}
 	if err := s.SetRecoveryActionsOnNonCrashFailures(true); err != nil {
-		return wrapErr("setting the NextServer service's recovery actions", err)
+		return wrapErr("setting the WISP service's recovery actions", err)
 	}
 	return nil
 }
@@ -473,13 +473,13 @@ func commandLine(exe string, args []string) string {
 	return s
 }
 
-// StartControl starts the NextServer service and waits up to timeout for it
+// StartControl starts the WISP service and waits up to timeout for it
 // to run. An already running service is a success. Needs administrator rights.
 func StartControl(timeout time.Duration) (Status, error) {
 	return start(ControlServiceName, timeout, true, true)
 }
 
-// StopControl stops the NextServer service (which stops its sites first) and
+// StopControl stops the WISP service (which stops its sites first) and
 // waits up to timeout. It never kills the process, since that would count as
 // a failure and trigger a restart. A missing or stopped service is a
 // success. Needs administrator rights.
@@ -487,7 +487,7 @@ func StopControl(timeout time.Duration) error {
 	return stop(ControlServiceName, timeout, false)
 }
 
-// ControlStatus returns the NextServer service's status; it works without
+// ControlStatus returns the WISP service's status; it works without
 // administrator rights.
 func ControlStatus() (Status, error) { return query(ControlServiceName) }
 
@@ -506,7 +506,7 @@ type UninstallReport struct {
 // each one. Each stop waits up to timeout. Needs administrator rights.
 func Uninstall(timeout time.Duration) UninstallReport {
 	var r UninstallReport
-	if err := requireAdmin("removing the NextServer services"); err != nil {
+	if err := requireAdmin("removing the WISP services"); err != nil {
 		r.Problems = append(r.Problems, err)
 		return r
 	}
@@ -556,8 +556,8 @@ func workerArgs(site string) []string { return []string{"worker", "--site", site
 func workerConfig(site, name string) mgr.Config {
 	return mgr.Config{
 		ServiceType:      windows.SERVICE_WIN32_OWN_PROCESS,
-		DisplayName:      "NextServer site " + site,
-		Description:      "Runs the installs, builds and processes of the NextServer site \"" + site + "\" under its own account. Started and stopped by NextServer.",
+		DisplayName:      "WISP site " + site,
+		Description:      "Runs the installs, builds and processes of the WISP site \"" + site + "\" under its own account. Started and stopped by WISP.",
 		StartType:        mgr.StartManual,
 		ErrorControl:     mgr.ErrorNormal,
 		ServiceStartName: `NT SERVICE\` + name,

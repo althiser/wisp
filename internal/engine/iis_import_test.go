@@ -16,9 +16,9 @@ import (
 	"sync"
 	"testing"
 
-	"nextserver/internal/iisimport"
-	"nextserver/internal/proc"
-	"nextserver/internal/proc/proctest"
+	"wisp/internal/iisimport"
+	"wisp/internal/proc"
+	"wisp/internal/proc/proctest"
 )
 
 // ---- a fake HTTPS on this server ----
@@ -93,7 +93,7 @@ type iisWorld struct {
 // newIISWorld lays out an IIS server with the site "Shop": URL Rewrite to
 // localhost:3000, where the PM2 app "shop" of the user svc-web listens, an
 // HTTPS binding on 127.0.0.1 at the TLS test server's port and an HTTP
-// binding on port 80 (not NextServer's sites port in tests).
+// binding on port 80 (not WISP's sites port in tests).
 func newIISWorld(t *testing.T) *iisWorld {
 	t.Helper()
 	root := t.TempDir()
@@ -384,7 +384,7 @@ func TestIISSwitchOverPortBusy(t *testing.T) {
 	ctx := context.Background()
 	imp := w.waitImport(w.start("shop", ImportChoices{}).ID, ImportImported)
 	w.https.mu.Lock()
-	w.https.busy = "Port 443 is used by IIS site Default Web Site. Remove its HTTPS binding in IIS Manager, or give NextServer its own IP address."
+	w.https.busy = "Port 443 is used by IIS site Default Web Site. Remove its HTTPS binding in IIS Manager, or give WISP its own IP address."
 	w.https.mu.Unlock()
 	w.e.SwitchOver(ctx, imp.ID, "shop")
 	imp = w.waitImport(imp.ID, ImportPortBusy)
@@ -449,7 +449,7 @@ func TestCheckIdentityOverHTTP(t *testing.T) {
 	srv.Listener = ln
 	srv.Start()
 	defer srv.Close()
-	if p := w.e.CheckIdentity(context.Background(), "http", ln.Addr().String(), "x.example.com"); p == nil || p.Code != ProblemNotNextServer {
+	if p := w.e.CheckIdentity(context.Background(), "http", ln.Addr().String(), "x.example.com"); p == nil || p.Code != ProblemNotWISP {
 		t.Fatalf("another server: %+v", p)
 	}
 }

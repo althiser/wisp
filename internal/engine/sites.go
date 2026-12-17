@@ -13,14 +13,14 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/deploy"
-	"nextserver/internal/detect"
-	"nextserver/internal/github"
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/source"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
+	"wisp/internal/deploy"
+	"wisp/internal/detect"
+	"wisp/internal/github"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/source"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
 )
 
 var siteNameRE = regexp.MustCompile(`^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$`)
@@ -76,7 +76,7 @@ func validateEnv(set map[string]string, prefix string) error {
 		case !detect.ValidEnvKey(k):
 			return fieldErr(CodeInvalidInput, field, "The name must start with a letter or underscore and use only letters, digits and underscores.")
 		case proc.IsReservedEnv(k):
-			return fieldErr(CodeInvalidInput, field, fmt.Sprintf("NextServer sets %s itself; use another name.", k))
+			return fieldErr(CodeInvalidInput, field, fmt.Sprintf("WISP sets %s itself; use another name.", k))
 		case len(v) > 64<<10:
 			return fieldErr(CodeInvalidInput, field, "Values can be at most 64 KB.")
 		case strings.ContainsRune(v, 0):
@@ -216,7 +216,7 @@ func problemErr(in inspected) error {
 			return &Error{Code: CodeSourceProblem, Message: p.Message}
 		}
 	}
-	return &Error{Code: CodeSourceProblem, Message: "NextServer can't tell how to run this source."}
+	return &Error{Code: CodeSourceProblem, Message: "WISP can't tell how to run this source."}
 }
 
 // CreateSite validates the request, re-inspects the source, stores the
@@ -307,7 +307,7 @@ func (e *Engine) createSite(ctx context.Context, req CreateSiteRequest, deployNo
 		return Site{}, Deploy{}, fieldErr(CodeInvalidInput, "redis", "A static site has no server code, so it can't use Redis.")
 	}
 	if req.Redis && e.redisTools() == nil {
-		return Site{}, Deploy{}, fieldErr(CodeInvalidInput, "redis", "Redis isn't available in this NextServer.")
+		return Site{}, Deploy{}, fieldErr(CodeInvalidInput, "redis", "Redis isn't available in this WISP.")
 	}
 	sm := siteMeta{EnvChecked: true, EnvExample: det.EnvExample, EnvNeeded: det.EnvNeeded, Redis: det.Redis}
 	if kind == store.SourceLocal {
@@ -318,7 +318,7 @@ func (e *Engine) createSite(ctx context.Context, req CreateSiteRequest, deployNo
 	if req.ImportEnvFiles && kind == store.SourceLocal {
 		for k, v := range detect.ReadEnvFiles(in.spec.Path, det.RootDir) {
 			// NODE_ENV and the like from a development file would break
-			// a hosted site; NextServer sets those itself (and REDIS_URL
+			// a hosted site; WISP sets those itself (and REDIS_URL
 			// when the site gets its own Redis).
 			if !providedEnv(k, supplied{redis: req.Redis}) && validateEnv(map[string]string{k: v.Value}, "") == nil {
 				env[k] = v.Value

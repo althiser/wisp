@@ -17,12 +17,12 @@ import (
 
 	"software.sslmate.com/src/go-pkcs12"
 
-	"nextserver/internal/certstore"
-	"nextserver/internal/store"
+	"wisp/internal/certstore"
+	"wisp/internal/store"
 )
 
 // fileAAD binds sealed certificate files to their use.
-var fileAAD = []byte("nextserver https certificate file")
+var fileAAD = []byte("wisp https certificate file")
 
 // parseUpload reads an uploaded PFX (with its password) or PEM certificate
 // and key, checks that it covers host and is valid now, and returns one
@@ -37,7 +37,7 @@ func parseUpload(host string, in DomainInput, now time.Time) ([]byte, error) {
 			if errors.Is(err, pkcs12.ErrIncorrectPassword) {
 				return nil, invalid("password", "The password is wrong.")
 			}
-			return nil, invalid("pfx", "This isn't a PFX file NextServer can read.")
+			return nil, invalid("pfx", "This isn't a PFX file WISP can read.")
 		}
 		key, chain = k, append([]*x509.Certificate{leaf}, cas...)
 	case strings.TrimSpace(in.CertificatePEM) != "":

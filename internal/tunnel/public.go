@@ -203,8 +203,8 @@ func (m *Manager) MakePublic(ctx context.Context, site, hostname, confirm string
 		if !m.ownRecordGone(ctx, c, z, hostname) {
 			return m.view(hostname), invalidState("This name is already public.")
 		}
-		// NextServer's record is no longer at Cloudflare: route it again.
-		m.log.Info("NextServer's record is missing at Cloudflare; creating it again", "hostname", hostname)
+		// WISP's record is no longer at Cloudflare: route it again.
+		m.log.Info("WISP's record is missing at Cloudflare; creating it again", "hostname", hostname)
 		if err := m.editConfig(ctx, func(c *config) {
 			kept := c.Records[:0]
 			for _, r := range c.Records {
@@ -244,9 +244,9 @@ func (m *Manager) MakePublic(ctx context.Context, site, hostname, confirm string
 	api, err := m.apiFor(ctx, z.ID)
 	if err != nil {
 		p := refusedProblem(c.Method, z.Name)
-		p.Message = "NextServer couldn't read its Cloudflare sign-in for " + z.Name + ". Connect " + z.Name + " again in Settings, Internet."
+		p.Message = "WISP couldn't read its Cloudflare sign-in for " + z.Name + ". Connect " + z.Name + " again in Settings, Internet."
 		if c.Method == MethodToken {
-			p.Message = "NextServer couldn't read its Cloudflare token. Disconnect and connect again in Settings, Internet."
+			p.Message = "WISP couldn't read its Cloudflare token. Disconnect and connect again in Settings, Internet."
 		}
 		p.Details = m.detailsOf(err.Error())
 		return failP(p, err)
@@ -319,7 +319,7 @@ func (m *Manager) MakePublic(ctx context.Context, site, hostname, confirm string
 					f := classify(err)
 					p := recordProblem(c.Method, z.Name, f)
 					if p.Code == ProblemRecord {
-						p.Message = "NextServer couldn't remove the old record. Remove it in Cloudflare, then try again."
+						p.Message = "WISP couldn't remove the old record. Remove it in Cloudflare, then try again."
 					}
 					p.Details = m.detailsOf(f.Raw)
 					return failP(p, err)
@@ -353,7 +353,7 @@ func (m *Manager) MakePublic(ctx context.Context, site, hostname, confirm string
 		}
 	}
 	if err := m.editConfig(ctx, func(c *config) { c.Records = append(c.Records, rec) }); err != nil {
-		return fail("NextServer couldn't save the record.", err)
+		return fail("WISP couldn't save the record.", err)
 	}
 	m.log.Info("made a hostname public", "site", site, "hostname", hostname)
 	m.publishStatus()
@@ -475,7 +475,7 @@ func (m *Manager) lookupOwnRecord(ctx context.Context, api API, zoneID, hostname
 	return ""
 }
 
-// removeRecord deletes a record NextServer created: by its stored ID, or
+// removeRecord deletes a record WISP created: by its stored ID, or
 // when none was stored the CNAME of that name pointing at this tunnel.
 // Nothing else is ever deleted. A record already gone is a success.
 func (m *Manager) removeRecord(ctx context.Context, c config, r record) error {
@@ -505,7 +505,7 @@ func (m *Manager) removeRecord(ctx context.Context, c config, r record) error {
 	return nil
 }
 
-// RemovePublic removes the record NextServer created for one of the
+// RemovePublic removes the record WISP created for one of the
 // site's hostnames. A failed removal keeps the record as a leftover with
 // a link to the zone's DNS page.
 func (m *Manager) RemovePublic(ctx context.Context, site, hostname string) (PublicHost, error) {
@@ -527,7 +527,7 @@ func (m *Manager) RemovePublic(ctx context.Context, site, hostname string) (Publ
 			return m.view(hostname), nil
 		}
 		m.mu.Unlock()
-		return m.view(hostname), invalidState("NextServer didn't make this name public.")
+		return m.view(hostname), invalidState("WISP didn't make this name public.")
 	}
 	m.setHost(hostname, func(h *hostRun) {
 		if h.cancel != nil {
@@ -593,7 +593,7 @@ func (m *Manager) CheckPublic(ctx context.Context, site, hostname string) (Publi
 	}
 	rec, own := findRecord(m.config(), hostname)
 	if !own || rec.Site != site {
-		return m.view(hostname), invalidState("NextServer didn't make this name public.")
+		return m.view(hostname), invalidState("WISP didn't make this name public.")
 	}
 	v := m.view(hostname)
 	if v.State == HostChecking || v.State == HostRemoving {
@@ -626,9 +626,9 @@ func (m *Manager) PurgeHostCache(ctx context.Context, site, hostname string) err
 	api, err := m.apiFor(ctx, z.ID)
 	if err != nil {
 		if c.Method == MethodToken {
-			return &Error{Kind: KindCloudflare, Message: "NextServer couldn't read its Cloudflare token. Reconnect in Settings → Internet."}
+			return &Error{Kind: KindCloudflare, Message: "WISP couldn't read its Cloudflare token. Reconnect in Settings → Internet."}
 		}
-		return &Error{Kind: KindCloudflare, Message: "NextServer couldn't read its Cloudflare sign-in for " + z.Name + ". Reconnect in Settings → Internet."}
+		return &Error{Kind: KindCloudflare, Message: "WISP couldn't read its Cloudflare sign-in for " + z.Name + ". Reconnect in Settings → Internet."}
 	}
 	if err := api.PurgeCache(ctx, z.ID, []string{hostname}); err != nil {
 		m.log.Warn("purge Cloudflare cache", "site", site, "hostname", hostname, "zone", z.Name, "err", err)

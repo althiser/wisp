@@ -104,7 +104,7 @@ func (c *Client) MatchingTagRefs(ctx context.Context, token, owner, repo, prefix
 		return nil, etag, true, nil
 	case http.StatusOK:
 	default:
-		return nil, "", false, ResponseError(resp, fmt.Sprintf("The repo %s/%s does not exist, or NextServer may not read it.", owner, repo))
+		return nil, "", false, ResponseError(resp, fmt.Sprintf("The repo %s/%s does not exist, or WISP may not read it.", owner, repo))
 	}
 	var page []struct {
 		Ref    string `json:"ref"`
@@ -113,7 +113,7 @@ func (c *Client) MatchingTagRefs(ctx context.Context, token, owner, repo, prefix
 		} `json:"object"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(&page); err != nil {
-		return nil, "", false, &APIError{Kind: KindServer, Message: "GitHub sent an answer NextServer could not read.", cause: err.Error()}
+		return nil, "", false, &APIError{Kind: KindServer, Message: "GitHub sent an answer WISP could not read.", cause: err.Error()}
 	}
 	for _, r := range page {
 		refs = append(refs, tagRef{Name: strings.TrimPrefix(r.Ref, "refs/tags/"), Obj: r.Object.SHA})
@@ -141,7 +141,7 @@ func (c *Client) MatchingTagRefs(ctx context.Context, token, owner, repo, prefix
 		next = nextLink(r2.Header)
 		r2.Body.Close()
 		if err != nil {
-			return nil, "", false, &APIError{Kind: KindServer, Message: "GitHub sent an answer NextServer could not read.", cause: err.Error()}
+			return nil, "", false, &APIError{Kind: KindServer, Message: "GitHub sent an answer WISP could not read.", cause: err.Error()}
 		}
 		for _, r := range more {
 			refs = append(refs, tagRef{Name: strings.TrimPrefix(r.Ref, "refs/tags/"), Obj: r.Object.SHA})
@@ -335,7 +335,7 @@ func (m *Manager) Tags(ctx context.Context, owner, repo, pattern, etag string) (
 	}
 	if err != nil {
 		if IsKind(err, KindNotFound) {
-			return TagList{}, &Error{Kind: KindNotFoundErr, Message: "This repo does not exist, or NextServer may not read it."}
+			return TagList{}, &Error{Kind: KindNotFoundErr, Message: "This repo does not exist, or WISP may not read it."}
 		}
 		var ge *Error
 		if errors.As(err, &ge) {

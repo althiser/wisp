@@ -5,7 +5,7 @@ import type { IISSite, IISStatus } from "../api/types";
 import { Button, Card, Problem, SectionTitle, Skeleton, cx } from "../components/ui";
 import { AddSiteChoice } from "./AddSite";
 
-/** Add site → Import from IIS: the IIS sites on this server, with what NextServer would make of each. Nothing is typed. */
+/** Add site → Import from IIS: the IIS sites on this server, with what WISP would make of each. Nothing is typed. */
 export function IISSites() {
   const iis = useIIS();
   const d = iis.data;
@@ -43,14 +43,14 @@ export function IISSites() {
 
 const fallbackMessage: Record<string, string> = {
   not_installed: "IIS isn't installed on this server.",
-  unavailable: "This NextServer can't import from IIS.",
+  unavailable: "This WISP can't import from IIS.",
 };
 
 /** No IIS on this server: says so and offers nothing else. */
 function NoIIS({ status }: { status: IISStatus }) {
   return (
     <Card className="px-5 py-5 sm:px-6">
-      <p className="text-[15px] font-medium">{status.message ?? fallbackMessage[status.state] ?? "NextServer can't read IIS's configuration."}</p>
+      <p className="text-[15px] font-medium">{status.message ?? fallbackMessage[status.state] ?? "WISP can't read IIS's configuration."}</p>
     </Card>
   );
 }

@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/github"
-	"nextserver/internal/github/githubtest"
-	"nextserver/internal/secrets"
-	"nextserver/internal/source"
-	"nextserver/internal/store"
+	"wisp/internal/github"
+	"wisp/internal/github/githubtest"
+	"wisp/internal/secrets"
+	"wisp/internal/source"
+	"wisp/internal/store"
 )
 
 // Imports whose build folder is a clone of a GitHub repo, against the fake

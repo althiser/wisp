@@ -432,7 +432,7 @@ function BackupDatabaseDialog({ db, onClose }: { db: PostgresDatabaseRow; onClos
             <input type="radio" name="db-bak-fmt" className="mt-1 size-4 accent-accent" checked={format === "custom"} onChange={() => setFormat("custom")} />
             <span>
               <span className="font-medium text-text">PostgreSQL custom archive (.dump)</span>
-              <span className="block text-[12.5px] text-muted">Compressed and fastest to restore with NextServer or pg_restore.</span>
+              <span className="block text-[12.5px] text-muted">Compressed and fastest to restore with WISP or pg_restore.</span>
             </span>
           </label>
           <label className={cx("flex cursor-pointer items-start gap-2.5 rounded-control border px-3 py-2.5", format === "sql" ? "border-accent bg-accent-soft/60" : "border-line")}>
@@ -602,7 +602,7 @@ function MoveDataDirDialog({ pg, onClose }: { pg: Postgres; onClose: () => void 
               autoFocus
               spellCheck={false}
               autoComplete="off"
-              placeholder="D:\NextServer\pgdata"
+              placeholder="D:\WISP\pgdata"
               value={dataDir}
               onChange={(e) => {
                 setDataDir(e.target.value);

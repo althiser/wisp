@@ -11,10 +11,10 @@ import (
 	"regexp"
 	"strings"
 
-	"nextserver/internal/deploy"
-	"nextserver/internal/detect"
-	"nextserver/internal/dockerimport"
-	"nextserver/internal/store"
+	"wisp/internal/deploy"
+	"wisp/internal/detect"
+	"wisp/internal/dockerimport"
+	"wisp/internal/store"
 )
 
 // The import job (SPEC section 14, "Import"): check, site, database,
@@ -65,7 +65,7 @@ func (e *Engine) runImport(ctx context.Context, id int64) {
 	if src, _ := importSource(x.plan, x.choices); src.Kind == "github" {
 		repo := strings.TrimPrefix(src.URL, "https://github.com/")
 		if a := e.githubAccess(ctx, repo, src.Branch, ""); a != nil && !a.CanDeploy {
-			msg := sentence(a.Message, "NextServer can't read the GitHub repo "+repo+".")
+			msg := sentence(a.Message, "WISP can't read the GitHub repo "+repo+".")
 			if x.plan.Source.Path != "" && x.plan.Source.From == "git_clone" && !x.progress.SiteCreated {
 				msg += " Fix that, then Try again, or remove this import and import it from the folder."
 			} else {
@@ -390,11 +390,11 @@ func (e *Engine) storagePath(site, folder, sub string) string {
 }
 
 // importDatabase creates the site's database (once), sets the settings
-// that pointed at the old database to NextServer's, and copies the data.
+// that pointed at the old database to WISP's, and copies the data.
 func (e *Engine) importDatabase(ctx context.Context, d ImportDocker, x *importRec, password string) error {
 	db := e.imp.deps.Database
 	if db == nil {
-		return errf(CodeInvalidState, "The built-in database server isn't available in this NextServer.")
+		return errf(CodeInvalidState, "The built-in database server isn't available in this WISP.")
 	}
 	if !db.Running() {
 		return errf(CodeInvalidState, "The built-in database server isn't running. Turn it on in Settings, Database, then try again.")
@@ -419,7 +419,7 @@ func (e *Engine) importDatabase(ctx context.Context, d ImportDocker, x *importRe
 // databaseKey is the setting the new database's connection string goes
 // into: the setting the database was found from when it held a URL, else
 // DATABASE_URL, unless the app has a setting of that name (then
-// NEXTSERVER_DATABASE_URL, so none of the app's settings is overwritten).
+// WISP_DATABASE_URL, so none of the app's settings is overwritten).
 func databaseKey(p dockerimport.Plan) string {
 	key := p.Database.Setting
 	for _, st := range p.Settings {
@@ -429,7 +429,7 @@ func databaseKey(p dockerimport.Plan) string {
 	}
 	for _, st := range p.Settings {
 		if strings.EqualFold(st.Name, "DATABASE_URL") {
-			return "NEXTSERVER_DATABASE_URL"
+			return "WISP_DATABASE_URL"
 		}
 	}
 	return "DATABASE_URL"
@@ -462,7 +462,7 @@ func databaseParts(conn string) (map[string]string, error) {
 	}, nil
 }
 
-// setReplaced sets the settings replaced with NextServer's database or
+// setReplaced sets the settings replaced with WISP's database or
 // Redis in the form the old value had; for the database also the settings
 // that hold its user, password, name or port on their own. Values go into
 // the site's encrypted settings only.
@@ -503,7 +503,7 @@ func (e *Engine) setReplaced(ctx context.Context, x *importRec, kind string) err
 			url, hostPort = u, fmt.Sprintf("127.0.0.1:%d", e.imp.deps.Database.Port())
 		case dockerimport.ReplaceRedis:
 			if st.Name == detect.RedisEnvKey {
-				continue // NextServer supplies REDIS_URL while the site's Redis is on
+				continue // WISP supplies REDIS_URL while the site's Redis is on
 			}
 			s, err := e.getSite(ctx, name)
 			if err != nil {

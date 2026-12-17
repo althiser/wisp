@@ -11,7 +11,7 @@ import (
 const (
 	AccessOK          = "ok"            // signed in and the repo can be read
 	AccessNotSignedIn = "not_signed_in" // not connected, or GitHub needs a new sign-in
-	AccessNoAccess    = "no_access"     // signed in, but the repo isn't among those NextServer may read
+	AccessNoAccess    = "no_access"     // signed in, but the repo isn't among those WISP may read
 	AccessNotFound    = "not_found"     // the repo doesn't exist
 	// AccessBranchMissing: the repo can be read, but the branch no longer
 	// exists on GitHub.
@@ -27,7 +27,7 @@ const (
 	RelationUnknown      = "unknown"
 )
 
-// RepoAccess is whether NextServer can deploy owner/repo's branch from
+// RepoAccess is whether WISP can deploy owner/repo's branch from
 // GitHub and watch it, checked without downloading anything.
 type RepoAccess struct {
 	State string
@@ -38,7 +38,7 @@ type RepoAccess struct {
 	// (no_access with an app sign-in; not_signed_in: ""), else "".
 	InstallURL string
 	// CanDeploy: the code can be fetched now (ok, or a public repo while
-	// NextServer isn't signed in: deploys work, automatic deploys wait for
+	// WISP isn't signed in: deploys work, automatic deploys wait for
 	// a sign-in).
 	CanDeploy bool
 	// BranchHead is the branch's head commit ("" when the branch is not
@@ -87,16 +87,16 @@ func (m *Manager) RepoAccess(ctx context.Context, owner, repo, branch, localComm
 		out.State = AccessError
 		switch {
 		case errors.Is(err, ErrNeedsSignIn):
-			out.State, out.Message = AccessNotSignedIn, "GitHub needs you to sign in again before NextServer can read "+full+"."
+			out.State, out.Message = AccessNotSignedIn, "GitHub needs you to sign in again before WISP can read "+full+"."
 		case errors.Is(err, ErrNotConnected):
-			out.State, out.Message = AccessNotSignedIn, "NextServer isn't signed in to GitHub."
+			out.State, out.Message = AccessNotSignedIn, "WISP isn't signed in to GitHub."
 		default:
 			if e, ok := AsAPIError(err); ok {
 				out.Message = e.Message
 			} else if ctx.Err() != nil {
 				out.Message = "The check was cancelled."
 			} else {
-				out.Message = "NextServer couldn't ask GitHub about " + full + "."
+				out.Message = "WISP couldn't ask GitHub about " + full + "."
 			}
 		}
 		return out
@@ -112,11 +112,11 @@ func (m *Manager) RepoAccess(ctx context.Context, owner, repo, branch, localComm
 	case IsKind(err, KindNotFound):
 		switch {
 		case !connected && state == StateNeedsSignIn:
-			out.State, out.Message = AccessNotSignedIn, "GitHub needs you to sign in again before NextServer can read "+full+"."
+			out.State, out.Message = AccessNotSignedIn, "GitHub needs you to sign in again before WISP can read "+full+"."
 		case !connected:
-			out.State, out.Message = AccessNotSignedIn, "NextServer isn't signed in to GitHub, so it can only read public repos, and "+full+" isn't one it can see. Connect GitHub to deploy from it."
+			out.State, out.Message = AccessNotSignedIn, "WISP isn't signed in to GitHub, so it can only read public repos, and "+full+" isn't one it can see. Connect GitHub to deploy from it."
 		case method == MethodToken:
-			out.State, out.Message = AccessNoAccess, "The GitHub token NextServer uses can't read "+full+". Give the token access to it on GitHub (or check that the repo still exists), then check again."
+			out.State, out.Message = AccessNoAccess, "The GitHub token WISP uses can't read "+full+". Give the token access to it on GitHub (or check that the repo still exists), then check again."
 		default:
 			var on *Installation
 			for i := range installs {
@@ -128,7 +128,7 @@ func (m *Manager) RepoAccess(ctx context.Context, owner, repo, branch, localComm
 				out.State, out.Message = AccessNotFound, full+" doesn't exist on GitHub any more, or it was renamed."
 				return out
 			}
-			out.State, out.Message = AccessNoAccess, "NextServer can't see "+full+" yet. Choose it in NextServer's GitHub app on GitHub, then check again. If the repo was renamed or deleted, import from the folder instead."
+			out.State, out.Message = AccessNoAccess, "WISP can't see "+full+" yet. Choose it in WISP's GitHub app on GitHub, then check again. If the repo was renamed or deleted, import from the folder instead."
 			out.InstallURL = InstallURL(slug)
 			if on != nil && on.ManageURL != "" {
 				out.InstallURL = on.ManageURL
@@ -144,9 +144,9 @@ func (m *Manager) RepoAccess(ctx context.Context, owner, repo, branch, localComm
 	if connected {
 		out.State = AccessOK
 	} else if state == StateNeedsSignIn {
-		out.State, out.Message = AccessNotSignedIn, full+" is public, so NextServer can deploy it, but GitHub needs you to sign in again before NextServer can watch it for pushes."
+		out.State, out.Message = AccessNotSignedIn, full+" is public, so WISP can deploy it, but GitHub needs you to sign in again before WISP can watch it for pushes."
 	} else {
-		out.State, out.Message = AccessNotSignedIn, full+" is public, so NextServer can deploy it, but it watches for pushes only while signed in to GitHub. Connect GitHub to deploy automatically on push."
+		out.State, out.Message = AccessNotSignedIn, full+" is public, so WISP can deploy it, but it watches for pushes only while signed in to GitHub. Connect GitHub to deploy automatically on push."
 	}
 	if branch == "" {
 		return out

@@ -13,7 +13,7 @@ import (
 	"golang.org/x/sys/windows/svc/mgr"
 )
 
-const testExe = `C:\NextServer\nextserver.exe`
+const testExe = `C:\WISP\WISP.exe`
 
 // asNonAdmin makes every machine-changing function believe the caller is not
 // elevated, so these tests never reach the SCM even in an elevated shell.
@@ -57,10 +57,10 @@ func TestChangesNeedAdmin(t *testing.T) {
 
 func TestArgumentErrorsComeFirst(t *testing.T) {
 	asNonAdmin(t)
-	if err := InstallControl(`nextserver.exe`); err == nil || errors.Is(err, ErrNotAdmin) || !strings.Contains(err.Error(), "absolute") {
+	if err := InstallControl(`WISP.exe`); err == nil || errors.Is(err, ErrNotAdmin) || !strings.Contains(err.Error(), "absolute") {
 		t.Errorf("relative exe: %v", err)
 	}
-	if _, err := EnsureWorker("blog", `bin\nextserver.exe`); err == nil || errors.Is(err, ErrNotAdmin) {
+	if _, err := EnsureWorker("blog", `bin\WISP.exe`); err == nil || errors.Is(err, ErrNotAdmin) {
 		t.Errorf("relative worker exe: %v", err)
 	}
 	for _, f := range []func() error{
@@ -80,9 +80,9 @@ func TestArgumentErrorsComeFirst(t *testing.T) {
 }
 
 func TestWrapErr(t *testing.T) {
-	err := wrapErr("registering the NextServer service", windows.ERROR_ACCESS_DENIED)
+	err := wrapErr("registering the WISP service", windows.ERROR_ACCESS_DENIED)
 	checkAdminErr(t, "wrapErr", err)
-	if got := err.Error(); got != "registering the NextServer service needs administrator rights, so run NextServer as administrator" {
+	if got := err.Error(); got != "registering the WISP service needs administrator rights, so run WISP as administrator" {
 		t.Errorf("message = %q", got)
 	}
 	err = wrapErr("x", windows.ERROR_SERVICE_DISABLED)
@@ -95,11 +95,11 @@ func TestWrapErr(t *testing.T) {
 }
 
 func TestCommandLine(t *testing.T) {
-	got := commandLine(`C:\Program Files\NextServer\nextserver.exe`, workerArgs("blog"))
-	if want := `"C:\Program Files\NextServer\nextserver.exe" worker --site blog`; got != want {
+	got := commandLine(`C:\Program Files\WISP\WISP.exe`, workerArgs("blog"))
+	if want := `"C:\Program Files\WISP\WISP.exe" worker --site blog`; got != want {
 		t.Errorf("commandLine = %s, want %s", got, want)
 	}
-	if got := commandLine(`C:\NextServer\nextserver.exe`, []string{"service", "a b", `x"y`}); got != `C:\NextServer\nextserver.exe service "a b" x\"y` {
+	if got := commandLine(`C:\WISP\WISP.exe`, []string{"service", "a b", `x"y`}); got != `C:\WISP\WISP.exe service "a b" x\"y` {
 		t.Errorf("commandLine = %s", got)
 	}
 }
@@ -107,7 +107,7 @@ func TestCommandLine(t *testing.T) {
 func TestWorkerConfig(t *testing.T) {
 	name, _ := WorkerServiceName("blog")
 	c := workerConfig("blog", name)
-	if c.ServiceStartName != `NT SERVICE\NextServer-site-blog` || c.StartType != mgr.StartManual ||
+	if c.ServiceStartName != `NT SERVICE\WISP-site-blog` || c.StartType != mgr.StartManual ||
 		c.SidType != windows.SERVICE_SID_TYPE_UNRESTRICTED || c.ServiceType != windows.SERVICE_WIN32_OWN_PROCESS || c.Password != "" {
 		t.Errorf("workerConfig = %+v", c)
 	}
@@ -124,7 +124,7 @@ func TestWorkerConfig(t *testing.T) {
 	}
 	for _, mut := range []func(*mgr.Config){
 		func(x *mgr.Config) { x.ServiceStartName = "LocalSystem" },
-		func(x *mgr.Config) { x.BinaryPathName = `C:\Other\nextserver.exe worker --site blog` },
+		func(x *mgr.Config) { x.BinaryPathName = `C:\Other\WISP.exe worker --site blog` },
 		func(x *mgr.Config) { x.StartType = mgr.StartAutomatic },
 		func(x *mgr.Config) { x.SidType = windows.SERVICE_SID_TYPE_NONE },
 		func(x *mgr.Config) { x.DelayedAutoStart = true },
@@ -185,7 +185,7 @@ func TestStatusString(t *testing.T) {
 
 // Reading service state is allowed for everyone and changes nothing.
 func TestReadOnlyQueriesWorkUnelevated(t *testing.T) {
-	st, err := query("NextServer-site-test-does-not-exist-" + time.Now().Format("150405"))
+	st, err := query("WISP-site-test-does-not-exist-" + time.Now().Format("150405"))
 	if err != nil || st.Installed {
 		t.Errorf("missing service: %+v, %v", st, err)
 	}

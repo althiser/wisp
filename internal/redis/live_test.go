@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/tools"
+	"wisp/internal/paths"
+	"wisp/internal/tools"
 )
 
 type syncBuf struct {
@@ -42,12 +42,12 @@ func (s *syncBuf) String() string {
 // without the password, the generated config in effect, write, clean stop
 // and restart, hard kill and restart, a leftover of the same instance on its
 // port, a port held by another program, two instances side by side, status
-// info, and a restore from a snapshot. Opt in with NEXTSERVER_LIVE_TESTS=1.
+// info, and a restore from a snapshot. Opt in with WISP_LIVE_TESTS=1.
 // The download is cached in .cache\live-tools. No password or URL is
 // printed.
 func TestLiveRedis(t *testing.T) {
-	if os.Getenv("NEXTSERVER_LIVE_TESTS") != "1" {
-		t.Skip("set NEXTSERVER_LIVE_TESTS=1 to run against the real Redis build")
+	if os.Getenv("WISP_LIVE_TESTS") != "1" {
+		t.Skip("set WISP_LIVE_TESTS=1 to run against the real Redis build")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()

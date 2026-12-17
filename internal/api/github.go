@@ -100,7 +100,7 @@ type GitHubProblem struct {
 	URL     *string `json:"url"`
 }
 
-// GitHubRepo is a repository NextServer may read.
+// GitHubRepo is a repository WISP may read.
 type GitHubRepo struct {
 	Owner         string `json:"owner"`
 	Name          string `json:"name"`

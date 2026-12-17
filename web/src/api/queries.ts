@@ -80,7 +80,7 @@ export interface DomainAddress {
 }
 
 /**
- * Address of a custom domain. A name NextServer made public through
+ * Address of a custom domain. A name WISP made public through
  * Cloudflare is https://name: Cloudflare serves it on 443 and the tunnel
  * reaches the sites port whatever it is. Any other name is the address on
  * this PC, with the sites port when it isn't 80.

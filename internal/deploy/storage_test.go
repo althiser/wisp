@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"nextserver/internal/detect"
-	"nextserver/internal/dotenv"
+	"wisp/internal/detect"
+	"wisp/internal/dotenv"
 )
 
 func TestStoragePathFor(t *testing.T) {

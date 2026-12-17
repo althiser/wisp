@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/proc"
+	"wisp/internal/proc"
 )
 
 // Options configure an Instance.

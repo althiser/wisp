@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"nextserver/internal/api"
+	"wisp/internal/api"
 )
 
 // fhttps is the fake HTTPS on this server: off, with every domain on
@@ -102,7 +102,7 @@ func (f *Fake) UpdateHTTPS(_ context.Context, p api.HTTPSPatch) (api.HTTPS, erro
 		h.Enabled = *p.Enabled
 	}
 	if h.Enabled && h.Port == 8443 {
-		msg := "Port 8443 is used by IIS site Default Web Site. Remove its HTTPS binding in IIS Manager, or give NextServer its own IP address."
+		msg := "Port 8443 is used by IIS site Default Web Site. Remove its HTTPS binding in IIS Manager, or give WISP its own IP address."
 		return api.HTTPS{}, api.NewError(http.StatusConflict, api.CodePortInUse, msg).WithField("port", msg)
 	}
 	h.Listening = h.Enabled

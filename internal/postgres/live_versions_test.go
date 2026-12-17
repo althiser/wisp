@@ -16,11 +16,11 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/secrets"
-	"nextserver/internal/store"
-	"nextserver/internal/tools"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/secrets"
+	"wisp/internal/store"
+	"wisp/internal/tools"
 )
 
 // TestLiveTwoVersions runs PostgreSQL 18 (the default server) and 17 side by
@@ -30,12 +30,12 @@ import (
 // a database using an 18-only feature is refused by 17 with pg_restore's
 // own reason and stays where it was; the TimescaleDB pack is installed for
 // real (licence-gated restart confirmed, CREATE EXTENSION, a hypertable)
-// and survives a dump and restore. Opt in with NEXTSERVER_LIVE_PG=1.
+// and survives a dump and restore. Opt in with WISP_LIVE_PG=1.
 // Downloads (two builds, the pack) go to .cache\live-postgres and are kept
 // only if they were there before.
 func TestLiveTwoVersions(t *testing.T) {
-	if os.Getenv("NEXTSERVER_LIVE_PG") != "1" {
-		t.Skip("set NEXTSERVER_LIVE_PG=1 to run two real PostgreSQL versions side by side")
+	if os.Getenv("WISP_LIVE_PG") != "1" {
+		t.Skip("set WISP_LIVE_PG=1 to run two real PostgreSQL versions side by side")
 	}
 	if windows.GetCurrentProcessToken().IsElevated() {
 		t.Skip("PostgreSQL refuses administrator rights; run the live test unelevated")

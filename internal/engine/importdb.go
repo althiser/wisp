@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"strings"
 
-	"nextserver/internal/dockerimport"
+	"wisp/internal/dockerimport"
 )
 
 // Databases reached by address (SPEC section 20): setting up an empty
@@ -85,12 +85,12 @@ func (e *Engine) CopyDockerDatabase(ctx context.Context, site string) (DockerDat
 		return DockerDatabase{}, errf(CodeInvalidState, importStateRefusal(x.row.State))
 	}
 	if !e.imp.claim(x.row.ID) {
-		return DockerDatabase{}, errf(CodeInvalidState, "NextServer is stopping, or this import is busy.")
+		return DockerDatabase{}, errf(CodeInvalidState, "WISP is stopping, or this import is busy.")
 	}
 	defer e.release(x.row.ID)
 	dbs := e.imp.deps.Database
 	if dbs == nil {
-		return DockerDatabase{}, errf(CodeInvalidState, "The built-in database server isn't available in this NextServer.")
+		return DockerDatabase{}, errf(CodeInvalidState, "The built-in database server isn't available in this WISP.")
 	}
 	if !dbs.Running() {
 		return DockerDatabase{}, errf(CodeInvalidState, "The built-in database server isn't running. Turn it on in Settings, Database, then try again.")
@@ -119,7 +119,7 @@ func (e *Engine) CopyDockerDatabase(ctx context.Context, site string) (DockerDat
 	case db.Verdict != dockerimport.DBOK:
 		return out, errf(CodeInvalidState, sentence(db.Reason, "The Docker database can't be copied."))
 	case x.plan.Web != nil && (fresh.Plan.Web == nil || fresh.Plan.Web.ContainerID != x.plan.Web.ContainerID):
-		return out, errf(CodeDockerChanged, "The Docker site changed since it was imported, so NextServer can't tell which database is the site's.")
+		return out, errf(CodeDockerChanged, "The Docker site changed since it was imported, so WISP can't tell which database is the site's.")
 	}
 
 	endHold, err := e.BeginRestore(ctx, site)
@@ -192,7 +192,7 @@ func (e *Engine) copyDockerDatabase(ctx context.Context, d ImportDocker, x *impo
 func (e *Engine) emptyDatabase(ctx context.Context, x *importRec) error {
 	dbs := e.imp.deps.Database
 	if dbs == nil {
-		return errf(CodeInvalidState, "The built-in database server isn't available in this NextServer.")
+		return errf(CodeInvalidState, "The built-in database server isn't available in this WISP.")
 	}
 	if !dbs.Running() {
 		return errf(CodeInvalidState, "The built-in database server isn't running. Turn it on in Settings, Database, then try again.")
@@ -204,7 +204,7 @@ func (e *Engine) emptyDatabase(ctx context.Context, x *importRec) error {
 		key = "DATABASE_URL"
 		for _, st := range x.plan.Settings {
 			if strings.EqualFold(st.Name, "DATABASE_URL") {
-				key = "NEXTSERVER_DATABASE_URL"
+				key = "WISP_DATABASE_URL"
 			}
 		}
 	}

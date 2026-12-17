@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nextserver/internal/docker"
+	"wisp/internal/docker"
 )
 
 // ctr is one inspected container.

@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 // Timing of SiteLauncher; tests may shorten them.
@@ -85,7 +85,7 @@ type SiteLauncher struct {
 }
 
 // NewSiteLauncher returns a launcher for the install root l, whose
-// executable must be l.Root()\nextserver.exe (the site plan grants the site
+// executable must be l.Root()\WISP.exe (the site plan grants the site
 // accounts read and execute on that file only). cleaner queues removed
 // sites' profiles; log may be nil.
 func NewSiteLauncher(l paths.Layout, cleaner *ProfileCleaner, log *slog.Logger) (*SiteLauncher, error) {

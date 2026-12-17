@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 // Default sources and pins.

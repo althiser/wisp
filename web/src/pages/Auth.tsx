@@ -10,7 +10,10 @@ function AuthFrame({ title, children }: { title: string; children: ReactNode }) 
   return (
     <div className="flex min-h-dvh items-start justify-center px-4 pt-[14vh] sm:items-center sm:pt-0">
       <div className="w-full max-w-[360px] pb-[10vh]">
-        <Logo className="mb-6 size-10" />
+        <div className="mb-6 flex items-center gap-3 text-lg font-semibold">
+          <Logo className="size-10" />
+          WISP
+        </div>
         <h1 className="mb-8 text-2xl font-semibold">{title}</h1>
         {children}
       </div>

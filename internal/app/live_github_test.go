@@ -14,16 +14,16 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/github"
+	"wisp/internal/github"
 )
 
 // Variables for TestLiveGitHubToken (and scripts\test-service.ps1): a
 // fine-grained personal access token (Contents: read, Metadata: read), a
 // private repository it can read ("owner/name") and the branch to deploy.
 const (
-	EnvTestGHToken  = "NEXTSERVER_TEST_GH_TOKEN"
-	EnvTestGHRepo   = "NEXTSERVER_TEST_GH_REPO"
-	EnvTestGHBranch = "NEXTSERVER_TEST_GH_BRANCH"
+	EnvTestGHToken  = "WISP_TEST_GH_TOKEN"
+	EnvTestGHRepo   = "WISP_TEST_GH_REPO"
+	EnvTestGHBranch = "WISP_TEST_GH_BRANCH"
 )
 
 // TestLiveGitHubToken connects with a real token, lists repositories,

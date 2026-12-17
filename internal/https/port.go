@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"nextserver/internal/iis"
-	"nextserver/internal/proc"
-	"nextserver/internal/proxy"
+	"wisp/internal/iis"
+	"wisp/internal/proc"
+	"wisp/internal/proxy"
 )
 
 // describe names what holds address:port after a failed bind, and says
@@ -28,13 +28,13 @@ func (m *Manager) describe(ctx context.Context, address string, port int, err er
 	}
 	switch p.Code {
 	case proxy.ReasonNotAllowed:
-		p.Message = fmt.Sprintf("Windows doesn't allow NextServer to use port %d%s. Choose another port.", port, where)
+		p.Message = fmt.Sprintf("Windows doesn't allow WISP to use port %d%s. Choose another port.", port, where)
 		return p
 	case proxy.ReasonFailed:
 		if address != "" {
-			p.Message = fmt.Sprintf("NextServer couldn't use port %d on %s. Check that %s is an address of this server, or choose all addresses.", port, address, address)
+			p.Message = fmt.Sprintf("WISP couldn't use port %d on %s. Check that %s is an address of this server, or choose all addresses.", port, address, address)
 		} else {
-			p.Message = fmt.Sprintf("NextServer couldn't use port %d. Choose another port.", port)
+			p.Message = fmt.Sprintf("WISP couldn't use port %d. Choose another port.", port)
 		}
 		return p
 	}
@@ -54,9 +54,9 @@ func (m *Manager) describe(ctx context.Context, address string, port int, err er
 					kind = "HTTP binding"
 				}
 				if len(p.IISSites) == 1 {
-					p.Message = fmt.Sprintf("%s is used by IIS site %s. Remove its %s in IIS Manager, or give NextServer its own IP address.", ps, p.IISSites[0], kind)
+					p.Message = fmt.Sprintf("%s is used by IIS site %s. Remove its %s in IIS Manager, or give WISP its own IP address.", ps, p.IISSites[0], kind)
 				} else {
-					p.Message = fmt.Sprintf("%s is used by IIS sites %s. Remove their %ss in IIS Manager, or give NextServer its own IP address.", ps, joinAnd(p.IISSites), kind)
+					p.Message = fmt.Sprintf("%s is used by IIS sites %s. Remove their %ss in IIS Manager, or give WISP its own IP address.", ps, joinAnd(p.IISSites), kind)
 				}
 			}
 		}
@@ -66,10 +66,10 @@ func (m *Manager) describe(ctx context.Context, address string, port int, err er
 			}
 		}
 		if p.Message == "" && len(p.SSLBindings) > 0 {
-			p.Message = fmt.Sprintf("%s is used by the Windows HTTP service (certificate binding %s). Remove that binding, or give NextServer its own IP address.", ps, joinAnd(p.SSLBindings))
+			p.Message = fmt.Sprintf("%s is used by the Windows HTTP service (certificate binding %s). Remove that binding, or give WISP its own IP address.", ps, joinAnd(p.SSLBindings))
 		}
 		if p.Message == "" {
-			p.Message = fmt.Sprintf("%s is used by Windows (IIS or another system service). Stop that service, or give NextServer its own IP address.", ps)
+			p.Message = fmt.Sprintf("%s is used by Windows (IIS or another system service). Stop that service, or give WISP its own IP address.", ps)
 		}
 		return p
 	}

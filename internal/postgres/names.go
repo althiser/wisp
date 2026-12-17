@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nextserver/internal/paths"
+	"wisp/internal/paths"
 )
 
 // SuperUser is the cluster's superuser role, made by initdb.
@@ -23,7 +23,7 @@ const SuperUser = "postgres"
 // a prefixed name can never equal another site's plain name.
 const reservedPrefix = "site__"
 
-// identRE is the only shape of database or role name NextServer ever sends
+// identRE is the only shape of database or role name WISP ever sends
 // to PostgreSQL. Every name is also double-quoted (quoteIdent).
 var identRE = regexp.MustCompile(`^[a-z_][a-z0-9_]{0,62}$`)
 
@@ -49,7 +49,7 @@ func DatabaseName(site string) (string, error) {
 
 func reservedName(n string) bool {
 	switch n {
-	case "postgres", "template0", "template1", "public", "nextserver":
+	case "postgres", "template0", "template1", "public", "wisp":
 		return true
 	}
 	return strings.HasPrefix(n, "pg_")

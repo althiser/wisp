@@ -11,13 +11,13 @@ import (
 
 	"golang.org/x/sys/windows/registry"
 
-	"nextserver/internal/api"
-	"nextserver/internal/engine"
-	"nextserver/internal/exeproc"
-	"nextserver/internal/https"
-	"nextserver/internal/iisimport"
-	"nextserver/internal/proc"
-	"nextserver/internal/proxy"
+	"wisp/internal/api"
+	"wisp/internal/engine"
+	"wisp/internal/exeproc"
+	"wisp/internal/https"
+	"wisp/internal/iisimport"
+	"wisp/internal/proc"
+	"wisp/internal/proxy"
 )
 
 // Import from IIS (SPEC section 18, docs/api.md 15a): the engine's view of

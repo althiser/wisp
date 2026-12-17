@@ -1,5 +1,5 @@
 // Package iisimport makes the read-only plan of Import from IIS (SPEC
-// section 18): for each IIS site, what NextServer would make of it, from
+// section 18): for each IIS site, what WISP would make of it, from
 // applicationHost.config, the site's web.config (package iis) and PM2's
 // dump.pm2 files. Nothing here changes IIS or PM2 or runs a command; the
 // engine runs the few commands Switch over needs (commands.go builds them).
@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"nextserver/internal/detect"
+	"wisp/internal/detect"
 )
 
 // FS is the file system the scan reads (tests use a map).
@@ -41,7 +41,7 @@ type Cert struct {
 	Issuer   string
 	NotAfter time.Time
 	Names    []string
-	// Usable: valid now with a private key NextServer can open.
+	// Usable: valid now with a private key WISP can open.
 	Usable  bool
 	Problem string // why not, one sentence
 }
@@ -67,10 +67,10 @@ type Options struct {
 	// Certificate looks a thumbprint up in Local Computer, Personal
 	// (default: not checked).
 	Certificate func(thumbprint string) (Cert, bool, error)
-	// Provided reports the setting names NextServer sets itself
+	// Provided reports the setting names WISP sets itself
 	// (default detect.ProvidedEnv).
 	Provided func(string) bool
-	// SitesPort is NextServer's plain HTTP sites port; SitesAddress the
+	// SitesPort is WISP's plain HTTP sites port; SitesAddress the
 	// address it binds ("" all).
 	SitesPort    int
 	SitesAddress string

@@ -20,18 +20,18 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"nextserver/internal/deploy"
-	"nextserver/internal/detect"
-	"nextserver/internal/logs"
-	"nextserver/internal/paths"
-	"nextserver/internal/proc"
-	"nextserver/internal/proxy"
-	"nextserver/internal/redis"
-	"nextserver/internal/secrets"
-	"nextserver/internal/source"
-	"nextserver/internal/store"
-	"nextserver/internal/supervisor"
-	"nextserver/internal/tools"
+	"wisp/internal/deploy"
+	"wisp/internal/detect"
+	"wisp/internal/logs"
+	"wisp/internal/paths"
+	"wisp/internal/proc"
+	"wisp/internal/proxy"
+	"wisp/internal/redis"
+	"wisp/internal/secrets"
+	"wisp/internal/source"
+	"wisp/internal/store"
+	"wisp/internal/supervisor"
+	"wisp/internal/tools"
 )
 
 // Setting keys the engine reads and writes in the store.
@@ -679,7 +679,7 @@ func (e *Engine) System(ctx context.Context) System {
 			if !ent.IsDir() || strings.HasPrefix(ent.Name(), ".") {
 				continue
 			}
-			if _, err := os.Stat(filepath.Join(dir, ent.Name(), ".nextserver-install.json")); err != nil {
+			if _, err := os.Stat(filepath.Join(dir, ent.Name(), ".wisp-install.json")); err != nil {
 				continue
 			}
 			v := strings.TrimPrefix(ent.Name(), "v")

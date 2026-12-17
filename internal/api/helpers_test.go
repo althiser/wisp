@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"nextserver/internal/api"
-	"nextserver/internal/api/apitest"
-	"nextserver/internal/auth"
+	"wisp/internal/api"
+	"wisp/internal/api/apitest"
+	"wisp/internal/auth"
 )
 
 const testPassword = "correct horse battery"

@@ -9,6 +9,7 @@ import { PasswordInput } from "../components/PasswordInput";
 import { formatBytes, timeAgo, useNow } from "../lib/format";
 import { useTheme, type ThemeChoice } from "../lib/theme";
 import { signOut } from "../lib/session";
+import { useAction } from "../lib/useAction";
 import { BackupsAndRecoveryCard } from "./BackupsAndRecoveryCard";
 import { DatabaseSettingsCard } from "./DatabaseSettingsCard";
 import { GitHubSettings } from "./GitHubSettings";
@@ -17,6 +18,7 @@ import { SecretsSettings } from "./SecretsSettings";
 
 export function SettingsPage() {
   const system = useSystem();
+  const logout = useAction();
   const totalToolBytes = (system.data?.tools ?? []).reduce((acc, t) => acc + t.sizeBytes, 0);
 
   return (
@@ -97,7 +99,8 @@ export function SettingsPage() {
             "\u00a0"
           )}
         </p>
-        <Button icon={<LogOut aria-hidden className="size-4" />} onClick={signOut}>
+        {logout.error && <p role="alert" className="text-sm text-bad">Sign out failed. {logout.error.message}</p>}
+        <Button icon={<LogOut aria-hidden className="size-4" />} busy={!!logout.busy} onClick={() => void logout.run("logout", signOut)}>
           Sign out
         </Button>
       </div>

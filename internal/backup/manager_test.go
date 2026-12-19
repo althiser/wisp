@@ -77,7 +77,8 @@ func (f *fakePG) RestoreDatabase(_ context.Context, db, file string) error {
 	if f.restoreErr != nil {
 		return f.restoreErr
 	}
-	f.data[db] = strings.TrimPrefix(string(b), "PGDMP "+db+" ")
+	_, data, _ := strings.Cut(strings.TrimPrefix(string(b), "PGDMP "), " ")
+	f.data[db] = data
 	return nil
 }
 
@@ -190,23 +191,26 @@ func (s *fakeSites) ApplyConfig(_ context.Context, site string, c SiteConfig) er
 
 func (s *fakeSites) CreateFromBackup(ctx context.Context, name string, c SiteConfig) ([]string, error) {
 	_, err := s.st.CreateSite(ctx, store.Site{Name: name, Type: store.SiteType(c.Type), SourceKind: store.SourceKind(c.Source.Kind),
-		SourceLocation: c.Source.Location, Enabled: true}, store.PortRange{})
+		SourceLocation: c.Source.Location, SourceBranch: c.Source.Branch, TagPattern: c.Source.TagPattern, Enabled: true}, store.PortRange{})
 	s.mu.Lock()
 	s.ev("create " + name)
 	s.mu.Unlock()
 	return nil, err
 }
 
-func (s *fakeSites) CreateDatabase(ctx context.Context, site string) (string, error) {
+func (s *fakeSites) CreateDatabase(ctx context.Context, site, envKey string) (string, error) {
 	st, err := s.st.GetSiteByName(ctx, site)
 	if err != nil {
 		return "", err
 	}
 	db := strings.ReplaceAll(site, "-", "_")
+	if envKey == "" {
+		envKey = "DATABASE_URL"
+	}
 	s.mu.Lock()
 	s.ev("create database " + db)
 	s.mu.Unlock()
-	return db, s.st.PutDatabase(ctx, store.Database{Name: db, SiteID: st.ID, EnvKey: "DATABASE_URL", Password: []byte{1}})
+	return db, s.st.PutDatabase(ctx, store.Database{Name: db, SiteID: st.ID, EnvKey: envKey, Password: []byte{1}})
 }
 
 type fakeNet struct {
@@ -731,10 +735,10 @@ func TestRetentionOnlyTouchesOwnFiles(t *testing.T) {
 	foreign := map[string]string{
 		"wisp-shop-20260601T030000Z.wispbak.partial": "partial",
 		"wisp-shop-2026-06-01.wispbak":               "other shape",
-		"important.wispbak":                                "user file",
-		"WISP-SHOP-20260601T020000Z.NSBACKUP":         "case",
-		SiteFileName("shop", day(4).Add(time.Hour)):         "not a zip",
-		FileName("shop", day(2).Add(time.Hour)):             "legacy without sidecar",
+		"important.wispbak":                          "user file",
+		"WISP-SHOP-20260601T020000Z.NSBACKUP":        "case",
+		SiteFileName("shop", day(4).Add(time.Hour)):  "not a zip",
+		FileName("shop", day(2).Add(time.Hour)):      "legacy without sidecar",
 	}
 	for n, c := range foreign {
 		os.WriteFile(filepath.Join(h.dest, n), []byte(c), 0o600)
@@ -771,9 +775,49 @@ func TestRetentionOnlyTouchesOwnFiles(t *testing.T) {
 			t.Errorf("%s touched: %v", n, err)
 		}
 	}
-	if _, err := applyRetention(h.dest, "shop", "shop", 0); err == nil {
+	if _, err := applyRetention(h.dest, "shop", "shop", KindManual, 0); err == nil {
 		t.Error("keep 0 accepted")
 	}
+}
+
+func TestSafetyBackupRetention(t *testing.T) {
+	h := newHarness(t)
+	ctx := context.Background()
+	keep := 1
+	if err := h.m.SetOverride(ctx, "shop", Override{Keep: &keep}, nil); err != nil {
+		t.Fatal(err)
+	}
+	full := h.backUp(t)
+	var safety string
+	for range 2 {
+		if _, err := h.m.Restore(ctx, "shop", full.File, "", []string{PartDatabase}, "", "shop"); err != nil {
+			t.Fatal(err)
+		}
+		h.drain(t)
+		r := h.lastRestore(t)
+		if r.Status != StatusSucceeded || r.SafetyFile == "" || r.SafetyFile == safety {
+			t.Fatalf("restore %+v", r)
+		}
+		safety = r.SafetyFile
+	}
+	verify := func(regular string) {
+		t.Helper()
+		files, err := ownFiles(h.dest, "shop", "shop")
+		if err != nil || len(files) != 2 {
+			t.Fatalf("files %+v, err %v", files, err)
+		}
+		for _, f := range files {
+			if f.Kind == KindSafety {
+				if f.Name != safety || !slices.Equal(f.Parts, []string{PartDatabase, PartSite}) {
+					t.Errorf("safety backup %+v", f)
+				}
+			} else if f.Name != regular || !slices.Contains(f.Parts, PartStorage) {
+				t.Errorf("regular backup %+v", f)
+			}
+		}
+	}
+	verify(full.File)
+	verify(h.backUp(t).File)
 }
 
 func TestFileNames(t *testing.T) {
@@ -1124,6 +1168,21 @@ func TestLegacyDumpListedAndRestorable(t *testing.T) {
 func TestRestoreAsNewSite(t *testing.T) {
 	h := newHarness(t)
 	ctx := context.Background()
+	const tagPattern, envKey = "release-*", "SHOP_DATABASE_URL"
+	source := h.shop
+	source.SourceKind, source.SourceLocation, source.SourceBranch = store.SourceGitHub, "acme/shop", "main"
+	source.TagPattern = tagPattern
+	if _, err := h.st.UpdateSite(ctx, source); err != nil {
+		t.Fatal(err)
+	}
+	db, err := h.st.GetSiteDatabase(ctx, source.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	db.EnvKey = envKey
+	if err := h.st.PutDatabase(ctx, db); err != nil {
+		t.Fatal(err)
+	}
 	h.m.SetPassword(ctx, testPassword)
 	r := h.backUp(t)
 	path := filepath.Join(h.dest, r.File)
@@ -1160,6 +1219,45 @@ func TestRestoreAsNewSite(t *testing.T) {
 	b, _ := os.ReadFile(filepath.Join(h.layout.SiteStorage("shop-copy"), "uploads", "a.txt"))
 	if string(b) != "file a" || h.sites.env["shop-copy"]["API_KEY"] != secretValue {
 		t.Fatal("new site not filled")
+	}
+	copy, err := h.st.GetSiteByName(ctx, "shop-copy")
+	if err != nil || copy.SourceBranch != "main" || copy.TagPattern != tagPattern {
+		t.Fatalf("copied site source %+v, %v", copy, err)
+	}
+	copiedDB, err := h.st.GetSiteDatabase(ctx, copy.ID)
+	if err != nil || copiedDB.EnvKey != envKey || h.pg.data[copiedDB.Name] != h.pg.data[db.Name] {
+		t.Fatalf("copied database name %q, env key %q, err %v", copiedDB.Name, copiedDB.EnvKey, err)
+	}
+}
+
+func TestRestoreAsNewSiteFromArchiveWithoutDatabaseEnvKey(t *testing.T) {
+	h := newHarness(t)
+	ctx := context.Background()
+	r := h.backUp(t)
+	path := filepath.Join(h.dest, r.File)
+	rewriteEntry(t, path, manifestName, func(b []byte) []byte {
+		var mf Manifest
+		if err := json.Unmarshal(b, &mf); err != nil {
+			t.Fatal(err)
+		}
+		mf.DatabaseEnvKey = ""
+		b, err := json.Marshal(mf)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	})
+	if _, err := h.m.RestoreSite(ctx, path, "shop-copy", []string{PartDatabase}, ""); err != nil {
+		t.Fatal(err)
+	}
+	h.drain(t)
+	s, err := h.st.GetSiteByName(ctx, "shop-copy")
+	if err != nil || s.TagPattern != "" {
+		t.Fatalf("copied site %+v, %v", s, err)
+	}
+	db, err := h.st.GetSiteDatabase(ctx, s.ID)
+	if err != nil || db.EnvKey != "DATABASE_URL" || h.pg.data[db.Name] != "v1" {
+		t.Fatalf("copied database name %q, env key %q, err %v", db.Name, db.EnvKey, err)
 	}
 }
 

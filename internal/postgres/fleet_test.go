@@ -5,6 +5,7 @@ package postgres
 import (
 	"archive/zip"
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"os"
@@ -177,7 +178,7 @@ func testPacks() []Pack {
 	ts := func(major int) Pack {
 		return Pack{ID: fmt.Sprintf("tsdb-1.0-pg%d", major), Name: "TSDB", Extension: "tsdb", Version: "1.0", PGMajor: major,
 			URL: fmt.Sprintf("https://example.test/tsdb-pg%d.zip", major), SHA256: "x", Strip: "tsdb/", Preload: "tsdb",
-			Files: []PackFiles{{From: "", To: "lib", Include: []string{"*.dll"}, Flat: true}, {From: "", To: "share/extension", Include: []string{"*.control", "*.sql"}, Flat: true}},
+			Files:       []PackFiles{{From: "", To: "lib", Include: []string{"*.dll"}, Flat: true}, {From: "", To: "share/extension", Include: []string{"*.control", "*.sql"}, Flat: true}},
 			PreRestore:  []string{"CREATE EXTENSION IF NOT EXISTS tsdb;", "SELECT tsdb_pre_restore();"},
 			PostRestore: []string{"SELECT tsdb_post_restore();"},
 			License:     PackLicense{Name: "Test", URL: "https://example.test/license"}}
@@ -409,6 +410,42 @@ func TestBackupClientsNewestDumpTargetRestore(t *testing.T) {
 	}
 	if v, packs, err := fh.m.DatabaseDetails(ctx, "shop"); err != nil || v != "17.12.0" || packs != nil {
 		t.Fatalf("details %s %v %v", v, packs, err)
+	}
+}
+
+func TestMoveRollsBackWhenOldCopyCannotBeRecorded(t *testing.T) {
+	fh := newFleet(t)
+	ctx := context.Background()
+	fh.twoServers()
+	fh.site("shop")
+	if _, err := fh.m.CreateDatabase(ctx, "shop", ""); err != nil {
+		t.Fatal(err)
+	}
+	before, _, _ := fh.env.GetVar(ctx, "shop", DefaultEnvKey)
+	db, err := sql.Open("sqlite", fh.layout.StateDB())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err := db.Exec(`CREATE TRIGGER fail_old BEFORE INSERT ON pg_old_databases
+		BEGIN SELECT RAISE(ABORT, 'old copy failed'); END`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fh.m.MoveDatabase(ctx, "shop", 17, false); err == nil || !strings.Contains(err.Error(), "old copy failed") {
+		t.Fatalf("expected a failed move commit, got %v", err)
+	}
+	if d, err := fh.st.GetDatabase(ctx, "shop"); err != nil || fh.m.majorOf(d) != 18 {
+		t.Fatalf("source was displaced: %v", err)
+	}
+	after, _, _ := fh.env.GetVar(ctx, "shop", DefaultEnvKey)
+	if !fh.c.dbs["shop"] || fh.c17.dbs["shop"] || after != before {
+		t.Fatal("failed move changed the source, destination or connection string")
+	}
+	if _, err := db.Exec("DROP TRIGGER fail_old"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fh.m.MoveDatabase(ctx, "shop", 17, false); err != nil {
+		t.Fatalf("retry failed: %v", err)
 	}
 }
 

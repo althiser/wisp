@@ -225,70 +225,127 @@ func (i *Instance) Start(ctx context.Context) error {
 	return i.start(ctx, false)
 }
 
-// Restore replaces the instance's data with an RDB snapshot (a dump.rdb
-// written by Snapshot) and leaves the server running on it: data\ is
-// emptied, the snapshot written as data\dump.rdb, the server started once
-// with appendonly no (with appendonly yes and no AOF it would ignore the
-// RDB and start empty), then CONFIG SET appendonly yes makes it write a
-// new AOF from memory, and Restore waits for that rewrite. The server must
-// be stopped first.
-func (i *Instance) Restore(ctx context.Context, rdb io.Reader) error {
+// Restore replaces the stopped instance's data with an RDB snapshot and
+// leaves the server running. It keeps the previous data until the restored
+// server has loaded the RDB and written its new AOF.
+func (i *Instance) Restore(ctx context.Context, rdb io.Reader) (err error) {
 	i.opMu.Lock()
 	defer i.opMu.Unlock()
 	if i.Running() {
 		return ErrRunning
 	}
 	c := i.o.Config
-	if err := os.RemoveAll(c.DataDir()); err != nil {
-		return fmt.Errorf("redis: empty %s: %w", c.DataDir(), err)
+	if err := os.MkdirAll(c.Dir, 0o700); err != nil {
+		return fmt.Errorf("redis: create %s: %w", c.Dir, err)
 	}
-	if err := os.MkdirAll(c.DataDir(), 0o700); err != nil {
-		return fmt.Errorf("redis: create %s: %w", c.DataDir(), err)
+	work, err := os.MkdirTemp(c.Dir, "data.restore-")
+	if err != nil {
+		return fmt.Errorf("redis: stage the restore: %w", err)
 	}
-	f, err := os.OpenFile(filepath.Join(c.DataDir(), "dump.rdb"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	data := c.DataDir()
+	fresh, previous := filepath.Join(work, "new"), filepath.Join(work, "previous")
+	var saved, installed bool
+	defer func() {
+		if err != nil {
+			// The candidate is stopped before rollback, so it no longer
+			// holds any handles to the files or directories being moved.
+			if installed {
+				if moveErr := os.Rename(data, fresh); moveErr != nil {
+					err = errors.Join(err, fmt.Errorf("redis: move failed restore aside (restore workspace %s): %w", work, moveErr))
+					return
+				}
+			}
+			if saved {
+				if moveErr := os.Rename(previous, data); moveErr != nil {
+					err = errors.Join(err, fmt.Errorf("redis: move previous data back from %s: %w", previous, moveErr))
+					return
+				}
+			}
+		}
+		if cleanupErr := os.RemoveAll(work); cleanupErr != nil {
+			i.log.Warn("clean up the Redis restore workspace", "path", work, "err", cleanupErr)
+		}
+	}()
+	if err := writeRDB(fresh, rdb); err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	// A leftover process must finish writing to the old data directory
+	// before we move it.
+	if err := i.freePort(ctx); err != nil {
+		return err
+	}
+	if err := os.Rename(data, previous); err == nil {
+		saved = true
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("redis: set aside previous data: %w", err)
+	}
+	if err := os.Rename(fresh, data); err != nil {
+		return fmt.Errorf("redis: put staged RDB in place: %w", err)
+	}
+	installed = true
+
+	// A start with appendonly yes would ignore the RDB. Turn AOF on after
+	// the load and wait for the initial rewrite before committing.
+	if err := i.start(ctx, true); err != nil {
+		return err
+	}
+	if err := i.enableAOF(ctx); err != nil {
+		p := i.process()
+		p.Terminate()
+		<-p.Done()
+		return fmt.Errorf("redis: turn the AOF back on after the restore: %w", err)
+	}
+	return nil
+}
+
+func writeRDB(dir string, rdb io.Reader) error {
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		return fmt.Errorf("redis: stage the restore: %w", err)
+	}
+	f, err := os.OpenFile(filepath.Join(dir, "dump.rdb"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 	if err != nil {
 		return fmt.Errorf("redis: write dump.rdb: %w", err)
 	}
 	_, err = io.Copy(f, rdb)
+	if err == nil {
+		err = f.Sync()
+	}
 	if cerr := f.Close(); err == nil {
 		err = cerr
 	}
 	if err != nil {
 		return fmt.Errorf("redis: write dump.rdb: %w", err)
 	}
-	if err := i.start(ctx, true); err != nil {
-		return err
-	}
-	fail := func(err error) error {
-		i.mu.Lock()
-		p := i.p
-		i.mu.Unlock()
-		p.Terminate()
-		<-p.Done()
-		return fmt.Errorf("redis: turn the AOF back on after the restore: %w", err)
-	}
+	return nil
+}
+
+func (i *Instance) enableAOF(ctx context.Context) error {
+	c := i.o.Config
 	conn, err := DialAuth(ctx, c.Port, c.Password, 5*time.Second)
 	if err != nil {
-		return fail(err)
+		return err
 	}
 	defer conn.Close()
 	if _, err := conn.Do("CONFIG", "SET", "appendonly", "yes"); err != nil {
-		return fail(err)
+		return err
 	}
 	for {
 		select {
 		case <-ctx.Done():
-			return fail(ctx.Err())
+			return ctx.Err()
 		case <-time.After(100 * time.Millisecond):
 		}
 		m, err := conn.Info("persistence")
 		if err != nil {
-			return fail(err)
+			return err
+		}
+		if m["aof_last_bgrewrite_status"] != "ok" {
+			return errors.New("the AOF rewrite failed; see the server log")
 		}
 		if m["aof_enabled"] == "1" && m["aof_rewrite_in_progress"] == "0" && m["aof_rewrite_scheduled"] == "0" {
-			if m["aof_last_bgrewrite_status"] != "ok" {
-				return fail(errors.New("the AOF rewrite failed; see the server log"))
-			}
 			return nil
 		}
 	}

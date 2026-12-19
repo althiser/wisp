@@ -76,7 +76,7 @@ func TestLiveTwoVersions(t *testing.T) {
 	key := make([]byte, 32)
 	rand.Read(key)
 	box, _ := secrets.NewBox(key)
-	env := &fakeEnv{vars: map[string]map[string]string{}}
+	env := &fakeEnv{vars: map[string]map[string]string{}, st: st}
 	m, err := New(Options{Layout: l, Store: st, Secrets: box, Tools: tm, Env: env, PackFiles: tm,
 		Host: Host{Runner: proc.NewDirect(nil), RefuseAdmin: true}, StatsEvery: time.Hour})
 	if err != nil {

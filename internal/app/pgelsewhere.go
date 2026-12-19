@@ -33,30 +33,8 @@ func elsewhereErr(err error) error {
 	return &api.Error{Status: http.StatusBadRequest, Code: api.CodeInvalidInput, Message: err.Error()}
 }
 
-func (b *backend) resolveSiteRemoteURL(ctx context.Context, siteName, envKey string) (string, string) {
-	if siteName == "" {
-		return "", envKey
-	}
-	keys := []string{envKey}
-	if envKey == "" {
-		keys = []string{postgres.DefaultEnvKey, "POSTGRES_URL", "PG_URL"}
-	}
-	for _, k := range keys {
-		if k == "" {
-			continue
-		}
-		if v, ok, err := (siteEnv{b.e}).GetVar(ctx, siteName, k); err == nil && ok && strings.HasPrefix(strings.ToLower(strings.TrimSpace(v)), "postgres") {
-			return strings.TrimSpace(v), k
-		}
-	}
-	return "", envKey
-}
-
 func (b *backend) InspectRemoteDatabase(ctx context.Context, remoteURL, siteName string, targetMajor int) (postgres.RemoteInspect, error) {
-	if strings.TrimSpace(remoteURL) == "" && siteName != "" {
-		remoteURL, _ = b.resolveSiteRemoteURL(ctx, siteName, "")
-	}
-	out, err := b.a.pg.InspectRemoteDatabase(ctx, remoteURL, targetMajor)
+	out, err := b.a.pg.InspectRemoteDatabase(ctx, remoteURL, siteName, targetMajor)
 	if err != nil {
 		return postgres.RemoteInspect{}, elsewhereErr(err)
 	}
@@ -64,13 +42,6 @@ func (b *backend) InspectRemoteDatabase(ctx context.Context, remoteURL, siteName
 }
 
 func (b *backend) CopyFromRemote(ctx context.Context, req postgres.CopyRemoteRequest) (postgres.ElsewhereResult, error) {
-	if strings.TrimSpace(req.RemoteURL) == "" && req.SiteName != "" {
-		u, key := b.resolveSiteRemoteURL(ctx, req.SiteName, req.EnvKey)
-		req.RemoteURL = u
-		if req.EnvKey == "" {
-			req.EnvKey = key
-		}
-	}
 	out, err := b.a.pg.CopyFromRemote(ctx, req)
 	if err != nil {
 		return postgres.ElsewhereResult{}, elsewhereErr(err)

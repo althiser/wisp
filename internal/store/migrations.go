@@ -342,4 +342,20 @@ CREATE INDEX site_redirects_site ON site_redirects(site_id, ord, id);
 	// served live from that folder instead of a copied release (SPEC
 	// section 7, "Live folder").
 	`ALTER TABLE sites ADD COLUMN live_folder INTEGER NOT NULL DEFAULT 0;`,
+	// 21: previous PostgreSQL addresses follow their site's ID and are
+	// removed with the site. Earlier ciphertext used the site name as
+	// associated data. Keep it only when the setting was written strictly
+	// after the current site was created. Ties could belong to a reused name.
+	`
+CREATE TABLE site_previous_database_addresses (
+	site_id          INTEGER PRIMARY KEY REFERENCES sites(id) ON DELETE CASCADE,
+	ciphertext       BLOB NOT NULL,
+	legacy_site_name TEXT NOT NULL DEFAULT ''
+);
+INSERT INTO site_previous_database_addresses(site_id, ciphertext, legacy_site_name)
+	SELECT s.id, CAST(p.value AS BLOB), s.name
+	FROM sites s JOIN settings p ON p.key = 'site.prev_db.' || s.name
+	WHERE p.updated_at > s.created_at;
+DELETE FROM settings WHERE key GLOB 'site.prev_db.*';
+`,
 }

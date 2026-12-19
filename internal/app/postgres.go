@@ -10,6 +10,7 @@ import (
 	"wisp/internal/api"
 	"wisp/internal/engine"
 	"wisp/internal/postgres"
+	"wisp/internal/store"
 )
 
 // siteEnv gives the PostgreSQL manager the engine's variable store: a
@@ -19,6 +20,14 @@ type siteEnv struct{ e *engine.Engine }
 func (s siteEnv) SetVar(ctx context.Context, site, key, value string) error {
 	_, _, err := s.e.PatchEnv(ctx, site, engine.EnvPatch{Set: map[string]string{key: value}})
 	return err
+}
+
+func (s siteEnv) SetVarForSite(ctx context.Context, site string, siteID int64, key, value string) error {
+	return s.e.SetDatabaseVar(ctx, site, siteID, key, value, nil)
+}
+
+func (s siteEnv) CommitDatabaseMove(ctx context.Context, move store.DatabaseMove, url string) error {
+	return s.e.SetDatabaseVar(ctx, move.Site, move.Source.SiteID, move.Source.EnvKey, url, &move)
 }
 
 func (s siteEnv) GetVar(ctx context.Context, site, key string) (string, bool, error) {

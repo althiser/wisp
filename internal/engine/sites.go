@@ -4,6 +4,7 @@ package engine
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"os"
@@ -11,7 +12,6 @@ import (
 	"regexp"
 	"sort"
 	"strings"
-	"time"
 
 	"wisp/internal/deploy"
 	"wisp/internal/detect"
@@ -371,6 +371,9 @@ func (e *Engine) createSite(ctx context.Context, req CreateSiteRequest, deployNo
 			s.Meta = sm.encode()
 		}
 	}
+	// A previous site can still be retiring its folders after its row is gone.
+	unlock := e.lockSite(s.Name)
+	defer unlock()
 	if err := e.layout.EnsureSite(s.Name); err != nil {
 		return Site{}, Deploy{}, err
 	}
@@ -903,19 +906,33 @@ func (e *Engine) DeleteSite(ctx context.Context, name, confirm string) error {
 				Message: fmt.Sprintf("Site %s was deleted, but cleaning up its Windows account did not finish: %v", name, err)})
 		}
 	}
-	go func() {
-		for _, dir := range []string{e.layout.SiteDir(name), e.layout.SiteLogsDir(name)} {
-			for i := 0; i < 20; i++ {
-				if err := os.RemoveAll(dir); err == nil {
-					break
-				}
-				time.Sleep(500 * time.Millisecond)
-			}
-		}
-	}()
+	for _, dir := range []string{e.layout.SiteDir(name), e.layout.SiteLogsDir(name)} {
+		e.retireSiteDir(dir)
+	}
 	e.bus.publish(Event{Kind: EventSiteDeleted, Name: name})
 	e.siteDeletedImports(name)
 	return nil
+}
+
+// retireSiteDir runs under the site lock. Only the unique retired path may
+// be removed after the name becomes available to another site.
+func (e *Engine) retireSiteDir(dir string) {
+	retired := filepath.Join(filepath.Dir(dir), ".retired-"+rand.Text())
+	if err := os.Rename(dir, retired); err != nil {
+		// Windows can refuse a rename while a file is open. Finish retries
+		// on the original path synchronously, before releasing the lock.
+		if !errors.Is(err, os.ErrNotExist) {
+			if err := removeAllRetry(dir); err != nil {
+				e.log.Warn("remove deleted site folder", "path", dir, "err", err)
+			}
+		}
+		return
+	}
+	go func() {
+		if err := removeAllRetry(retired); err != nil {
+			e.log.Warn("remove retired site folder", "path", retired, "err", err)
+		}
+	}()
 }
 
 // state returns the site's API state.

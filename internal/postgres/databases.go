@@ -117,22 +117,18 @@ func (m *server) createDatabase(ctx context.Context, siteName, envKey string, re
 	if err != nil {
 		return nil, err
 	}
-	sql, err := createSQL(name, verifier, reattach)
-	if err != nil {
-		return nil, err
-	}
-	if res, err := m.psql(ctx, pg, c.Port, superPW, "postgres", sql); err != nil {
+	if res, err := m.makeDatabase(ctx, pg, c.Port, superPW, name, verifier, reattach); err != nil {
 		m.log.Warn("create database", "database", name, "err", err)
-		if !reattach {
-			m.dropQuietly(ctx, pg, c.Port, superPW, name)
-		}
 		if strings.Contains(res.Stderr, "already exists") {
-			return nil, invalidState("The database server already has a database named " + name + " that WISP did not make.")
+			return nil, invalidState("The database server already has a database or login named " + name + " that WISP did not make.")
 		}
 		return nil, fmt.Errorf("create database %s: %w", name, err)
 	}
 	sealed, err := m.o.Secrets.Seal([]byte(pw), dbAAD(name))
 	if err != nil {
+		if !reattach {
+			m.dropQuietly(ctx, pg, c.Port, superPW, name, true)
+		}
 		return nil, err
 	}
 	rec := store.Database{Name: name, SiteID: s.ID, EnvKey: envKey, Password: sealed, Server: m.major}
@@ -141,7 +137,7 @@ func (m *server) createDatabase(ctx context.Context, siteName, envKey string, re
 	}
 	if err := m.o.Store.PutDatabase(ctx, rec); err != nil {
 		if !reattach {
-			m.dropQuietly(ctx, pg, c.Port, superPW, name)
+			m.dropQuietly(ctx, pg, c.Port, superPW, name, true)
 		}
 		return nil, err
 	}
@@ -155,6 +151,11 @@ func (m *server) createDatabase(ctx context.Context, siteName, envKey string, re
 	m.publish(Event{Kind: EventDatabase, Site: siteName, Database: out})
 	return out, nil
 }
+
+const (
+	createdRoleMarker     = "wisp-role-created"
+	createdDatabaseMarker = "wisp-database-created"
+)
 
 // createSQL is the script for a new database (or a reattached one): a
 // login role with no other rights, its database, and connect rights for
@@ -181,7 +182,9 @@ func createSQL(name, verifier string, reattach bool) (string, error) {
 		fmt.Fprintf(&b, "SELECT format('CREATE DATABASE %%I OWNER %%I ENCODING ''UTF8'' TEMPLATE template0', %s, %s) WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = %s) \\gexec\n", lit, lit, lit)
 	} else {
 		fmt.Fprintf(&b, "CREATE ROLE %s WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %s;\n", id, ver)
+		fmt.Fprintf(&b, "\\echo %s\n", createdRoleMarker)
 		fmt.Fprintf(&b, "CREATE DATABASE %s OWNER %s ENCODING 'UTF8' TEMPLATE template0;\n", id, id)
+		fmt.Fprintf(&b, "\\echo %s\n", createdDatabaseMarker)
 	}
 	// By default every role may connect to every database (spike S2).
 	fmt.Fprintf(&b, "REVOKE ALL ON DATABASE %s FROM PUBLIC;\n", id)
@@ -190,18 +193,48 @@ func createSQL(name, verifier string, reattach bool) (string, error) {
 	return b.String(), nil
 }
 
-// dropSQL closes the database's connections, drops it and its role.
-func dropSQL(name string) (string, error) {
+func (m *server) makeDatabase(ctx context.Context, pg tools.Postgres, port int, superPW, name, verifier string, reattach bool) (Result, error) {
+	sql, err := createSQL(name, verifier, reattach)
+	if err != nil {
+		return Result{}, err
+	}
+	res, err := m.psql(ctx, pg, port, superPW, "postgres", sql)
+	if err == nil || reattach {
+		return res, err
+	}
+	// ON_ERROR_STOP prevents psql from reaching a marker when its CREATE fails.
+	// In particular, a conflicting database name leaves only our new role.
+	var role, database bool
+	for _, line := range strings.Split(res.Stdout, "\n") {
+		switch strings.TrimSpace(line) {
+		case createdRoleMarker:
+			role = true
+		case createdDatabaseMarker:
+			database = true
+		}
+	}
+	if role {
+		m.dropQuietly(ctx, pg, port, superPW, name, database)
+	}
+	return res, err
+}
+
+// dropSQL drops the role and optionally closes connections to and drops its database first.
+func dropSQL(name string, database bool) (string, error) {
 	id, err := quoteIdent(name)
 	if err != nil {
 		return "", err
 	}
-	return fmt.Sprintf("DROP DATABASE IF EXISTS %s WITH (FORCE);\nDROP ROLE IF EXISTS %s;\n", id, id), nil
+	roleSQL := fmt.Sprintf("DROP ROLE IF EXISTS %s;\n", id)
+	if !database {
+		return roleSQL, nil
+	}
+	return fmt.Sprintf("DROP DATABASE IF EXISTS %s WITH (FORCE);\n", id) + roleSQL, nil
 }
 
-func (m *server) dropQuietly(ctx context.Context, pg tools.Postgres, port int, superPW, name string) {
-	if sql, err := dropSQL(name); err == nil {
-		if _, err := m.psql(ctx, pg, port, superPW, "postgres", sql); err != nil {
+func (m *server) dropQuietly(ctx context.Context, pg tools.Postgres, port int, superPW, name string, database bool) {
+	if sql, err := dropSQL(name, database); err == nil {
+		if _, err := m.psql(context.WithoutCancel(ctx), pg, port, superPW, "postgres", sql); err != nil {
 			m.log.Warn("undo a half-made database", "database", name, "err", err)
 		}
 	}
@@ -230,7 +263,7 @@ func (m *server) drop(ctx context.Context, siteName string, d store.Database) er
 		}
 		return err
 	}
-	sql, err := dropSQL(d.Name)
+	sql, err := dropSQL(d.Name, true)
 	if err != nil {
 		return err
 	}

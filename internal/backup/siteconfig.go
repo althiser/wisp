@@ -21,9 +21,10 @@ type SiteConfig struct {
 	Name    string `json:"name"`
 	Type    string `json:"type"`
 	Source  struct {
-		Kind     string `json:"kind"` // store.SourceKind: local, github, git
-		Location string `json:"location"`
-		Branch   string `json:"branch,omitempty"`
+		Kind       string `json:"kind"` // store.SourceKind: local, github, git
+		Location   string `json:"location"`
+		Branch     string `json:"branch,omitempty"`
+		TagPattern string `json:"tagPattern,omitempty"`
 	} `json:"source"`
 	RootDir       string                    `json:"rootDir"`
 	Workspace     bool                      `json:"workspace"`
@@ -62,8 +63,9 @@ func (m *Manager) siteConfigOf(ctx context.Context, s store.Site) (SiteConfig, e
 		OutputDir: s.OutputDir, NodeVersion: s.NodeVersion, HealthPath: s.HealthPath, Background: s.Background,
 		AutoDeploy: s.AutoDeploy, CopyAllFiles: s.CopyAllFiles, LegacyOpenSSL: s.LegacyOpenSSL, Standalone: s.Standalone,
 		LiveFolder: s.LiveFolder,
-		Commands: ConfigCommands{Install: s.Commands.Install, Build: s.Commands.Build, Start: s.Commands.Start, Release: s.Commands.Release, ReleaseDir: s.Commands.ReleaseDir}}
+		Commands:   ConfigCommands{Install: s.Commands.Install, Build: s.Commands.Build, Start: s.Commands.Start, Release: s.Commands.Release, ReleaseDir: s.Commands.ReleaseDir}}
 	c.Source.Kind, c.Source.Location, c.Source.Branch = string(s.SourceKind), s.SourceLocation, s.SourceBranch
+	c.Source.TagPattern = s.TagPattern
 	if c.Background == nil {
 		c.Background = []store.BackgroundProcess{}
 	}

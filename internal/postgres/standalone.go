@@ -168,7 +168,7 @@ func (f *Manager) DeleteStandaloneDatabase(ctx context.Context, name, confirm st
 	if err != nil {
 		return err
 	}
-	sql, err := dropSQL(d.Name)
+	sql, err := dropSQL(d.Name, true)
 	if err != nil {
 		return err
 	}

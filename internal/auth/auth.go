@@ -23,10 +23,10 @@ import (
 )
 
 // SettingPassword is the store setting that holds the password hash.
-const SettingPassword = "auth.password"
+const SettingPassword = store.AuthPasswordKey
 
 // sessionPrefix prefixes the store settings that persist sessions.
-const sessionPrefix = "auth.session."
+const sessionPrefix = store.AuthSessionPrefix
 
 // Password length limits, counted in characters (runes).
 const (
@@ -43,6 +43,8 @@ var (
 	ErrWrongPassword = errors.New("auth: wrong password")
 	// ErrInvalidPassword: a new password fails [ValidatePassword].
 	ErrInvalidPassword = errors.New("auth: invalid password")
+	// ErrSessionEnded: the caller's session ended before its password change.
+	ErrSessionEnded = errors.New("auth: session ended")
 )
 
 // ThrottledError is returned while a client is blocked after too many wrong
@@ -53,13 +55,18 @@ func (e *ThrottledError) Error() string {
 	return "auth: too many wrong passwords; retry in " + e.RetryAfter.Round(time.Second).String()
 }
 
-// SettingsStore is the subset of *store.Store the service needs. GetSetting
-// must return an error wrapping store.ErrNotFound for a missing key.
+// SettingsStore is the subset of [store.Store] the service needs. Writers
+// must preserve the atomicity and error behavior of the corresponding store
+// methods.
 type SettingsStore interface {
 	GetSetting(ctx context.Context, key string) (string, error)
-	SetSetting(ctx context.Context, key, value string) error
+	UpdateSetting(ctx context.Context, key, value string) error
 	DeleteSetting(ctx context.Context, key string) error
 	ListSettings(ctx context.Context) (map[string]string, error)
+	SetupAuth(ctx context.Context, password, sessionKey, sessionValue string) error
+	CreateAuthSession(ctx context.Context, password, key, value, replaceKey string) error
+	ChangeAuthPassword(ctx context.Context, current, next, keepKey string) error
+	DeleteAuthSessions(ctx context.Context) error
 }
 
 // Options tune the service. Zero values take the documented defaults.
@@ -128,12 +135,11 @@ type Service struct {
 	opts Options
 	log  *slog.Logger
 
-	// pwMu serialises password writes (setup, change) so two concurrent
-	// setups cannot both succeed.
-	pwMu sync.Mutex
 	// hashSem limits concurrent argon2 computations.
 	hashSem chan struct{}
 
+	// mu orders session mutations through their storage writes and guards
+	// the in-memory session and throttle tables.
 	mu       sync.Mutex
 	sessions map[string]*session // key: hex SHA-256 of the token
 	failures map[string][]time.Time
@@ -163,13 +169,13 @@ func New(ctx context.Context, st SettingsStore, opts Options) (*Service, error) 
 		}
 		var p persistedSession
 		if json.Unmarshal([]byte(v), &p) != nil || len(h) != 64 {
-			_ = st.DeleteSetting(ctx, k)
+			s.cleanupSession(ctx, k)
 			continue
 		}
 		ss := &session{created: time.UnixMilli(p.Created), lastSeen: time.UnixMilli(p.LastSeen)}
 		ss.persisted = ss.lastSeen
 		if s.expired(ss, now) {
-			_ = st.DeleteSetting(ctx, k)
+			s.cleanupSession(ctx, k)
 			continue
 		}
 		s.sessions[h] = ss
@@ -217,8 +223,6 @@ func (s *Service) Setup(ctx context.Context, password string) (string, error) {
 	if err := ValidatePassword(password); err != nil {
 		return "", err
 	}
-	s.pwMu.Lock()
-	defer s.pwMu.Unlock()
 	required, err := s.SetupRequired(ctx)
 	if err != nil {
 		return "", err
@@ -230,72 +234,120 @@ func (s *Service) Setup(ctx context.Context, password string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := s.st.SetSetting(ctx, SettingPassword, enc); err != nil {
+	token, err := newToken()
+	if err != nil {
 		return "", err
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	h, ss := tokenHash(token), s.freshSession()
+	err = s.st.SetupAuth(ctx, enc, sessionPrefix+h, ss.encode())
+	if errors.Is(err, store.ErrConflict) {
+		return "", ErrSetupDone
+	}
+	if err != nil {
+		return "", err
+	}
+	clear(s.sessions)
+	s.sessions[h] = ss
 	s.log.Info("admin password set (first run)")
-	return s.newSession(ctx)
+	return token, nil
 }
 
 // Login checks the password for clientKey (the remote IP) and returns a new
 // session token. Errors: [ErrSetupRequired], [ErrWrongPassword],
 // *[ThrottledError].
 func (s *Service) Login(ctx context.Context, clientKey, password string) (string, error) {
-	if err := s.checkPassword(ctx, clientKey, password); err != nil {
+	return s.LoginReplacing(ctx, clientKey, password, "")
+}
+
+// LoginReplacing signs in and revokes the previous session, if any, in the
+// same write that creates the new session.
+func (s *Service) LoginReplacing(ctx context.Context, clientKey, password, previousToken string) (string, error) {
+	enc, err := s.checkPassword(ctx, clientKey, password)
+	if err != nil {
 		return "", err
 	}
-	return s.newSession(ctx)
+	token, err := newToken()
+	if err != nil {
+		return "", err
+	}
+	previousHash, replace := s.lookup(previousToken)
+	previousKey := ""
+	if replace {
+		previousKey = sessionPrefix + previousHash
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	h, ss := tokenHash(token), s.freshSession()
+	err = s.st.CreateAuthSession(ctx, enc, sessionPrefix+h, ss.encode(), previousKey)
+	if errors.Is(err, store.ErrNotFound) {
+		return "", ErrWrongPassword
+	}
+	if err != nil {
+		return "", err
+	}
+	delete(s.sessions, previousHash)
+	s.sessions[h] = ss
+	s.pruneLocked(ss.created)
+	return token, nil
 }
 
 // ChangePassword verifies current (throttled like Login), sets next and
-// deletes every session except keepToken (which may be empty).
+// deletes every session except keepToken (which must still be live if present).
 func (s *Service) ChangePassword(ctx context.Context, clientKey, keepToken, current, next string) error {
 	// Validating the new value reveals nothing about the old one, so it is
 	// reported before (and without) checking current.
 	if err := ValidatePassword(next); err != nil {
 		return err
 	}
-	if err := s.checkPassword(ctx, clientKey, current); err != nil {
-		return err
-	}
-	s.pwMu.Lock()
-	defer s.pwMu.Unlock()
-	enc, err := s.hash(ctx, next)
+	enc, err := s.checkPassword(ctx, clientKey, current)
 	if err != nil {
 		return err
 	}
-	if err := s.st.SetSetting(ctx, SettingPassword, enc); err != nil {
+	newHash, err := s.hash(ctx, next)
+	if err != nil {
 		return err
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	keep := ""
+	keepKey := ""
 	if keepToken != "" {
-		keep = tokenHash(keepToken)
+		h, ok := s.lookup(keepToken)
+		ss := s.sessions[h]
+		if !ok || ss == nil || s.expired(ss, s.opts.Now()) {
+			return ErrSessionEnded
+		}
+		keep = h
+		keepKey = sessionPrefix + keep
 	}
-	s.revoke(ctx, func(h string) bool { return h != keep })
+	err = s.st.ChangeAuthPassword(ctx, enc, newHash, keepKey)
+	if errors.Is(err, store.ErrNotFound) {
+		return ErrWrongPassword
+	}
+	if err != nil {
+		return err
+	}
+	for h := range s.sessions {
+		if h != keep {
+			delete(s.sessions, h)
+		}
+	}
 	s.log.Info("admin password changed; other sessions ended")
 	return nil
 }
 
 // RevokeAll deletes every session.
-func (s *Service) RevokeAll(ctx context.Context) {
-	s.revoke(ctx, func(string) bool { return true })
-}
-
-func (s *Service) revoke(ctx context.Context, match func(h string) bool) {
+func (s *Service) RevokeAll(ctx context.Context) error {
 	s.mu.Lock()
-	var gone []string
-	for h := range s.sessions {
-		if match(h) {
-			delete(s.sessions, h)
-			gone = append(gone, h)
-		}
+	defer s.mu.Unlock()
+	if err := s.st.DeleteAuthSessions(ctx); err != nil {
+		return err
 	}
-	s.mu.Unlock()
-	for _, h := range gone {
-		if err := s.st.DeleteSetting(ctx, sessionPrefix+h); err != nil {
-			s.log.Warn("delete session record", "err", err)
-		}
-	}
+	clear(s.sessions)
+	return nil
 }
 
 // Authenticate reports whether token names a live session and, if so,
@@ -305,25 +357,30 @@ func (s *Service) Authenticate(ctx context.Context, token string) bool {
 	if !ok {
 		return false
 	}
-	now := s.opts.Now()
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	ss, ok := s.sessions[h]
-	if !ok || s.expired(ss, now) {
-		s.mu.Unlock()
-		if ok {
-			s.drop(ctx, h)
-		}
+	if !ok {
+		return false
+	}
+	now := s.opts.Now()
+	if s.expired(ss, now) {
+		delete(s.sessions, h)
+		s.cleanupSession(ctx, sessionPrefix+h)
 		return false
 	}
 	ss.lastSeen = now
-	var write *persistedSession
 	if now.Sub(ss.persisted) >= touchInterval {
-		ss.persisted = now
-		write = &persistedSession{Created: ss.created.UnixMilli(), LastSeen: now.UnixMilli()}
-	}
-	s.mu.Unlock()
-	if write != nil {
-		s.persist(ctx, h, *write)
+		err := s.st.UpdateSetting(ctx, sessionPrefix+h, ss.encode())
+		switch {
+		case errors.Is(err, store.ErrNotFound):
+			delete(s.sessions, h)
+			return false
+		case err != nil:
+			s.log.Warn("persist session", "err", err)
+		default:
+			ss.persisted = now
+		}
 	}
 	return true
 }
@@ -342,22 +399,18 @@ func (s *Service) Valid(token string) bool {
 }
 
 // Logout deletes the session named by token, if any.
-func (s *Service) Logout(ctx context.Context, token string) {
-	if h, ok := s.lookup(token); ok {
-		s.drop(ctx, h)
+func (s *Service) Logout(ctx context.Context, token string) error {
+	h, ok := s.lookup(token)
+	if !ok {
+		return nil
 	}
-}
-
-func (s *Service) drop(ctx context.Context, h string) {
 	s.mu.Lock()
-	_, ok := s.sessions[h]
-	delete(s.sessions, h)
-	s.mu.Unlock()
-	if ok {
-		if err := s.st.DeleteSetting(ctx, sessionPrefix+h); err != nil {
-			s.log.Warn("delete session record", "err", err)
-		}
+	defer s.mu.Unlock()
+	if err := s.st.DeleteSetting(ctx, sessionPrefix+h); err != nil {
+		return err
 	}
+	delete(s.sessions, h)
+	return nil
 }
 
 func (s *Service) expired(ss *session, now time.Time) bool {
@@ -380,26 +433,17 @@ func tokenHash(token string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func (s *Service) newSession(ctx context.Context) (string, error) {
+func newToken() (string, error) {
 	var raw [32]byte
 	if _, err := rand.Read(raw[:]); err != nil {
 		return "", err
 	}
-	token := base64.RawURLEncoding.EncodeToString(raw[:])
-	h := tokenHash(token)
+	return base64.RawURLEncoding.EncodeToString(raw[:]), nil
+}
+
+func (s *Service) freshSession() *session {
 	now := s.opts.Now()
-	ss := &session{created: now, lastSeen: now, persisted: now}
-	s.mu.Lock()
-	s.sessions[h] = ss
-	s.pruneLocked(now)
-	s.mu.Unlock()
-	if err := s.st.SetSetting(ctx, sessionPrefix+h, mustJSON(persistedSession{Created: now.UnixMilli(), LastSeen: now.UnixMilli()})); err != nil {
-		s.mu.Lock()
-		delete(s.sessions, h)
-		s.mu.Unlock()
-		return "", err
-	}
-	return token, nil
+	return &session{created: now, lastSeen: now, persisted: now}
 }
 
 // pruneLocked forgets expired sessions in memory; their store records are
@@ -415,26 +459,21 @@ func (s *Service) pruneLocked(now time.Time) {
 	if len(gone) > 0 {
 		go func() {
 			for _, h := range gone {
-				_ = s.st.DeleteSetting(context.Background(), sessionPrefix+h)
+				s.cleanupSession(context.Background(), sessionPrefix+h)
 			}
 		}()
 	}
 }
 
-func (s *Service) persist(ctx context.Context, h string, p persistedSession) {
-	s.mu.Lock()
-	_, live := s.sessions[h]
-	s.mu.Unlock()
-	if !live {
-		return
-	}
-	if err := s.st.SetSetting(ctx, sessionPrefix+h, mustJSON(p)); err != nil {
-		s.log.Warn("persist session", "err", err)
+// cleanupSession removes a record the service has already rejected.
+func (s *Service) cleanupSession(ctx context.Context, key string) {
+	if err := s.st.DeleteSetting(ctx, key); err != nil {
+		s.log.Warn("clean up invalid session record", "err", err)
 	}
 }
 
-func mustJSON(v any) string {
-	b, err := json.Marshal(v)
+func (ss *session) encode() string {
+	b, err := json.Marshal(persistedSession{Created: ss.created.UnixMilli(), LastSeen: ss.lastSeen.UnixMilli()})
 	if err != nil {
 		panic(err)
 	}
@@ -443,29 +482,29 @@ func mustJSON(v any) string {
 
 // ---- password checking and throttling ------------------------------------
 
-func (s *Service) checkPassword(ctx context.Context, clientKey, password string) error {
+func (s *Service) checkPassword(ctx context.Context, clientKey, password string) (string, error) {
 	if wait := s.blockedFor(clientKey); wait > 0 {
-		return &ThrottledError{RetryAfter: wait}
+		return "", &ThrottledError{RetryAfter: wait}
 	}
 	enc, err := s.st.GetSetting(ctx, SettingPassword)
 	if errors.Is(err, store.ErrNotFound) {
-		return ErrSetupRequired
+		return "", ErrSetupRequired
 	}
 	if err != nil {
-		return err
+		return "", err
 	}
 	ok, err := s.verify(ctx, enc, password)
 	if err != nil {
-		return err
+		return "", err
 	}
 	if !ok {
 		s.recordFailure(clientKey)
-		return ErrWrongPassword
+		return "", ErrWrongPassword
 	}
 	s.mu.Lock()
 	delete(s.failures, clientKey)
 	s.mu.Unlock()
-	return nil
+	return enc, nil
 }
 
 // recentLocked returns clientKey's failures still inside the window.

@@ -131,12 +131,52 @@ func validEnvKey(k string) error {
 	return nil
 }
 
+type sqlWriter interface {
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+}
+
+// EnvPatch holds the encrypted writes and resulting site metadata for one
+// change. A nil Meta leaves metadata alone (a no-op variable change).
+type EnvPatch struct {
+	SiteID int64
+	Set    []EnvVar
+	Delete []string
+	Meta   *string
+}
+
+func (s *Store) ApplyEnvPatch(ctx context.Context, patch EnvPatch) error {
+	return s.tx(ctx, func(tx *sql.Tx) error {
+		return patch.apply(ctx, tx)
+	})
+}
+
+func (p EnvPatch) apply(ctx context.Context, tx *sql.Tx) error {
+	for _, v := range p.Set {
+		if err := setEnvVar(ctx, tx, p.SiteID, v.Key, v.Ciphertext); err != nil {
+			return err
+		}
+	}
+	for _, key := range p.Delete {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM env_vars WHERE site_id = ? AND key = ?`, p.SiteID, key); err != nil {
+			return fmt.Errorf("delete env var %q of site %d: %w", key, p.SiteID, classify(err))
+		}
+	}
+	if p.Meta != nil {
+		return setSiteMeta(ctx, tx, p.SiteID, *p.Meta)
+	}
+	return nil
+}
+
 // SetEnvVar inserts or replaces one variable.
 func (s *Store) SetEnvVar(ctx context.Context, siteID int64, key string, ciphertext []byte) error {
+	return setEnvVar(ctx, s.db, siteID, key, ciphertext)
+}
+
+func setEnvVar(ctx context.Context, db sqlWriter, siteID int64, key string, ciphertext []byte) error {
 	if err := validEnvKey(key); err != nil {
 		return fmt.Errorf("set env var: %w", err)
 	}
-	_, err := s.db.ExecContext(ctx, `INSERT INTO env_vars(site_id, key, ciphertext, updated_at) VALUES(?,?,?,?)
+	_, err := db.ExecContext(ctx, `INSERT INTO env_vars(site_id, key, ciphertext, updated_at) VALUES(?,?,?,?)
 		ON CONFLICT(site_id, key) DO UPDATE SET ciphertext = excluded.ciphertext, updated_at = excluded.updated_at`,
 		siteID, key, ciphertext, nowMillis())
 	if err != nil {

@@ -77,8 +77,8 @@ type Sites interface {
 	// deploying it. warnings are plain sentences (domains left out).
 	CreateFromBackup(ctx context.Context, name string, c SiteConfig) (warnings []string, err error)
 	// CreateDatabase makes a database for a site that has none and returns
-	// its name.
-	CreateDatabase(ctx context.Context, site string) (string, error)
+	// its name. An empty envKey uses the default connection variable name.
+	CreateDatabase(ctx context.Context, site, envKey string) (string, error)
 }
 
 // Options configure a Manager.

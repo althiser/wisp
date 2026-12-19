@@ -65,6 +65,10 @@ type Host struct {
 // the pending restart or rebuild).
 type SiteEnv interface {
 	SetVar(ctx context.Context, site, key, value string) error
+	// SetVarForSite requires the name to still refer to siteID when writing.
+	SetVarForSite(ctx context.Context, site string, siteID int64, key, value string) error
+	// CommitDatabaseMove saves the local move records and the URL together.
+	CommitDatabaseMove(ctx context.Context, move store.DatabaseMove, url string) error
 	GetVar(ctx context.Context, site, key string) (string, bool, error)
 	DeleteVar(ctx context.Context, site, key string) error
 }
@@ -619,7 +623,6 @@ func (m *server) checkDataDir(dir string, mustBeEmpty bool) (string, *Error) {
 	}
 	return bad("Choose an empty folder.")
 }
-
 
 func (m *server) checkPort(port int) *Error {
 	msg := ""

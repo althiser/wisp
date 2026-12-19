@@ -63,15 +63,17 @@ var partEntry = map[string]string{
 
 // Manifest is manifest.json.
 type Manifest struct {
-	Format     string         `json:"format"`
-	Version    int            `json:"version"`
-	WISP string         `json:"wispVersion"`
-	Site       string         `json:"site"`
-	Kind       string         `json:"kind"`
-	CreatedAt  time.Time      `json:"createdAt"`
-	Parts      []ManifestPart `json:"parts"`
-	Database   string         `json:"database,omitempty"`
-	Postgres   string         `json:"postgresVersion,omitempty"`
+	Format    string         `json:"format"`
+	Version   int            `json:"version"`
+	WISP      string         `json:"wispVersion"`
+	Site      string         `json:"site"`
+	Kind      string         `json:"kind"`
+	CreatedAt time.Time      `json:"createdAt"`
+	Parts     []ManifestPart `json:"parts"`
+	Database  string         `json:"database,omitempty"`
+	Postgres  string         `json:"postgresVersion,omitempty"`
+	// DatabaseEnvKey is the name of the managed connection variable.
+	DatabaseEnvKey string `json:"databaseEnvKey,omitempty"`
 	// Packs are the extension packs the database had (SPEC section 22); a
 	// restore installs them first.
 	Packs []string `json:"packs,omitempty"`

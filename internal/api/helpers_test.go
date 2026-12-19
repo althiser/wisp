@@ -41,15 +41,18 @@ type env struct {
 	srv   *api.Server
 	ts    *httptest.Server
 	clock *clock
-	store *apitest.Store
 }
 
 type envOpt func(*api.Options, *apitest.Options)
 
 func newEnv(t *testing.T, opts ...envOpt) *env {
 	t.Helper()
+	return newEnvWithSettingsStore(t, apitest.NewStore(), opts...)
+}
+
+func newEnvWithSettingsStore(t *testing.T, st auth.SettingsStore, opts ...envOpt) *env {
+	t.Helper()
 	c := &clock{}
-	st := apitest.NewStore()
 	a, err := auth.New(context.Background(), st, auth.Options{Now: c.Now, HashMemoryKiB: 1024, HashTime: 1, HashThreads: 1})
 	if err != nil {
 		t.Fatal(err)
@@ -62,7 +65,7 @@ func newEnv(t *testing.T, opts ...envOpt) *env {
 	fake := apitest.New(fo)
 	srv := api.New(fake, a, nil, ao)
 	ts := httptest.NewServer(srv)
-	e := &env{t: t, fake: fake, auth: a, srv: srv, ts: ts, clock: c, store: st}
+	e := &env{t: t, fake: fake, auth: a, srv: srv, ts: ts, clock: c}
 	t.Cleanup(func() {
 		srv.Close()
 		ts.Close()

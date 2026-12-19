@@ -1,13 +1,17 @@
 package api_test
 
 import (
+	"context"
+	"database/sql"
 	"net/http"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"wisp/internal/api"
 	"wisp/internal/api/apitest"
+	"wisp/internal/store"
 )
 
 func TestFirstRunFlow(t *testing.T) {
@@ -132,6 +136,73 @@ func TestChangePassword(t *testing.T) {
 	c.session()
 	c.expectErr(c.do("POST", "/api/login", map[string]string{"password": testPassword}), 401, "wrong_password")
 	c.mustStatus(c.do("POST", "/api/login", map[string]string{"password": "brand new pass"}), 200)
+}
+
+func TestAuthAPIReportsSessionWriteFailures(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "state.db")
+	st, err := store.Open(context.Background(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	raw, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = raw.Close() })
+	e := newEnvWithSettingsStore(t, st)
+	if _, err := raw.Exec(`CREATE TRIGGER prevent_session_insert BEFORE INSERT ON settings
+		WHEN NEW.key GLOB 'auth.session.*'
+		BEGIN SELECT RAISE(ABORT, 'session insertion failed'); END`); err != nil {
+		t.Fatal(err)
+	}
+	fresh := e.client()
+	fresh.session()
+	fresh.expectErr(fresh.do("POST", "/api/setup", map[string]string{"password": testPassword}), 500, "internal")
+	if session := fresh.session(); !session.SetupRequired || session.Authenticated {
+		t.Fatal("failed setup changed the password or session")
+	}
+	if _, err := raw.Exec(`DROP TRIGGER prevent_session_insert`); err != nil {
+		t.Fatal(err)
+	}
+	a, b := e.signedIn(), e.signedIn()
+	if _, err := raw.Exec(`CREATE TRIGGER prevent_session_delete BEFORE DELETE ON settings
+		WHEN OLD.key GLOB 'auth.session.*'
+		BEGIN SELECT RAISE(ABORT, 'session deletion failed'); END`); err != nil {
+		t.Fatal(err)
+	}
+	change := map[string]string{"current": testPassword, "new": "brand new pass"}
+	login := map[string]string{"password": testPassword}
+	a.expectErr(a.do("POST", "/api/password", change), 500, "internal")
+	for _, response := range []*resp{
+		a.do("POST", "/api/logout", nil),
+		a.do("POST", "/api/login", login),
+	} {
+		a.expectErr(response, 500, "internal")
+		for _, cookie := range response.Cookies() {
+			if cookie.Name == api.SessionCookie {
+				t.Fatal("failed revocation changed the session cookie")
+			}
+		}
+	}
+	a.mustStatus(a.do("GET", "/api/sites", nil), 200)
+	b.mustStatus(b.do("GET", "/api/sites", nil), 200)
+	all, err := st.ListSettings(context.Background())
+	if err != nil || len(all) != 3 {
+		t.Fatalf("expected one password and two session records after failure, got %d settings (%v)", len(all), err)
+	}
+	if _, err := raw.Exec(`DROP TRIGGER prevent_session_delete`); err != nil {
+		t.Fatal(err)
+	}
+	a.mustStatus(a.do("POST", "/api/login", login), 200)
+	all, err = st.ListSettings(context.Background())
+	if err != nil || len(all) != 3 {
+		t.Fatalf("expected one password and two session records after login, got %d settings (%v)", len(all), err)
+	}
+	a.mustStatus(a.do("POST", "/api/password", change), 204)
+	b.expectErr(b.do("GET", "/api/sites", nil), 401, "unauthenticated")
+	a.mustStatus(a.do("POST", "/api/logout", nil), 204)
+	a.expectErr(a.do("GET", "/api/sites", nil), 401, "unauthenticated")
 }
 
 func TestCSRF(t *testing.T) {

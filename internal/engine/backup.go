@@ -132,8 +132,8 @@ func (e *Engine) RestoreRedis(ctx context.Context, name, src string, maxMemory i
 	r.op.Lock()
 	defer r.op.Unlock()
 	e.stopRedisSession(name, r)
-	// Whatever happens, Redis runs again afterwards (on the old data if the
-	// restore failed before touching it).
+	// Resume supervision after the restore attempt. Instance.Restore rolls
+	// back its data swap on failure.
 	defer func() {
 		r.update(func(r *redisRun) { r.err, r.crash, r.restarts = nil, nil, 0 })
 		e.startRedisSession(name, r)
@@ -168,6 +168,7 @@ func (e *Engine) RestoreRedis(ctx context.Context, name, src string, maxMemory i
 type RestoredSite struct {
 	Type                                     string
 	SourceKind, SourceLocation, SourceBranch string
+	TagPattern                               string
 	RootDir                                  string
 	Workspace                                bool
 	OutputDir, NodeVersion, HealthPath       string
@@ -202,8 +203,12 @@ func (e *Engine) CreateRestoredSite(ctx context.Context, name string, r Restored
 	default:
 		return nil, errf(CodeInvalidInput, "The backup's source isn't known to this WISP.")
 	}
+	tagPattern, err := tagPatternIn(SourceInput{TagPattern: r.TagPattern}, kind)
+	if err != nil {
+		return nil, err
+	}
 	s := store.Site{Name: name, Type: store.SiteType(r.Type), SourceKind: kind, SourceLocation: r.SourceLocation, SourceBranch: r.SourceBranch,
-		RootDir: r.RootDir, Workspace: r.Workspace, OutputDir: r.OutputDir, NodeVersion: r.NodeVersion, HealthPath: r.HealthPath,
+		TagPattern: tagPattern, RootDir: r.RootDir, Workspace: r.Workspace, OutputDir: r.OutputDir, NodeVersion: r.NodeVersion, HealthPath: r.HealthPath,
 		Commands:   store.Commands{Install: r.Install, Build: r.Build, Start: r.Start, Release: r.Release, ReleaseDir: r.ReleaseDir},
 		Background: r.Background, AutoDeploy: r.AutoDeploy && (kind == store.SourceGitHub || (kind == store.SourceLocal && !r.LiveFolder)), CopyAllFiles: r.CopyAllFiles, LegacyOpenSSL: r.LegacyOpenSSL,
 		Standalone: r.Standalone && store.SiteType(r.Type) == store.SiteNext,
@@ -215,6 +220,8 @@ func (e *Engine) CreateRestoredSite(ctx context.Context, name string, r Restored
 		s.HealthPath = "/"
 	}
 	s.Meta = siteMeta{}.encode()
+	unlock := e.lockSite(s.Name)
+	defer unlock()
 	if err := e.layout.EnsureSite(s.Name); err != nil {
 		return nil, err
 	}

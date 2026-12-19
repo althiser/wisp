@@ -4,7 +4,6 @@ package engine
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -97,29 +96,51 @@ func (e *Engine) PatchEnv(ctx context.Context, name string, p EnvPatch) (EnvList
 	if err != nil {
 		return EnvList{}, nil, err
 	}
-	if err := validateEnv(p.Set, "set."); err != nil {
+	rebuild, err := e.applyEnv(ctx, &s, p, nil)
+	if err != nil {
 		return EnvList{}, nil, err
+	}
+	list, err := e.envList(ctx, s)
+	return list, rebuild, err
+}
+
+// SetDatabaseVar binds a connection change to the site that requested it.
+// A move commits its server records with the variable. No fallible reads
+// follow the commit: callers discard the candidate database on error.
+func (e *Engine) SetDatabaseVar(ctx context.Context, name string, siteID int64, key, value string, move *store.DatabaseMove) error {
+	unlock := e.lockSite(name)
+	defer unlock()
+	s, err := e.getSite(ctx, name)
+	if err != nil {
+		return err
+	}
+	if s.ID != siteID {
+		return errf(CodeNotFound, "The original site no longer exists.")
+	}
+	_, err = e.applyEnv(ctx, &s, EnvPatch{Set: map[string]string{key: value}}, move)
+	return err
+}
+
+// applyEnv runs under the site lock and publishes only committed changes.
+func (e *Engine) applyEnv(ctx context.Context, s *store.Site, p EnvPatch, move *store.DatabaseMove) ([]string, error) {
+	if err := validateEnv(p.Set, "set."); err != nil {
+		return nil, err
 	}
 	for i, k := range p.Delete {
 		if _, both := p.Set[k]; both {
-			return EnvList{}, nil, fieldErr(CodeInvalidInput, fmt.Sprintf("delete.%d", i), fmt.Sprintf("%s is both set and deleted.", k))
+			return nil, fieldErr(CodeInvalidInput, fmt.Sprintf("delete.%d", i), fmt.Sprintf("%s is both set and deleted.", k))
 		}
 	}
 	cur, err := e.st.ListEnvVars(ctx, s.ID)
 	if err != nil {
-		return EnvList{}, nil, err
+		return nil, err
 	}
 	have := map[string]store.EnvVar{}
 	for _, v := range cur {
 		have[v.Key] = v
 	}
 	var changed []string
-	type write struct {
-		key string
-		ct  []byte
-		del bool
-	}
-	var writes []write
+	patch := store.EnvPatch{SiteID: s.ID}
 	keys := make([]string, 0, len(p.Set))
 	for k := range p.Set {
 		keys = append(keys, k)
@@ -134,28 +155,15 @@ func (e *Engine) PatchEnv(ctx context.Context, name string, p EnvPatch) (EnvList
 		}
 		ct, err := e.o.Secrets.Seal([]byte(v), envAAD(s.ID, k))
 		if err != nil {
-			return EnvList{}, nil, err
+			return nil, err
 		}
-		writes = append(writes, write{key: k, ct: ct})
+		patch.Set = append(patch.Set, store.EnvVar{Key: k, Ciphertext: ct})
 		changed = append(changed, k)
 	}
 	for _, k := range p.Delete {
 		if _, ok := have[k]; ok {
-			writes = append(writes, write{key: k, del: true})
+			patch.Delete = append(patch.Delete, k)
 			changed = append(changed, k)
-		}
-	}
-	for _, w := range writes {
-		if w.del {
-			err = e.st.DeleteEnvVar(ctx, s.ID, w.key)
-			if errors.Is(err, store.ErrNotFound) {
-				err = nil
-			}
-		} else {
-			err = e.st.SetEnvVar(ctx, s.ID, w.key, w.ct)
-		}
-		if err != nil {
-			return EnvList{}, nil, err
 		}
 	}
 	rebuildKeys := []string{}
@@ -188,13 +196,20 @@ func (e *Engine) PatchEnv(ctx context.Context, name string, p EnvPatch) (EnvList
 			}
 		}
 		s.Meta = sm.encode()
-		if err := e.st.SetSiteMeta(ctx, s.ID, s.Meta); err != nil {
-			return EnvList{}, nil, err
-		}
+		patch.Meta = &s.Meta
+	}
+	if move != nil {
+		err = e.st.CommitDatabaseMove(ctx, *move, patch)
+	} else if patch.Meta != nil {
+		err = e.st.ApplyEnvPatch(ctx, patch)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if patch.Meta != nil {
 		e.notify.siteChanged(s.Name, e.publishSite)
 	}
-	list, err := e.envList(ctx, s)
-	return list, rebuildKeys, err
+	return rebuildKeys, nil
 }
 
 // SetHiddenEnv replaces the names the site's environment page hides

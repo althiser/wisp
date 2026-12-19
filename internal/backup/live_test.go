@@ -33,6 +33,7 @@ import (
 type liveEnv struct {
 	mu   sync.Mutex
 	vars map[string]string
+	st   *store.Store
 }
 
 func (e *liveEnv) SetVar(_ context.Context, site, key, value string) error {
@@ -40,6 +41,24 @@ func (e *liveEnv) SetVar(_ context.Context, site, key, value string) error {
 	defer e.mu.Unlock()
 	e.vars[site+"/"+key] = value
 	return nil
+}
+
+func (e *liveEnv) SetVarForSite(ctx context.Context, site string, siteID int64, key, value string) error {
+	s, err := e.st.GetSiteByName(ctx, site)
+	if err != nil {
+		return err
+	}
+	if s.ID != siteID {
+		return store.ErrNotFound
+	}
+	return e.SetVar(ctx, site, key, value)
+}
+
+func (e *liveEnv) CommitDatabaseMove(ctx context.Context, move store.DatabaseMove, url string) error {
+	if err := e.st.CommitDatabaseMove(ctx, move, store.EnvPatch{SiteID: move.Source.SiteID}); err != nil {
+		return err
+	}
+	return e.SetVar(ctx, move.Site, move.Source.EnvKey, url)
 }
 
 func (e *liveEnv) GetVar(_ context.Context, site, key string) (string, bool, error) {
@@ -126,7 +145,7 @@ func (s *liveSites) ApplyConfig(context.Context, string, SiteConfig) error { ret
 func (s *liveSites) CreateFromBackup(context.Context, string, SiteConfig) ([]string, error) {
 	return nil, fmt.Errorf("not in the live test")
 }
-func (s *liveSites) CreateDatabase(context.Context, string) (string, error) {
+func (s *liveSites) CreateDatabase(context.Context, string, string) (string, error) {
 	return "", fmt.Errorf("not in the live test")
 }
 
@@ -186,7 +205,7 @@ func TestLiveBackupRestore(t *testing.T) {
 	key := make([]byte, 32)
 	rand.Read(key)
 	box, _ := secrets.NewBox(key)
-	env := &liveEnv{vars: map[string]string{}}
+	env := &liveEnv{vars: map[string]string{}, st: st}
 	port := livePort(t)
 	pgm, err := postgres.New(postgres.Options{Layout: l, Store: st, Secrets: box, Tools: tm, Env: env,
 		Host: postgres.Host{Runner: proc.NewDirect(nil), RefuseAdmin: true}, StatsEvery: time.Hour})
@@ -400,8 +419,7 @@ func TestLiveBackupRestore(t *testing.T) {
 	}
 	t.Logf("restore of four parts: %s, results %+v", time.Since(t2).Round(time.Millisecond), rr.PartResults)
 
-	// 4. Retention keeps exactly 3 (two files so far: the backup and the
-	// safety backup).
+	// 4. Retention keeps three regular backups and the safety backup.
 	for i := 0; i < 3; i++ {
 		if _, err := m.BackUpNow(ctx, "shop"); err != nil {
 			t.Fatal(err)
@@ -412,7 +430,7 @@ func TestLiveBackupRestore(t *testing.T) {
 	}
 	files, _ := m.Files(ctx, "shop")
 	entries, _ := os.ReadDir(dest)
-	if len(files) != 3 || len(entries) != 3 {
+	if len(files) != 4 || len(entries) != 4 {
 		t.Fatalf("retention: %d backups, %d files in the folder", len(files), len(entries))
 	}
 

@@ -53,9 +53,11 @@ func (f *Manager) MoveDatabase(ctx context.Context, name string, to int, confirm
 	}
 	res := MoveResult{From: src.major, To: to}
 	if d.SiteID != 0 {
-		if s, err := f.o.Store.GetSite(ctx, d.SiteID); err == nil {
-			res.Site = s.Name
+		s, err := f.o.Store.GetSite(ctx, d.SiteID)
+		if err != nil {
+			return res, err
 		}
+		res.Site = s.Name
 	}
 	if src.major == to {
 		return res, fieldError("major", fmt.Sprintf("The database is already on PostgreSQL %d.", to))
@@ -106,16 +108,11 @@ func (f *Manager) MoveDatabase(ctx context.Context, name string, to int, confirm
 	if err != nil {
 		return res, err
 	}
-	sql, err := createSQL(name, verifier, false)
-	if err != nil {
-		return res, err
-	}
 	dpg, dc, dpw, err := dst.running(ctx)
 	if err != nil {
 		return res, err
 	}
-	if r, err := dst.psql(ctx, dpg, dc.Port, dpw, "postgres", sql); err != nil {
-		dst.dropQuietly(ctx, dpg, dc.Port, dpw, name)
+	if r, err := dst.makeDatabase(ctx, dpg, dc.Port, dpw, name, verifier, false); err != nil {
 		if strings.Contains(r.Stderr, "already exists") {
 			return res, invalidState(fmt.Sprintf("PostgreSQL %d already has a database or login named %s. Nothing was changed.", to, name))
 		}
@@ -126,7 +123,7 @@ func (f *Manager) MoveDatabase(ctx context.Context, name string, to int, confirm
 		client = newest // an older pg_restore may not read a newer archive
 	}
 	if err := dst.pgRestore(ctx, client, dc.Port, dpw, name, name, file, restoreOpts{client: client, packs: want}); err != nil {
-		dst.dropQuietly(context.WithoutCancel(ctx), dpg, dc.Port, dpw, name)
+		dst.dropQuietly(ctx, dpg, dc.Port, dpw, name, true)
 		f.log.Warn("move: pg_restore", "database", name, "to", to, "err", err)
 		reason := err.Error()
 		var te *RestoreToolError
@@ -141,17 +138,15 @@ func (f *Manager) MoveDatabase(ctx context.Context, name string, to int, confirm
 	}
 	// 4. Switch: the record, the old copy, the site's setting.
 	ids := mergeIDs(nil, want)
-	if err := f.o.Store.SetDatabaseServer(ctx, name, to, ids); err != nil {
-		dst.dropQuietly(context.WithoutCancel(ctx), dpg, dc.Port, dpw, name)
-		return res, err
+	move := store.DatabaseMove{Source: d, From: src.major, To: to, Site: res.Site, Packs: ids}
+	if d.SiteID == 0 {
+		err = f.o.Store.CommitDatabaseMove(ctx, move, store.EnvPatch{})
+	} else {
+		err = f.o.Env.CommitDatabaseMove(ctx, move, ConnectionURL(name, string(pw), dc.Port, name))
 	}
-	if err := f.o.Store.PutOldDatabase(ctx, store.OldDatabase{Server: src.major, Name: name, MovedTo: to, Site: res.Site}); err != nil {
-		f.log.Warn("record the old copy", "database", name, "err", err)
-	}
-	if res.Site != "" {
-		if err := f.o.Env.SetVar(ctx, res.Site, d.EnvKey, ConnectionURL(name, string(pw), dc.Port, name)); err != nil {
-			return res, fmt.Errorf("set %s on site %s: %w", d.EnvKey, res.Site, err)
-		}
+	if err != nil {
+		dst.dropQuietly(ctx, dpg, dc.Port, dpw, name, true)
+		return res, fmt.Errorf("commit move of database %s: %w", name, err)
 	}
 	d.Server, d.Packs = to, ids
 	res.Database = dst.view(d)
@@ -205,7 +200,7 @@ func (f *Manager) DropOldDatabase(ctx context.Context, major int, name, confirm 
 	if err != nil {
 		return invalidState(fmt.Sprintf("Start PostgreSQL %d to delete the old copy.", major))
 	}
-	sql, err := dropSQL(name)
+	sql, err := dropSQL(name, true)
 	if err != nil {
 		return err
 	}

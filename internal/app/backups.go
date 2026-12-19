@@ -221,15 +221,15 @@ func (s siteControl) CreateFromBackup(ctx context.Context, name string, c backup
 		return nil, err
 	}
 	return e.CreateRestoredSite(ctx, name, engine.RestoredSite{Type: c.Type, SourceKind: c.Source.Kind, SourceLocation: c.Source.Location,
-		SourceBranch: c.Source.Branch, RootDir: c.RootDir, Workspace: c.Workspace, OutputDir: c.OutputDir, NodeVersion: c.NodeVersion,
+		SourceBranch: c.Source.Branch, TagPattern: c.Source.TagPattern, RootDir: c.RootDir, Workspace: c.Workspace, OutputDir: c.OutputDir, NodeVersion: c.NodeVersion,
 		HealthPath: c.HealthPath, Install: c.Commands.Install, Build: c.Commands.Build, Start: c.Commands.Start, Release: c.Commands.Release, ReleaseDir: c.Commands.ReleaseDir,
 		Background: c.Background, Domains: c.Domains, AutoDeploy: c.AutoDeploy, CopyAllFiles: c.CopyAllFiles, LegacyOpenSSL: c.LegacyOpenSSL,
 		Standalone: c.Standalone, LiveFolder: c.LiveFolder})
 }
 
 // CreateDatabase implements backup.Sites.
-func (s siteControl) CreateDatabase(ctx context.Context, name string) (string, error) {
-	db, err := s.a.pg.CreateDatabaseReplacing(ctx, name, "", false)
+func (s siteControl) CreateDatabase(ctx context.Context, name, envKey string) (string, error) {
+	db, err := s.a.pg.CreateDatabaseReplacing(ctx, name, envKey, false)
 	if err != nil {
 		return "", err
 	}

@@ -127,8 +127,9 @@ type storedPreviousDB struct {
 	SavedAt time.Time `json:"savedAt"`
 }
 
-func prevDBKey(site string) string { return "site.prev_db." + site }
-func prevDBAAD(site string) []byte { return []byte("postgres/prev_db/" + site) }
+func prevDBAAD(siteID int64) []byte {
+	return []byte(fmt.Sprintf("postgres/prev_db/site_id/%d", siteID))
+}
 
 // MaskPostgresURL replaces the password in a postgres:// URL with "••••".
 func MaskPostgresURL(raw string) string {
@@ -290,7 +291,10 @@ func (f *Manager) targetServer(major int) (*server, error) {
 
 // InspectRemoteDatabase connects to remoteURL and reads its version, size,
 // and extensions, checking extensions against targetMajor's server & packs.
-func (f *Manager) InspectRemoteDatabase(ctx context.Context, remoteURL string, targetMajor int) (RemoteInspect, error) {
+func (f *Manager) InspectRemoteDatabase(ctx context.Context, remoteURL, siteName string, targetMajor int) (RemoteInspect, error) {
+	if strings.TrimSpace(remoteURL) == "" && siteName != "" {
+		remoteURL, _ = f.resolveSiteRemoteURL(ctx, siteName, "")
+	}
 	host, port, _, _, db, err := ParsePostgresURL(remoteURL)
 	if err != nil {
 		return RemoteInspect{}, err
@@ -349,6 +353,19 @@ func (f *Manager) InspectRemoteDatabase(ctx context.Context, remoteURL string, t
 
 	out.Extensions, _ = f.checkExtensions(ctx, srv, exts, extVers)
 	return out, nil
+}
+
+func (f *Manager) resolveSiteRemoteURL(ctx context.Context, siteName, envKey string) (string, string) {
+	keys := []string{envKey}
+	if envKey == "" {
+		keys = []string{DefaultEnvKey, "POSTGRES_URL", "PG_URL"}
+	}
+	for _, k := range keys {
+		if v, ok, err := f.o.Env.GetVar(ctx, siteName, k); err == nil && ok && strings.HasPrefix(strings.ToLower(strings.TrimSpace(v)), "postgres") {
+			return strings.TrimSpace(v), k
+		}
+	}
+	return "", envKey
 }
 
 // DetectDumpFormat inspects path on disk to classify it as custom (-Fc),
@@ -650,7 +667,18 @@ func (f *Manager) InspectDumpFile(ctx context.Context, path string, targetMajor 
 
 // CopyFromRemote copies a live PostgreSQL database into this server (SPEC section 24).
 func (f *Manager) CopyFromRemote(ctx context.Context, req CopyRemoteRequest) (ElsewhereResult, error) {
-	insp, err := f.InspectRemoteDatabase(ctx, req.RemoteURL, req.TargetMajor)
+	var siteID int64
+	if req.SiteName != "" {
+		site, err := f.site(ctx, req.SiteName)
+		if err != nil {
+			return ElsewhereResult{}, err
+		}
+		siteID = site.ID
+		if strings.TrimSpace(req.RemoteURL) == "" {
+			req.RemoteURL, req.EnvKey = f.resolveSiteRemoteURL(ctx, req.SiteName, req.EnvKey)
+		}
+	}
+	insp, err := f.InspectRemoteDatabase(ctx, req.RemoteURL, "", req.TargetMajor)
 	if err != nil {
 		return ElsewhereResult{}, err
 	}
@@ -700,18 +728,27 @@ func (f *Manager) CopyFromRemote(ctx context.Context, req CopyRemoteRequest) (El
 	}
 
 	// Restore into a new database (or site's database) on srv.
+	if siteID != 0 {
+		site, err := f.site(ctx, req.SiteName)
+		if err != nil {
+			return ElsewhereResult{}, err
+		}
+		if site.ID != siteID {
+			return ElsewhereResult{}, invalidState("The site was replaced while its database was being copied.")
+		}
+	}
 	out, err := f.restoreArchiveIntoTarget(ctx, srv, dumpFile, FormatCustom, req.DatabaseName, req.SiteName, req.EnvKey, "new", insp.Extensions)
 	if err != nil {
 		return ElsewhereResult{}, err
 	}
 
 	// If this copy is for a site, save the old address under "Previous address".
-	if req.SiteName != "" {
+	if siteID != 0 {
 		envKey := req.EnvKey
 		if envKey == "" {
 			envKey = DefaultEnvKey
 		}
-		if err := f.savePreviousAddress(ctx, req.SiteName, envKey, strings.TrimSpace(req.RemoteURL)); err == nil {
+		if err := f.savePreviousAddress(ctx, siteID, envKey, strings.TrimSpace(req.RemoteURL)); err == nil {
 			out.PreviousAddress = MaskPostgresURL(req.RemoteURL)
 		}
 	}
@@ -984,34 +1021,55 @@ func (m *server) restorePlainSQL(ctx context.Context, db, file string, packs []P
 
 // ---- Previous address (per site) -------------------------------------------
 
-func (f *Manager) savePreviousAddress(ctx context.Context, siteName, envKey, rawURL string) error {
+func (f *Manager) savePreviousAddress(ctx context.Context, siteID int64, envKey, rawURL string) error {
 	payload, err := json.Marshal(storedPreviousDB{EnvKey: envKey, URL: rawURL, SavedAt: time.Now().UTC()})
 	if err != nil {
 		return err
 	}
-	sealed, err := f.o.Secrets.Seal(payload, prevDBAAD(siteName))
+	sealed, err := f.o.Secrets.Seal(payload, prevDBAAD(siteID))
 	if err != nil {
 		return err
 	}
-	return f.o.Store.SetSetting(ctx, prevDBKey(siteName), string(sealed))
+	return f.o.Store.PutSitePreviousDatabaseAddress(ctx, siteID, sealed)
+}
+
+func (f *Manager) loadPreviousAddress(ctx context.Context, siteName string) (int64, store.PreviousDatabaseAddress, error) {
+	site, err := f.o.Store.GetSiteByName(ctx, siteName)
+	if err != nil {
+		return 0, store.PreviousDatabaseAddress{}, err
+	}
+	addr, err := f.o.Store.GetSitePreviousDatabaseAddress(ctx, site.ID)
+	return site.ID, addr, err
+}
+
+func (f *Manager) openPreviousAddress(siteID int64, addr store.PreviousDatabaseAddress) (storedPreviousDB, error) {
+	aad := prevDBAAD(siteID)
+	if addr.LegacySiteName != "" {
+		aad = []byte("postgres/prev_db/" + addr.LegacySiteName)
+	}
+	plain, err := f.o.Secrets.Open(addr.Ciphertext, aad)
+	if err != nil {
+		return storedPreviousDB{}, err
+	}
+	var rec storedPreviousDB
+	if err := json.Unmarshal(plain, &rec); err != nil {
+		return storedPreviousDB{}, err
+	}
+	return rec, nil
 }
 
 // PreviousAddress returns the site's saved previous database address (masked).
 func (f *Manager) PreviousAddress(ctx context.Context, siteName string) (PreviousAddress, error) {
-	raw, err := f.o.Store.GetSetting(ctx, prevDBKey(siteName))
+	siteID, addr, err := f.loadPreviousAddress(ctx, siteName)
 	if errors.Is(err, store.ErrNotFound) {
-		return PreviousAddress{HasPrevious: false}, nil
+		return PreviousAddress{}, nil
 	}
 	if err != nil {
-		return PreviousAddress{HasPrevious: false}, err
+		return PreviousAddress{}, err
 	}
-	plain, err := f.o.Secrets.Open([]byte(raw), prevDBAAD(siteName))
+	rec, err := f.openPreviousAddress(siteID, addr)
 	if err != nil {
-		return PreviousAddress{HasPrevious: false}, nil
-	}
-	var rec storedPreviousDB
-	if err := json.Unmarshal(plain, &rec); err != nil {
-		return PreviousAddress{HasPrevious: false}, nil
+		return PreviousAddress{}, nil
 	}
 	return PreviousAddress{
 		HasPrevious: true,
@@ -1024,31 +1082,34 @@ func (f *Manager) PreviousAddress(ctx context.Context, siteName string) (Previou
 // SwitchBackPreviousAddress restores the site's env var to the saved previous
 // database address.
 func (f *Manager) SwitchBackPreviousAddress(ctx context.Context, siteName string) error {
-	raw, err := f.o.Store.GetSetting(ctx, prevDBKey(siteName))
+	siteID, addr, err := f.loadPreviousAddress(ctx, siteName)
 	if errors.Is(err, store.ErrNotFound) {
 		return &Error{Kind: KindNotFound, Message: "There's no saved previous database address for this site."}
 	}
 	if err != nil {
 		return err
 	}
-	plain, err := f.o.Secrets.Open([]byte(raw), prevDBAAD(siteName))
+	rec, err := f.openPreviousAddress(siteID, addr)
 	if err != nil {
-		return err
-	}
-	var rec storedPreviousDB
-	if err := json.Unmarshal(plain, &rec); err != nil {
 		return err
 	}
 	envKey := rec.EnvKey
 	if envKey == "" {
 		envKey = DefaultEnvKey
 	}
-	return f.o.Env.SetVar(ctx, siteName, envKey, rec.URL)
+	return f.o.Env.SetVarForSite(ctx, siteName, siteID, envKey, rec.URL)
 }
 
 // ForgetPreviousAddress removes the saved previous database address for a site.
 func (f *Manager) ForgetPreviousAddress(ctx context.Context, siteName string) error {
-	return f.o.Store.DeleteSetting(ctx, prevDBKey(siteName))
+	site, err := f.o.Store.GetSiteByName(ctx, siteName)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return f.o.Store.DeleteSitePreviousDatabaseAddress(ctx, site.ID)
 }
 
 func mergeUnique(a, b []string) []string {

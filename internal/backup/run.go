@@ -166,10 +166,11 @@ func (m *Manager) doBackup(ctx context.Context, j *job, run *store.BackupRun, on
 		return problem(CodeNotFound, msg)
 	}
 	want := func(part string) bool { return only == nil || slices.Contains(only, part) }
-	db, err := m.siteDB(ctx, s.ID)
-	if err != nil {
+	dbRec, err := m.o.Store.GetSiteDatabase(ctx, s.ID)
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
 		return problem(CodePackFailed, "The backup settings couldn't be read.")
 	}
+	db := dbRec.Name
 	if !want(PartDatabase) {
 		db = ""
 	}
@@ -239,7 +240,7 @@ func (m *Manager) doBackup(ctx context.Context, j *job, run *store.BackupRun, on
 			m.log.Warn("pg_restore --list", "database", db, "err", err)
 			return problem(CodeCheckFailed, "The saved copy of the database couldn't be read back, so it wasn't kept.")
 		}
-		mf.Database, mf.Postgres = db, m.o.PostgresVersion
+		mf.Database, mf.Postgres, mf.DatabaseEnvKey = db, m.o.PostgresVersion, dbRec.EnvKey
 		if dd, ok := m.o.Postgres.(DatabaseDetailer); ok {
 			if v, packs, err := dd.DatabaseDetails(ctx, db); err == nil {
 				if v != "" {
@@ -369,7 +370,7 @@ func (m *Manager) doBackup(ctx context.Context, j *job, run *store.BackupRun, on
 		run.File = final
 		step(StepRetention)
 		olddb, _ := m.siteDB(ctx, s.ID)
-		deleted, err := applyRetention(dest.Path, s.Name, olddb, eff.Keep)
+		deleted, err := applyRetention(dest.Path, s.Name, olddb, run.Kind, eff.Keep)
 		if len(deleted) > 0 {
 			m.log.Info("old backups removed", "site", s.Name, "files", deleted)
 		}
@@ -1099,7 +1100,11 @@ func (m *Manager) doRestore(ctx context.Context, j *job, run *store.BackupRun, m
 			target := db
 			var err error
 			if target == "" {
-				target, err = m.o.Sites.CreateDatabase(ctx, s.Name)
+				var envKey string
+				if j.newSite && a != nil {
+					envKey = a.mf.DatabaseEnvKey
+				}
+				target, err = m.o.Sites.CreateDatabase(ctx, s.Name, envKey)
 				run.Database = target
 			}
 			if err == nil {

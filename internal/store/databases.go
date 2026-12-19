@@ -121,6 +121,37 @@ func packsJSON(p []string) string {
 	return string(b)
 }
 
+// DatabaseMove describes the switch after the destination has been restored.
+// From is the resolved major version (Source.Server can be zero for legacy rows).
+type DatabaseMove struct {
+	Source   Database
+	From, To int
+	Site     string
+	Packs    []string
+}
+
+// CommitDatabaseMove switches the active server, records the retained copy,
+// and writes the site's connection variable in one local transaction.
+func (s *Store) CommitDatabaseMove(ctx context.Context, move DatabaseMove, env EnvPatch) error {
+	d := move.Source
+	if d.SiteID != env.SiteID {
+		return fmt.Errorf("site changed while moving database %s: %w", d.Name, ErrConflict)
+	}
+	return s.tx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE databases SET server = ?, packs = ?
+			WHERE name = ? AND server = ? AND site_id IS ? AND env_key = ? AND password = ?`,
+			move.To, packsJSON(move.Packs), d.Name, d.Server, nullID(d.SiteID), d.EnvKey, d.Password)
+		if err := rowsAffected(res, err, "switch server of database "+d.Name); err != nil {
+			return err
+		}
+		old := OldDatabase{Server: move.From, Name: d.Name, MovedTo: move.To, Site: move.Site}
+		if err := putOldDatabase(ctx, tx, old); err != nil {
+			return err
+		}
+		return env.apply(ctx, tx)
+	})
+}
+
 // SetDatabaseServer records that the database now lives on server (a major
 // version) with packs.
 func (s *Store) SetDatabaseServer(ctx context.Context, name string, server int, packs []string) error {

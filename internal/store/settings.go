@@ -27,6 +27,13 @@ func (s *Store) SetSetting(ctx context.Context, key, value string) error {
 	return nil
 }
 
+// UpdateSetting changes an existing value or returns ErrNotFound.
+func (s *Store) UpdateSetting(ctx context.Context, key, value string) error {
+	res, err := s.db.ExecContext(ctx,
+		`UPDATE settings SET value = ?, updated_at = ? WHERE key = ?`, value, nowMillis(), key)
+	return rowsAffected(res, err, fmt.Sprintf("update setting %q", key))
+}
+
 // DeleteSetting removes key. Deleting a missing key is not an error.
 func (s *Store) DeleteSetting(ctx context.Context, key string) error {
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM settings WHERE key = ?`, key); err != nil {

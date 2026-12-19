@@ -16,8 +16,9 @@
 // "auth.session.<hex hash>" so they survive a service restart. A session
 // expires after [Options.IdleTimeout] without use (default 7 days, sliding)
 // and in any case [Options.AbsoluteTimeout] after creation (default 30
-// days). Logout deletes the session; a password change deletes every other
-// session. Last-use times are written to the store at most once a minute.
+// days). Logout deletes the session. A password change deletes every other
+// session in the same transaction as the password update. Last-use times are
+// written to the store at most once a minute.
 //
 // Throttling: failed password checks are counted per client key (the API
 // passes the remote IP). [Options.MaxFailures] failures (default 5) inside
@@ -27,8 +28,9 @@
 // user. While blocked, no password is checked at all.
 //
 // Exported surface: [New], [Options], [Service] (SetupRequired, Setup,
-// Login, Authenticate, Valid, Logout, ChangePassword, RevokeAll),
+// Login, LoginReplacing, Authenticate, Valid, Logout, ChangePassword, RevokeAll),
 // [SettingsStore], [ValidatePassword], [MinPasswordLen], [MaxPasswordLen],
 // the errors [ErrSetupDone], [ErrSetupRequired], [ErrWrongPassword],
-// [ErrInvalidPassword], and the types [PasswordError] and [ThrottledError].
+// [ErrInvalidPassword], [ErrSessionEnded], and the types [PasswordError] and
+// [ThrottledError].
 package auth

@@ -4,7 +4,7 @@ A single Windows x64 executable that installs as a Windows service and hosts mul
 
 ## WISP upgrade compatibility
 
-**WISP 0.6.3 is incompatible with versions before 0.6.2.** Use 0.6.3 for new installations. If your existing installation was migrated under 0.6.1, finish the one-time secrets conversion on that server before installing 0.6.3. After upgrading, use the WISP installer for future updates and create new site backups in the `.wispbak` format.
+**WISP 0.6.2 and later are incompatible with earlier releases.** Use the latest WISP release for new installations. If your existing installation was migrated under 0.6.1, finish the one-time secrets conversion on that server before upgrading. After upgrading, use the WISP installer for future updates and create new site backups in the `.wispbak` format.
 
 ## Features
 

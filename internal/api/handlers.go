@@ -143,9 +143,6 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (s *Server) signedIn(w http.ResponseWriter, r *http.Request, tok string) error {
-	if old := cookieValue(r, SessionCookie); old != "" {
-		s.auth.Logout(r.Context(), old)
-	}
 	setCookie(w, r, SessionCookie, tok, cookieMaxAge)
 	writeJSON(w, http.StatusOK, sessionResponse{Authenticated: true, CSRFToken: cookieValue(r, CSRFCookie)})
 	return nil
@@ -159,7 +156,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) error {
 	if b.Password == "" {
 		return ErrInvalidInput("password", "Enter your password.")
 	}
-	tok, err := s.auth.Login(r.Context(), clientKey(r), b.Password)
+	tok, err := s.auth.LoginReplacing(r.Context(), clientKey(r), b.Password, cookieValue(r, SessionCookie))
 	if err != nil {
 		return passwordError(w, err, "password")
 	}
@@ -184,12 +181,16 @@ func passwordError(w http.ResponseWriter, err error, field string) error {
 		return errWrongPassword.WithField(field, errWrongPassword.Message)
 	case errors.Is(err, auth.ErrSetupRequired):
 		return NewError(http.StatusUnauthorized, CodeUnauthenticated, "Set an admin password first.")
+	case errors.Is(err, auth.ErrSessionEnded):
+		return errUnauthenticated
 	}
 	return err
 }
 
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) error {
-	s.auth.Logout(r.Context(), cookieValue(r, SessionCookie))
+	if err := s.auth.Logout(r.Context(), cookieValue(r, SessionCookie)); err != nil {
+		return err
+	}
 	setCookie(w, r, SessionCookie, "", -1)
 	w.WriteHeader(http.StatusNoContent)
 	return nil

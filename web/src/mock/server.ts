@@ -3179,6 +3179,7 @@ let bkPassword: { value: string; setAt: string } | null = null;
 /** What a backup file holds besides its listing: enough to plan and restore it. */
 interface MockFile extends BackupFile {
   site: string;
+  databaseEnvKey?: string;
   /** The password its settings were sealed with; null without settings. */
   key: string | null;
   settings: Record<string, string>;
@@ -3278,7 +3279,9 @@ function snapshot(site: Site): MockFile["config"] {
 function takeBackup(site: Site, kind: BackupRun["kind"], at: Date, durationMs: number, opts: { parts?: BackupPart[]; settingsFrom?: string | null; warnings?: string[] } = {}): BackupRun {
   const s = bk(site.name);
   const c = contentsOf(site);
-  const env = db.env.get(site.name) ?? new Map();
+  const env = new Map(db.env.get(site.name));
+  const database = databases.get(site.name);
+  if (database && env.get(database.envKey)?.value === pgUrl(database)) env.delete(database.envKey);
   const key = opts.settingsFrom !== undefined ? opts.settingsFrom : bkPassword?.value ?? null;
   const warnings = [...(opts.warnings ?? [])];
   let parts: BackupPart[] = opts.parts ?? [
@@ -3327,6 +3330,7 @@ function takeBackup(site: Site, kind: BackupRun["kind"], at: Date, durationMs: n
     warnings: warnings.length,
     keyMatches: null,
     site: site.name,
+    databaseEnvKey: database?.envKey,
     key: parts.includes("settings") ? key : null,
     settings: parts.includes("settings") ? Object.fromEntries([...env].map(([k, v]) => [k, v.value])) : {},
     storage: parts.includes("storage") ? { bytes: c.storage.bytes, files: c.storage.files } : { bytes: 0, files: 0 },
@@ -3334,7 +3338,12 @@ function takeBackup(site: Site, kind: BackupRun["kind"], at: Date, durationMs: n
     warningLines: warnings,
   });
   s.files.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  s.files = s.files.slice(0, effective(site.name).keep);
+  const keep = effective(site.name).keep;
+  let retained = 0;
+  s.files = s.files.filter((file) => {
+    if ((file.kind === "safety") !== (kind === "safety")) return true;
+    return ++retained <= keep;
+  });
   return run;
 }
 
@@ -3777,8 +3786,10 @@ route("POST", "/api/backups/restore-site", async (_m, b) => {
   db.deploys.set(name, []);
   db.releases.set(name, []);
   if (parts.includes("database")) {
-    databases.set(name, { name: dbNameFor(name), role: dbNameFor(name), envKey: "DATABASE_URL", sizeBytes: 9_175_040, connections: 0, measuredAt: now, createdAt: now });
-    db.env.get(name)!.set("DATABASE_URL", { value: `postgres://${dbNameFor(name)}:Xk2v9QpL7mWz4RtN@localhost:5433/${dbNameFor(name)}`, updatedAt: now });
+    const envKey = f.databaseEnvKey || "DATABASE_URL";
+    const database = { name: dbNameFor(name), role: dbNameFor(name), envKey, sizeBytes: 9_175_040, connections: 0, measuredAt: now, createdAt: now };
+    databases.set(name, database);
+    db.env.get(name)!.set(envKey, { value: pgUrl(database), updatedAt: now });
     emitDb(name);
   }
   emitSite(site);

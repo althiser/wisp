@@ -73,7 +73,8 @@ func TestEngineBackupSupport(t *testing.T) {
 
 	// A site from a backup: stopped, no deploy, a taken domain left out.
 	en.e.UpdateSite(ctx, "queue", UpdateSiteRequest{Domains: &[]string{"queue.example.com"}})
-	warn, err := en.e.CreateRestoredSite(ctx, "copy", RestoredSite{Type: "node", SourceKind: "local", SourceLocation: `C:\nowhere\app`,
+	warn, err := en.e.CreateRestoredSite(ctx, "copy", RestoredSite{Type: "node", SourceKind: "github", SourceLocation: "acme/shop",
+		SourceBranch: "main", TagPattern: "release-*",
 		Install: "pnpm install", Start: "pnpm start", Domains: []string{"queue.example.com", "copy.example.com"},
 		Background: []store.BackgroundProcess{{Name: "worker", Command: "node worker.js"}}})
 	if err != nil || len(warn) != 1 || !strings.Contains(warn[0], "queue.example.com") {
@@ -82,6 +83,9 @@ func TestEngineBackupSupport(t *testing.T) {
 	s, err := en.e.GetSite(ctx, "copy")
 	if err != nil || s.State != StateStopped || s.ActiveDeploy != nil || len(s.Domains) != 1 {
 		t.Fatalf("site %+v %v", s, err)
+	}
+	if s.Source.Branch != "main" || s.Source.TagPattern != "release-*" {
+		t.Fatalf("restored source %+v", s.Source)
 	}
 	if _, err := en.e.CreateRestoredSite(ctx, "copy", RestoredSite{Type: "node", SourceKind: "local"}); code(err) != CodeNameTaken {
 		t.Fatalf("taken: %v", err)

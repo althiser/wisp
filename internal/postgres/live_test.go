@@ -75,7 +75,7 @@ func TestLivePostgres(t *testing.T) {
 	key := make([]byte, 32)
 	rand.Read(key)
 	box, _ := secrets.NewBox(key)
-	env := &fakeEnv{vars: map[string]map[string]string{}}
+	env := &fakeEnv{vars: map[string]map[string]string{}, st: st}
 	port := freePort(t)
 	opts := Options{Layout: l, Store: st, Secrets: box, Tools: tm, Env: env,
 		Host: Host{Runner: proc.NewDirect(nil), RefuseAdmin: true}, StatsEvery: time.Hour}
@@ -177,7 +177,9 @@ func TestLivePostgres(t *testing.T) {
 	if aDB != "alpha" || bDB != "beta_site" || aRole != aDB || bRole != bDB {
 		t.Fatalf("names %s/%s %s/%s", aRole, aDB, bRole, bDB)
 	}
-	as := func(role, pw, db, sql string) (Result, error) { return m.def().psqlAs(ctx, pg, port, role, pw, db, sql) }
+	as := func(role, pw, db, sql string) (Result, error) {
+		return m.def().psqlAs(ctx, pg, port, role, pw, db, sql)
+	}
 	if _, err := as(aRole, aPW, aDB, "CREATE TABLE notes (id int primary key, body text); INSERT INTO notes SELECT g, repeat('x', 200) FROM generate_series(1, 5000) g;"); err != nil {
 		t.Fatalf("role alpha cannot use database alpha: %v", err)
 	}

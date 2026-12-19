@@ -819,6 +819,63 @@ func TestDeleteSiteRemovesIsolation(t *testing.T) {
 	}
 }
 
+func TestRecreateSiteDuringDeletion(t *testing.T) {
+	removing, resume := make(chan struct{}), make(chan struct{})
+	iso := &fakeIsolation{onRemove: func() {
+		close(removing)
+		<-resume
+	}}
+	en := newEnvWith(t, "", func(o *Options) {
+		o.Isolation, iso.l = iso, o.Layout
+	})
+	ctx := context.Background()
+	config := RestoredSite{Type: string(store.SiteNode), SourceKind: string(store.SourceLocal), SourceLocation: t.TempDir()}
+	if _, err := en.e.CreateRestoredSite(ctx, "shop", config); err != nil {
+		t.Fatal(err)
+	}
+	old := filepath.Join(en.l.SiteStorage("shop"), "old.txt")
+	if err := os.WriteFile(old, []byte("old"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	deleted := make(chan error, 1)
+	go func() { deleted <- en.e.DeleteSite(ctx, "shop", "shop") }()
+	select {
+	case <-removing:
+	case err := <-deleted:
+		t.Fatalf("delete ended before isolation cleanup: %v", err)
+	case <-time.After(5 * time.Second):
+		close(resume)
+		t.Fatal("delete did not reach isolation cleanup")
+	}
+	created := make(chan error, 1)
+	go func() {
+		_, err := en.e.CreateRestoredSite(ctx, "shop", config)
+		created <- err
+	}()
+	select {
+	case err := <-created:
+		close(resume)
+		<-deleted
+		t.Fatalf("replacement finished during isolation cleanup: %v", err)
+	case <-time.After(100 * time.Millisecond):
+		close(resume)
+	}
+	if err := <-deleted; err != nil {
+		t.Fatal(err)
+	}
+	if err := <-created; err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(old); !os.IsNotExist(err) {
+		t.Fatalf("replacement inherited the previous storage folder: %v", err)
+	}
+	for _, dir := range []string{en.l.SiteStorage("shop"), en.l.SiteLogsDir("shop")} {
+		if err := os.WriteFile(filepath.Join(dir, "new.txt"), []byte("new"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 // The storage folder is made with the site, reports what is in it, and
 // goes with the site.
 func TestSiteStorage(t *testing.T) {

@@ -405,12 +405,17 @@ func (s *Store) SetSiteCurrentRelease(ctx context.Context, id, releaseID int64) 
 
 // SetSiteMeta replaces only the site's Meta JSON.
 func (s *Store) SetSiteMeta(ctx context.Context, id int64, meta string) error {
-	res, err := s.db.ExecContext(ctx, `UPDATE sites SET meta = ?, updated_at = ? WHERE id = ?`, meta, nowMillis(), id)
+	return setSiteMeta(ctx, s.db, id, meta)
+}
+
+func setSiteMeta(ctx context.Context, db sqlWriter, id int64, meta string) error {
+	res, err := db.ExecContext(ctx, `UPDATE sites SET meta = ?, updated_at = ? WHERE id = ?`, meta, nowMillis(), id)
 	return rowsAffected(res, err, fmt.Sprintf("set meta of site %d", id))
 }
 
 // DeleteSite removes the site and, by cascade, its domains, environment
-// variables, releases and deploys. Its events are kept with no site.
+// variables, previous database address, releases and deploys. Its events
+// are kept with no site.
 func (s *Store) DeleteSite(ctx context.Context, id int64) error {
 	res, err := s.db.ExecContext(ctx, `DELETE FROM sites WHERE id = ?`, id)
 	return rowsAffected(res, err, fmt.Sprintf("delete site %d", id))

@@ -99,24 +99,25 @@ type fakeCluster struct {
 	port      string   // of the last started server
 	startArgs []string // postgres.exe's arguments at the last start
 	dataDir   string
-	sites    []string // proc.Spec.Site of every process
-	initArgs []string
-	pwFile   string
-	pwSeen   string
-	stops    []string // pg_ctl stop modes
-	sql      []string
-	dbs      map[string]bool
-	password string // what initdb was given; psql must send it
+	sites     []string // proc.Spec.Site of every process
+	initArgs  []string
+	pwFile    string
+	pwSeen    string
+	stops     []string // pg_ctl stop modes
+	sql       []string
+	dbs       map[string]bool
+	roles     map[string]bool
+	password  string // what initdb was given; psql must send it
 
 	runtimeCode int    // exit code of postgres --version
 	failStartIn string // postgres.exe exits at once for this data folder
 	rejectAuth  bool
 	failStarts  int    // the next n starts exit at once with code 3
-	failSQL     string // psql fails when the script contains this
+	failSQL     string // psql fails when a statement contains this
 }
 
 func newFakeCluster(t *testing.T) *fakeCluster {
-	return &fakeCluster{t: t, nextPID: 999000, dbs: map[string]bool{}}
+	return &fakeCluster{t: t, nextPID: 999000, dbs: map[string]bool{}, roles: map[string]bool{}}
 }
 
 func argAfter(args []string, flag string) string {
@@ -207,8 +208,10 @@ func (c *fakeCluster) env(env []string, k string) string {
 	return ""
 }
 
-var createRE = regexp.MustCompile(`CREATE DATABASE "([a-z0-9_]+)"`)
-var dropRE = regexp.MustCompile(`DROP DATABASE IF EXISTS "([a-z0-9_]+)"`)
+var createRE = regexp.MustCompile(`^CREATE DATABASE "([a-z0-9_]+)"`)
+var dropRE = regexp.MustCompile(`^DROP DATABASE IF EXISTS "([a-z0-9_]+)"`)
+var createRoleRE = regexp.MustCompile(`^CREATE ROLE "([a-z0-9_]+)"`)
+var dropRoleRE = regexp.MustCompile(`^DROP ROLE IF EXISTS "([a-z0-9_]+)"`)
 
 func (c *fakeCluster) Run(_ context.Context, exe string, args, env []string, stdin string) (Result, error) {
 	c.mu.Lock()
@@ -234,17 +237,32 @@ func (c *fakeCluster) Run(_ context.Context, exe string, args, env []string, std
 			return Result{Code: 2, Stderr: `psql: error: FATAL:  password authentication failed for user "postgres"`}, nil
 		}
 		c.sql = append(c.sql, stdin)
-		if c.failSQL != "" && strings.Contains(stdin, c.failSQL) {
-			return Result{Code: 3, Stderr: "ERROR: boom"}, nil
-		}
-		for _, m := range createRE.FindAllStringSubmatch(stdin, -1) {
-			if c.dbs[m[1]] {
-				return Result{Code: 3, Stderr: "ERROR: database already exists"}, nil
+		var stdout strings.Builder
+		for _, stmt := range strings.Split(stdin, "\n") {
+			if c.failSQL != "" && strings.Contains(stmt, c.failSQL) {
+				return Result{Code: 3, Stdout: stdout.String(), Stderr: "ERROR: boom"}, nil
 			}
-			c.dbs[m[1]] = true
-		}
-		for _, m := range dropRE.FindAllStringSubmatch(stdin, -1) {
-			delete(c.dbs, m[1])
+			if m := createRoleRE.FindStringSubmatch(stmt); m != nil {
+				if c.roles[m[1]] {
+					return Result{Code: 3, Stdout: stdout.String(), Stderr: "ERROR: role already exists"}, nil
+				}
+				c.roles[m[1]] = true
+			}
+			if m := createRE.FindStringSubmatch(stmt); m != nil {
+				if c.dbs[m[1]] {
+					return Result{Code: 3, Stdout: stdout.String(), Stderr: "ERROR: database already exists"}, nil
+				}
+				c.dbs[m[1]] = true
+			}
+			if m := dropRE.FindStringSubmatch(stmt); m != nil {
+				delete(c.dbs, m[1])
+			}
+			if m := dropRoleRE.FindStringSubmatch(stmt); m != nil {
+				delete(c.roles, m[1])
+			}
+			if marker, ok := strings.CutPrefix(stmt, `\echo `); ok {
+				stdout.WriteString(marker + "\r\n")
+			}
 		}
 		if strings.Contains(stdin, "pg_database_size") {
 			out := "postgres|7000000|1\n"
@@ -252,6 +270,9 @@ func (c *fakeCluster) Run(_ context.Context, exe string, args, env []string, std
 				out += db + "|8716288|3\n"
 			}
 			return Result{Stdout: out}, nil
+		}
+		if stdout.Len() != 0 {
+			return Result{Stdout: stdout.String()}, nil
 		}
 		return Result{Stdout: "1\n"}, nil
 	}
@@ -262,6 +283,7 @@ func (c *fakeCluster) Run(_ context.Context, exe string, args, env []string, std
 type fakeEnv struct {
 	mu   sync.Mutex
 	vars map[string]map[string]string
+	st   *store.Store
 }
 
 func (e *fakeEnv) SetVar(_ context.Context, site, k, v string) error {
@@ -273,6 +295,25 @@ func (e *fakeEnv) SetVar(_ context.Context, site, k, v string) error {
 	e.vars[site][k] = v
 	return nil
 }
+
+func (e *fakeEnv) SetVarForSite(ctx context.Context, site string, siteID int64, k, v string) error {
+	s, err := e.st.GetSiteByName(ctx, site)
+	if err != nil {
+		return err
+	}
+	if s.ID != siteID {
+		return store.ErrNotFound
+	}
+	return e.SetVar(ctx, site, k, v)
+}
+
+func (e *fakeEnv) CommitDatabaseMove(ctx context.Context, move store.DatabaseMove, url string) error {
+	if err := e.st.CommitDatabaseMove(ctx, move, store.EnvPatch{SiteID: move.Source.SiteID}); err != nil {
+		return err
+	}
+	return e.SetVar(ctx, move.Site, move.Source.EnvKey, url)
+}
+
 func (e *fakeEnv) GetVar(_ context.Context, site, k string) (string, bool, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -313,7 +354,7 @@ func newHarness(t *testing.T, edit ...func(*Options)) *harness {
 	rand.Read(key)
 	box, _ := secrets.NewBox(key)
 	h := &harness{t: t, c: newFakeCluster(t), tools: &fakeTools{dir: filepath.Join(root, "tools", "postgres", "x")},
-		env: &fakeEnv{vars: map[string]map[string]string{}}, st: st, layout: l, busy: map[int]bool{}}
+		env: &fakeEnv{vars: map[string]map[string]string{}, st: st}, st: st, layout: l, busy: map[int]bool{}}
 	o := Options{Layout: l, Store: st, Secrets: box, Tools: h.tools, Env: h.env, Client: h.c,
 		Host: Host{Runner: h.c, Site: "postgres", Prepare: func(d string) error {
 			h.prepared = append(h.prepared, d)
@@ -721,13 +762,18 @@ func TestCreateFailureCleansUp(t *testing.T) {
 	h.m.Enable(ctx, filepath.Join(t.TempDir(), "d"), 5433)
 	h.waitState(StateRunning)
 	h.site("api")
+	h.c.mu.Lock()
 	h.c.failSQL = "GRANT CONNECT"
+	h.c.mu.Unlock()
 	if _, err := h.m.CreateDatabase(ctx, "api", ""); err == nil {
 		t.Fatal("create succeeded")
 	}
+	h.c.mu.Lock()
 	h.c.failSQL = ""
-	if h.c.dbs["api"] {
-		t.Fatal("half-made database left in the server")
+	db, role := h.c.dbs["api"], h.c.roles["api"]
+	h.c.mu.Unlock()
+	if db || role {
+		t.Fatalf("half-made database or role left in the server (database=%v, role=%v)", db, role)
 	}
 	if _, set, _ := h.env.GetVar(ctx, "api", "DATABASE_URL"); set {
 		t.Fatal("variable set after failure")

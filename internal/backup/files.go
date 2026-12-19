@@ -243,10 +243,11 @@ func readSidecar(path string) (sidecar, bool) {
 	return sc, true
 }
 
-// applyRetention deletes the site's own backups in dir (whole-site and
-// legacy database ones, counted together) beyond the newest keep and
-// returns the names deleted.
-func applyRetention(dir, site, db string, keep int) ([]string, error) {
+// applyRetention deletes the site's own backups in the current run's group
+// beyond the newest keep. Manual, scheduled and legacy regular backups
+// share one group. Safety backups have their own group because they may
+// hold only the parts selected for a restore.
+func applyRetention(dir, site, db, kind string, keep int) ([]string, error) {
 	if keep < 1 {
 		return nil, errors.New("retention must keep at least one backup")
 	}
@@ -256,7 +257,15 @@ func applyRetention(dir, site, db string, keep int) ([]string, error) {
 	}
 	var deleted []string
 	var errs []error
-	for _, f := range files[min(keep, len(files)):] {
+	kept, safety := 0, kind == KindSafety
+	for _, f := range files {
+		if (f.Kind == KindSafety) != safety {
+			continue
+		}
+		if kept < keep {
+			kept++
+			continue
+		}
 		p := filepath.Join(dir, f.Name)
 		if err := os.Remove(p); err != nil {
 			errs = append(errs, err)

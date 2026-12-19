@@ -132,10 +132,14 @@ type OldDatabase struct {
 
 // PutOldDatabase records an old copy.
 func (s *Store) PutOldDatabase(ctx context.Context, o OldDatabase) error {
+	return putOldDatabase(ctx, s.db, o)
+}
+
+func putOldDatabase(ctx context.Context, db sqlWriter, o OldDatabase) error {
 	if o.MovedAt.IsZero() {
 		o.MovedAt = time.Now()
 	}
-	_, err := s.db.ExecContext(ctx, `INSERT INTO pg_old_databases(server, name, moved_to, site, moved_at) VALUES(?, ?, ?, ?, ?)
+	_, err := db.ExecContext(ctx, `INSERT INTO pg_old_databases(server, name, moved_to, site, moved_at) VALUES(?, ?, ?, ?, ?)
 		ON CONFLICT(server, name) DO UPDATE SET moved_to = excluded.moved_to, site = excluded.site, moved_at = excluded.moved_at`,
 		o.Server, o.Name, o.MovedTo, o.Site, toMillis(o.MovedAt))
 	if err != nil {

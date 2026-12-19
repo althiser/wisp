@@ -169,20 +169,26 @@ func (en *env) get(host, path string) (int, string) {
 
 func (en *env) waitDeploy(name, id string) Deploy {
 	en.t.Helper()
-	deadline := time.Now().Add(15 * time.Second)
-	for {
-		d, err := en.e.GetDeploy(context.Background(), name, id)
-		if err != nil {
-			en.t.Fatal(err)
-		}
-		if d.Finished() {
-			return d
-		}
-		if time.Now().After(deadline) {
-			en.t.Fatalf("deploy %s of %s did not finish: %+v", id, name, d)
-		}
-		time.Sleep(20 * time.Millisecond)
+	deployID, ok := parseID(id)
+	if !ok {
+		en.t.Fatalf("invalid deploy ID %q for %s", id, name)
 	}
+	// The terminal status is recorded before the deployer releases the site.
+	if done := en.e.dep.Done(deployID); done != nil {
+		select {
+		case <-done:
+		case <-time.After(15 * time.Second):
+			en.t.Fatalf("deploy %s of %s did not finish", id, name)
+		}
+	}
+	d, err := en.e.GetDeploy(context.Background(), name, id)
+	if err != nil {
+		en.t.Fatal(err)
+	}
+	if !d.Finished() {
+		en.t.Fatalf("deploy %s of %s did not finish: %+v", id, name, d)
+	}
+	return d
 }
 
 func (en *env) waitState(name, state string) Site {
@@ -678,6 +684,10 @@ func TestFollowDeploy(t *testing.T) {
 	if ch == nil || d.Finished() {
 		t.Fatalf("deploy finished before the build gate opened: %+v", d)
 	}
+	site, err := en.st.GetSiteByName(ctx, "follow")
+	if err != nil {
+		t.Fatal(err)
+	}
 	seen := map[string]bool{}
 	for _, l := range lines {
 		seen[l.Text] = true
@@ -708,6 +718,11 @@ func TestFollowDeploy(t *testing.T) {
 	}
 	if final == nil || final.Status != "succeeded" || !seen["Deploy succeeded."] {
 		t.Fatalf("final %+v, saw end line %v", final, seen["Deploy succeeded."])
+	}
+	// End is a synchronization point for callers that immediately follow
+	// again or enqueue a new deploy. The old job must already be retired.
+	if _, _, active := en.e.dep.Active(site.ID); active {
+		t.Fatal("deploy still active after End")
 	}
 	// A finished deploy has no stream.
 	if _, lines, ch, _, err := en.e.FollowDeploy(ctx, "follow", dep.ID); err != nil || ch != nil || len(lines) == 0 {

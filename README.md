@@ -2,9 +2,9 @@
 
 A single Windows x64 executable that installs as a Windows service and hosts multiple Node.js, Next.js, and static React sites—replacing the manual PM2 + Caddy + `cloudflared` + Task Scheduler stack with one local web UI.
 
-## WISP 0.6.2 compatibility
+## WISP upgrade compatibility
 
-**WISP 0.6.2 is a compatibility break with earlier releases.** Use 0.6.2 for new installations. If your existing installation was migrated under 0.6.1, finish the one-time secrets conversion on that server before installing 0.6.2. After upgrading, keep using the native WISP installer and create new site backups in the `.wispbak` format.
+**WISP 0.6.3 is incompatible with versions before 0.6.2.** Use 0.6.3 for new installations. If your existing installation was migrated under 0.6.1, finish the one-time secrets conversion on that server before installing 0.6.3. After upgrading, use the WISP installer for future updates and create new site backups in the `.wispbak` format.
 
 ## Features
 
@@ -46,6 +46,8 @@ A single Windows x64 executable that installs as a Windows service and hosts mul
 The compiled binary is written to `bin\WISP.exe`.
 
 To add a direct GitHub App installation link, set `WISP_GITHUB_APP_SLUG` to the registered app's slug before building. GitHub Actions releases read the same value from the repository's Actions variables.
+
+Before tagging a release, commit its Markdown notes in `docs/releases/` using the full tag as the filename, such as `docs/releases/v0.6.3.md`. The tag-triggered workflow publishes that file as the GitHub release description.
 
 ### Local UI development
 

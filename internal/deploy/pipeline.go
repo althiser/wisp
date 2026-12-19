@@ -169,6 +169,11 @@ func (j *job) run() {
 	defer d.wg.Done()
 	defer close(j.done)
 	defer d.releaseSlot(j)
+	// Log closure tells followers the deploy is over. Retire the job
+	// first so an immediate follow or redeploy sees the completed state.
+	if j.log != nil {
+		defer j.log.Close()
+	}
 	defer func() {
 		d.mu.Lock()
 		delete(d.jobs, j.dep.ID)
@@ -179,9 +184,6 @@ func (j *job) run() {
 	}()
 
 	var err error
-	if j.log != nil {
-		defer j.log.Close()
-	}
 	j.sys("Deploy #%d of %s (%s).", j.dep.Number, j.site.Name, j.dep.Trigger)
 
 	// Wait for the build slot.

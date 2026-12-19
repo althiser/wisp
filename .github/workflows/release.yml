@@ -14,6 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check release notes
+        shell: pwsh
+        run: |
+          $notes = "docs/releases/$($env:GITHUB_REF_NAME).md"
+          if (-not (Test-Path -LiteralPath $notes -PathType Leaf) -or
+              [string]::IsNullOrWhiteSpace((Get-Content -LiteralPath $notes -Raw))) {
+            throw "Add release notes to $notes before tagging a release."
+          }
+
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -41,7 +50,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          body_path: docs/releases/${{ github.ref_name }}.md
           files: |
             bin/WISP.exe
             bin/SHA256SUMS.txt

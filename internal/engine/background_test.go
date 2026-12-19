@@ -414,6 +414,8 @@ func TestEngineBackgroundSettingsAndOldSites(t *testing.T) {
 		t.Fatal(err)
 	}
 	en.waitProcess("plain", "jobs", "running")
+	// The worker can come up while the website is still stopping.
+	en.waitState("plain", StateRunning)
 	// Removing it stops it at the next restart.
 	if _, err := en.e.UpdateSite(ctx, "plain", UpdateSiteRequest{Config: ConfigInput{BackgroundProcesses: &[]BackgroundProcessInput{}}}); err != nil {
 		t.Fatal(err)

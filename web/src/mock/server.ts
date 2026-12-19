@@ -3154,9 +3154,9 @@ route("POST", "/api/sites/([^/]+)/redis/restart", (m) => {
 // with: the seeded files were made with "correct horse battery"; new
 // backups use whatever password is set when they run.
 //
-// Restore a site from a file: any path ending in .nsbackup works. A file
+// Restore a site from a file: any path ending in .wispbak works. A file
 // of a site on this PC is read as it is; any other
-// wisp-<name>-<stamp>.nsbackup is read as a backup from another PC
+// wisp-<name>-<stamp>.wispbak is read as a backup from another PC
 // (its source folder isn't on this PC). A path containing "missing" isn't
 // found; network folders need a saved sign-in. Restoring the database
 // part fails while the built-in database server is off.
@@ -3210,7 +3210,7 @@ function bk(site: string): BkState {
 
 const serverOf = (p: string) => /^(?:\\\\|\/\/)([^\\/]+)[\\/][^\\/]/.exec(p.trim())?.[1]?.toLowerCase() ?? null;
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
-const bkName = (site: string, at: Date) => `wisp-${site}-${stamp(at)}.nsbackup`;
+const bkName = (site: string, at: Date) => `wisp-${site}-${stamp(at)}.wispbak`;
 const NO_PASSWORD_WARNING = "Settings aren't in this backup because no backup password is set.";
 
 function effective(site: string): BackupSettings {
@@ -3450,14 +3450,14 @@ function fileAtPath(raw: unknown, field = "path"): MockFile {
   const p = typeof raw === "string" ? raw.trim() : "";
   const bad = (m: string): never => fail(400, "invalid_input", m, { [field]: m });
   if (!p) bad("Enter the full path of a backup file.");
-  if (!/^[a-z]:\\/i.test(p) && !serverOf(p)) bad("Use a full path, like D:\\Backups\\wisp-shop-20261115T030000Z.nsbackup.");
+  if (!/^[a-z]:\\/i.test(p) && !serverOf(p)) bad("Use a full path, like D:\\Backups\\wisp-shop-20261115T030000Z.wispbak.");
   const server = serverOf(p);
   if (server && !signins.has(server)) bad(`Save the network sign-in for ${server} in Settings → Backups first.`);
   if (/missing/i.test(p)) bad(`WISP can't find ${p}.`);
   const known = findFile(p);
   if (known) return known;
-  const m = /wisp-([a-z][a-z0-9-]*)-(\d{8}T\d{6}Z)\.nsbackup$/i.exec(p);
-  if (!m) bad("This isn't a WISP backup file. Choose a .nsbackup file.");
+  const m = /wisp-([a-z][a-z0-9-]*)-(\d{8}T\d{6}Z)\.(?:wispbak|nsbackup)$/i.exec(p);
+  if (!m) bad("This isn't a WISP backup file. Choose a .wispbak file.");
   const site = m![1]!.toLowerCase();
   const t = m![2]!;
   const at = new Date(`${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}T${t.slice(9, 11)}:${t.slice(11, 13)}:${t.slice(13, 15)}Z`);
@@ -3738,7 +3738,7 @@ route("POST", "/api/backups/restore-site", async (_m, b) => {
   const name = typeof b?.name === "string" ? b.name.trim() : "";
   if (!NAME_RE.test(name) || name.length > 40) fail(400, "invalid_input", "Use lowercase letters, numbers and dashes.", { name: "Use lowercase letters, numbers and dashes." });
   if (db.sites.has(name)) fail(409, "name_taken", "A site with this name already exists.", { name: "A site with this name already exists." });
-  if (f.format !== "site") fail(400, "invalid_input", "An older database backup can't make a new site. Choose a .nsbackup file.", { path: "An older database backup can't make a new site. Choose a .nsbackup file." });
+  if (f.format !== "site") fail(400, "invalid_input", "An older database backup can't make a new site. Choose a .wispbak file.", { path: "An older database backup can't make a new site. Choose a .wispbak file." });
   const parts = checkParts(f, b?.parts, b?.password);
   if (!parts.includes("site")) fail(400, "invalid_input", "The site configuration is always restored for a new site.", { parts: "The site configuration is always restored for a new site." });
   const now = new Date().toISOString();

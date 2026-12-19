@@ -20,7 +20,7 @@ func TestBackupRuns(t *testing.T) {
 	if err != nil || a.ID == 0 {
 		t.Fatalf("add: %+v %v", a, err)
 	}
-	a.Status, a.File, a.SizeBytes, a.SHA256, a.FinishedAt = BackupSucceeded, "f.nsbackup", 42, "abc", t0.Add(time.Second)
+	a.Status, a.File, a.SizeBytes, a.SHA256, a.FinishedAt = BackupSucceeded, "f.wispbak", 42, "abc", t0.Add(time.Second)
 	if err := s.UpdateBackupRun(ctx, a); err != nil {
 		t.Fatal(err)
 	}
@@ -28,7 +28,7 @@ func TestBackupRuns(t *testing.T) {
 	s.AddBackupRun(ctx, BackupRun{Site: "blog", Kind: "manual", Status: BackupRunning})
 
 	last, err := s.LastBackupRun(ctx, "shop", "scheduled")
-	if err != nil || last.ID != a.ID || last.File != "f.nsbackup" || last.Database != "shop" || last.SizeBytes != 42 || !last.StartedAt.Equal(t0) || !last.FinishedAt.Equal(t0.Add(time.Second)) {
+	if err != nil || last.ID != a.ID || last.File != "f.wispbak" || last.Database != "shop" || last.SizeBytes != 42 || !last.StartedAt.Equal(t0) || !last.FinishedAt.Equal(t0.Add(time.Second)) {
 		t.Fatalf("last scheduled: %+v %v", last, err)
 	}
 	if last, _ := s.LastBackupRun(ctx, "shop"); last.ID != b.ID {

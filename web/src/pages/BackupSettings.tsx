@@ -213,7 +213,7 @@ export function BackupPasswordSettings() {
 }
 
 /**
- * Settings → Restore a site from a backup file: reads a .nsbackup file (from
+ * Settings → Restore a site from a backup file: reads a .wispbak file (from
  * another PC, say), then creates the site from it, stopped, and restores the
  * chosen parts into it.
  */
@@ -340,7 +340,7 @@ export function RestoreSiteFromFile() {
       <form onSubmit={read} noValidate className="flex flex-col gap-4">
         <Field
           label="Backup file"
-          hint={"A .nsbackup file on this PC or in a network folder, like \\\\nas\\backups\\wisp-shop-20261115T030000Z.nsbackup."}
+          hint={"A .wispbak file on this PC or in a network folder, like \\\\nas\\backups\\wisp-shop-20261115T030000Z.wispbak."}
           error={errors.path}
         >
           {(p) => (

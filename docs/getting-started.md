@@ -7,7 +7,6 @@ WISP is a single Windows x64 executable that installs as a Windows service and m
 1. Download `WISP.exe` from the [Releases](../../releases) page (or build it from source with `.\build.ps1 -Web`).
 2. Double-click `WISP.exe` and click **Install**.
    - By default, WISP installs to `C:\WISP` and registers the `WISP` Windows service (automatic start with restart-on-failure recovery).
-   - If you have an installation from before the rename, use its original uninstaller to stop and remove its services before installing WISP. Keep the old data folder until you have migrated your sites and databases. WISP uses new service and registry names and a new install folder.
    - **Avoid user-profile folders** (`Desktop`, `Downloads`, `Documents`): per-site Windows virtual accounts cannot access files inside a user profile, so WISP refuses to install there.
    - To choose a custom folder from an elevated PowerShell prompt:
      ```powershell

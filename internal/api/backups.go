@@ -510,9 +510,9 @@ func checkBackupPath(v string, fe *fieldErrors) string {
 	p := strings.TrimSpace(v)
 	switch {
 	case p == "":
-		fe.add("path", "Enter the full path of a .nsbackup file.")
+		fe.add("path", "Enter the full path of a .wispbak file.")
 	case len(p) > 1200 || strings.ContainsAny(p, "\x00*?\"<>|"):
-		fe.add("path", "Enter the full path of a .nsbackup file.")
+		fe.add("path", "Enter the full path of a .wispbak file.")
 	}
 	return p
 }

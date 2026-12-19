@@ -101,7 +101,7 @@ func TestBackupRoutes(t *testing.T) {
 	c.expectErr(c.do("POST", "/api/sites/blog/restore", map[string]any{"file": name, "parts": []string{"site"}}), 400, "invalid_input", "confirm")
 	c.expectErr(c.do("POST", "/api/sites/blog/restore", map[string]any{"file": name, "parts": []string{"nope"}, "confirm": "blog"}), 400, "invalid_input", "parts")
 	c.expectErr(c.do("POST", "/api/sites/blog/restore", map[string]any{"file": name, "parts": []string{"site"}, "confirm": "nope"}), 400, "invalid_input", "confirm")
-	c.expectErr(c.do("POST", "/api/sites/blog/restore", map[string]any{"file": "x.nsbackup", "parts": []string{"site"}, "confirm": "blog"}), 400, "invalid_input", "file")
+	c.expectErr(c.do("POST", "/api/sites/blog/restore", map[string]any{"file": "x.wispbak", "parts": []string{"site"}, "confirm": "blog"}), 400, "invalid_input", "file")
 	c.decode(c.do("POST", "/api/sites/blog/restore", map[string]any{"file": name, "parts": []string{"site"}, "confirm": "blog"}), 202, &d)
 	if d.Runs[0].Kind != "restore" || d.Runs[0].SafetyFile == nil || len(d.Runs[0].PartResults) != 1 {
 		t.Fatalf("restore %+v", d.Runs[0])

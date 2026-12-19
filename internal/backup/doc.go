@@ -1,7 +1,7 @@
 // Package backup backs up and restores whole sites (SPEC section 9,
 // "Backups"; docs/api.md section 10.3). It runs inside the main service.
 //
-// One file per site per run, wisp-<site>-<UTC>.nsbackup (archive.go):
+// One file per site per run, wisp-<site>-<UTC>.wispbak (archive.go):
 // a stored zip with the site's database dump, a Redis snapshot, its
 // settings sealed with the backup password (package secrets' export
 // format; password.go), its storage folder and its configuration

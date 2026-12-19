@@ -406,7 +406,7 @@ function RestoreDialog({ site, target, onClose }: { site: Site; target: Target |
             else void read({ path: path.trim() });
           }}
         >
-          <Field label="Backup file" hint={"A .nsbackup file on this PC or in a network folder, like \\\\nas\\backups\\wisp-shop-20261115T030000Z.nsbackup."} error={errors.path}>
+          <Field label="Backup file" hint={"A .wispbak file on this PC or in a network folder, like \\\\nas\\backups\\wisp-shop-20261115T030000Z.wispbak."} error={errors.path}>
             {(p) => (
               <Input
                 {...p}

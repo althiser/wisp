@@ -729,9 +729,9 @@ func TestRetentionOnlyTouchesOwnFiles(t *testing.T) {
 	b, _ := os.ReadFile(filepath.Join(h.dest, blogFile))
 	os.WriteFile(filepath.Join(h.dest, renamed), b, 0o600)
 	foreign := map[string]string{
-		"wisp-shop-20260601T030000Z.nsbackup.partial": "partial",
-		"wisp-shop-2026-06-01.nsbackup":               "other shape",
-		"important.nsbackup":                                "user file",
+		"wisp-shop-20260601T030000Z.wispbak.partial": "partial",
+		"wisp-shop-2026-06-01.wispbak":               "other shape",
+		"important.wispbak":                                "user file",
 		"WISP-SHOP-20260601T020000Z.NSBACKUP":         "case",
 		SiteFileName("shop", day(4).Add(time.Hour)):         "not a zip",
 		FileName("shop", day(2).Add(time.Hour)):             "legacy without sidecar",
@@ -781,16 +781,19 @@ func TestFileNames(t *testing.T) {
 	if n := FileName("shop_db", ts); n != "wisp-shop_db-20261114T083012Z.dump" {
 		t.Fatalf("name %s", n)
 	}
-	if n := SiteFileName("my-shop", ts); n != "wisp-my-shop-20261114T083012Z.nsbackup" {
+	if n := SiteFileName("my-shop", ts); n != "wisp-my-shop-20261114T083012Z.wispbak" {
 		t.Fatalf("site name %s", n)
 	}
-	if _, ok := parseSiteFileName("my", "wisp-my-shop-20261114T083012Z.nsbackup"); ok {
+	if _, ok := parseSiteFileName("my", "wisp-my-shop-20261114T083012Z.wispbak"); ok {
 		t.Error("my matched my-shop's file")
 	}
-	if site, _, ok := parseAnySiteFileName("wisp-my-shop-20261114T083012Z.nsbackup"); !ok || site != "my-shop" {
+	if site, _, ok := parseAnySiteFileName("wisp-my-shop-20261114T083012Z.wispbak"); !ok || site != "my-shop" {
 		t.Errorf("any: %q %v", site, ok)
 	}
-	for _, bad := range []string{`..\wisp-shop-20261114T083012Z.nsbackup`, "wisp--20261114T083012Z.nsbackup", "wisp-Shop-20261114T083012Z.nsbackup", "wisp-shop-20261114T083012Z.nsbackupx"} {
+	if site, stamp, ok := parseAnySiteFileName("wisp-my-shop-20261114T083012Z.nsbackup"); !ok || site != "my-shop" || !stamp.Equal(ts.Truncate(time.Second)) {
+		t.Errorf("earlier WISP backup: %q %v %v", site, stamp, ok)
+	}
+	for _, bad := range []string{`..\wisp-shop-20261114T083012Z.wispbak`, "wisp--20261114T083012Z.wispbak", "wisp-Shop-20261114T083012Z.wispbak", "wisp-shop-20261114T083012Z.wispbakx"} {
 		if _, _, ok := parseAnySiteFileName(bad); ok {
 			t.Errorf("accepted %q", bad)
 		}
@@ -978,7 +981,7 @@ func TestRestoreEveryPart(t *testing.T) {
 	if _, err := h.m.Restore(ctx, "shop", r.File, "", AllParts, "", "wrong"); !errors.As(err, &be) || be.Fields["confirm"] == "" {
 		t.Fatalf("confirm: %v", err)
 	}
-	if _, err := h.m.Restore(ctx, "shop", "../x.nsbackup", "", AllParts, "", "shop"); !errors.As(err, &be) || be.Fields["file"] == "" {
+	if _, err := h.m.Restore(ctx, "shop", "../x.wispbak", "", AllParts, "", "shop"); !errors.As(err, &be) || be.Fields["file"] == "" {
 		t.Fatalf("bad file: %v", err)
 	}
 	if _, err := h.m.Restore(ctx, "shop", r.File, "", nil, "", "shop"); !errors.As(err, &be) || be.Fields["parts"] == "" {

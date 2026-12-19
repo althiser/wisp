@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-// A site backup file (wisp-<site>-<UTC>.nsbackup) is a zip whose
+// A site backup file (wisp-<site>-<UTC>.wispbak) is a zip whose
 // entries are stored, not compressed (the dump and the snapshot are already
 // compressed, the settings are encrypted):
 //

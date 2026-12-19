@@ -394,7 +394,7 @@ func (m *Manager) doBackup(ctx context.Context, j *job, run *store.BackupRun, on
 // parsePath checks a full path to a backup file chosen by the user.
 func (m *Manager) parsePath(raw string) (Destination, string, string) {
 	p := strings.TrimSpace(raw)
-	const msg = `Enter the full path of a .nsbackup file, like D:\Backups\wisp-shop-20261115T030000Z.nsbackup.`
+	const msg = `Enter the full path of a .wispbak file, like D:\Backups\wisp-shop-20261115T030000Z.wispbak.`
 	p = strings.ReplaceAll(p, "/", `\`)
 	i := strings.LastIndex(p, `\`)
 	if i <= 0 {

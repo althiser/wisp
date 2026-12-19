@@ -17,7 +17,7 @@ import (
 
 // Backup files. WISP writes, at a destination, only files named
 //
-//	wisp-<site>-<UTC yyyyMMddTHHmmssZ>.nsbackup   (whole-site backups)
+//	wisp-<site>-<UTC yyyyMMddTHHmmssZ>.wispbak    (whole-site backups)
 //
 // and, before whole-site backups, it wrote
 //
@@ -32,7 +32,8 @@ import (
 const (
 	filePrefix   = "wisp-"
 	fileExt      = ".dump"
-	siteExt      = ".nsbackup"
+	siteExt      = ".wispbak"
+	oldSiteExt   = ".nsbackup"
 	sidecarExt   = ".json"
 	partialExt   = ".partial"
 	stampLayout  = "20060102T150405Z"
@@ -86,25 +87,26 @@ func parseFileName(db, name string) (time.Time, bool) {
 
 // parseSiteFileName returns the time in a backup file name of site.
 func parseSiteFileName(site, name string) (time.Time, bool) {
-	rest, ok := strings.CutPrefix(name, filePrefix+site+"-")
-	if !ok || !siteNameRE.MatchString(site) {
-		return time.Time{}, false
-	}
-	return parseStamp(rest, siteExt)
+	actual, stamp, ok := parseAnySiteFileName(name)
+	return stamp, ok && actual == site
 }
 
 // parseAnySiteFileName returns the site and time of any site backup name.
 func parseAnySiteFileName(name string) (string, time.Time, bool) {
 	rest, ok := strings.CutPrefix(name, filePrefix)
-	if !ok || len(rest) < len(stampLayout)+len(siteExt)+2 {
+	ext := siteExt
+	if strings.HasSuffix(rest, oldSiteExt) {
+		ext = oldSiteExt
+	}
+	if !ok || len(rest) < len(stampLayout)+len(ext)+2 {
 		return "", time.Time{}, false
 	}
-	cut := len(rest) - len(stampLayout) - len(siteExt)
+	cut := len(rest) - len(stampLayout) - len(ext)
 	site, tail := rest[:cut-1], rest[cut:]
 	if rest[cut-1] != '-' || !siteNameRE.MatchString(site) {
 		return "", time.Time{}, false
 	}
-	t, ok := parseStamp(tail, siteExt)
+	t, ok := parseStamp(tail, ext)
 	return site, t, ok
 }
 
@@ -196,7 +198,7 @@ func siteFileOf(dir, name, site string) (File, bool) {
 		Warnings: len(warningsOf(&a.mf)), KeySalt: a.mf.KeySalt, KeyID: a.mf.KeyID, Site: a.mf.Site}, true
 }
 
-// ownFiles lists the site's backups in dir, newest first: its .nsbackup
+// ownFiles lists the site's backups in dir, newest first: its site backup
 // files whose manifest names it, and the legacy backups of its database db
 // ("" for none).
 func ownFiles(dir, site, db string) ([]File, error) {

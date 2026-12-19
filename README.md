@@ -2,6 +2,10 @@
 
 A single Windows x64 executable that installs as a Windows service and hosts multiple Node.js, Next.js, and static React sites—replacing the manual PM2 + Caddy + `cloudflared` + Task Scheduler stack with one local web UI.
 
+## WISP 0.6.2 compatibility
+
+**WISP 0.6.2 is a compatibility break with earlier releases.** Use 0.6.2 for new installations. If your existing installation was migrated under 0.6.1, finish the one-time secrets conversion on that server before installing 0.6.2. After upgrading, keep using the native WISP installer and create new site backups in the `.wispbak` format.
+
 ## Features
 
 - **Single executable, Windows-native:** Double-click `WISP.exe` to install and manage the Windows service. No Docker, WSL, or global Node.js installation required.

@@ -324,7 +324,7 @@ func (f *Fake) fakeRunLocked(site, kind string) api.BackupRun {
 		r.Error = &api.BackupProblem{Code: "server_off", Message: "The built-in database server is turned off."}
 	} else {
 		r.Status = "succeeded"
-		name := "wisp-" + site + "-" + now.UTC().Format("20060102T150405Z") + ".nsbackup"
+		name := "wisp-" + site + "-" + now.UTC().Format("20060102T150405Z") + ".wispbak"
 		size := int64(1_234_567)
 		r.File, r.SizeBytes = &name, &size
 		r.Parts = []string{"site"}

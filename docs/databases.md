@@ -49,7 +49,7 @@ Apps using BullMQ, `ioredis`, `node-redis`, `connect-redis`, or `rate-limiter-fl
 
 ## Whole-Site Backups
 
-Backups are **per site** and bundle everything needed to recover that site into a single `.nsbackup` archive:
+Backups are **per site** and bundle everything needed to recover that site into a single `.wispbak` archive:
 
 - `database.dump` (PostgreSQL custom-format dump, if enabled)
 - `redis.rdb` (fresh Redis snapshot, if enabled)
@@ -70,4 +70,5 @@ Configure global defaults under **Settings → Backups** (and override per site 
 ### Restoring
 
 - **Restore into an existing site:** Choose a backup from the site's **Backups** tab (or by file path) and select which parts to restore. WISP verifies all SHA-256 checksums, takes a safety backup first, and swaps restored parts cleanly.
-- **Restore onto a new PC:** Under **Settings → Backups**, load a `.nsbackup` file to recreate the site, its database, Redis, settings, and storage folder on another WISP installation.
+- **Restore onto a new PC:** Under **Settings → Backups**, load a `.wispbak` file to recreate the site, its database, Redis, settings, and storage folder on another WISP installation.
+- **Earlier WISP backups:** WISP can also restore `.nsbackup` archives created by earlier WISP releases. Keep their original filenames.

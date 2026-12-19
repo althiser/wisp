@@ -895,7 +895,7 @@ Whole-site backups (SPEC section 9, "Backups"). One file per site per run holds 
   "empty": false,
   "passwordSet": true,
   "nextAt": "2026-11-15T03:00:00.000Z",
-  "active": { "kind": "restore", "status": "running", "step": "storage", "file": "wisp-shop-20261114T030000Z.nsbackup", "parts": ["database", "storage"], "startedAt": "…" },
+  "active": { "kind": "restore", "status": "running", "step": "storage", "file": "wisp-shop-20261114T030000Z.wispbak", "parts": ["database", "storage"], "startedAt": "…" },
   "lastSuccess": BackupRun, "failing": BackupRun,
   "network": { "server": "nas", "signedIn": true, "username": "backup" },
   "destinationError": null,
@@ -914,7 +914,7 @@ Whole-site backups (SPEC section 9, "Backups"). One file per site per run holds 
 
 **BackupFile** `{ "name", "kind", "createdAt", "sizeBytes", "format", "parts", "warnings", "keyMatches" }`
 
-- `format`: `site` (a `.nsbackup` file) or `database` (an older `.dump` backup of the site's database; `parts` is `["database"]`).
+- `format`: `site` (a `.wispbak` file) or `database` (an older `.dump` backup of the site's database; `parts` is `["database"]`).
 - `warnings`: how many warnings the backup recorded (skipped storage files, settings left out).
 - `keyMatches`: `null` when the file has no settings; `true` when it was made with the backup password set now; `false` when it was made with an earlier one (a restore of its settings asks for that password).
 
@@ -922,8 +922,8 @@ Whole-site backups (SPEC section 9, "Backups"). One file per site per run holds 
 
 ```json
 {
-  "file": "wisp-shop-20261115T030000Z.nsbackup",
-  "path": "C:\\WISP\\backups\\wisp-shop-20261115T030000Z.nsbackup",
+  "file": "wisp-shop-20261115T030000Z.wispbak",
+  "path": "C:\\WISP\\backups\\wisp-shop-20261115T030000Z.wispbak",
   "createdAt": "2026-11-15T03:00:00.000Z",
   "site": "shop",
   "wispVersion": "0.1.0",
@@ -955,7 +955,7 @@ Whole-site backups (SPEC section 9, "Backups"). One file per site per run holds 
 | `POST /api/backups/test` | `{ "destination": "\\\\nas\\backups" }` | `{ "ok": true, "error": null }` or `{ "ok": false, "error": { "code", "message" } }` |
 | `PUT /api/backups/signins/{server}` | `{ "username": "backup", "password": "…" }` | `{ "server": "nas", "username": "backup" }` |
 | `DELETE /api/backups/signins/{server}` | | 204 |
-| `POST /api/backups/inspect` | `{ "path": "\\\\nas\\backups\\wisp-shop-….nsbackup", "password": "…" }` (`password` optional) | RestorePlan for restoring the file as a new site |
+| `POST /api/backups/inspect` | `{ "path": "\\\\nas\\backups\\wisp-shop-….wispbak", "password": "…" }` (`password` optional) | RestorePlan for restoring the file as a new site |
 | `POST /api/backups/restore-site` | `{ "path": "…", "name": "shop", "parts": ["database", "settings", "storage"], "password": "…" }` | 202 SiteBackups of the new site |
 | `GET /api/sites/{name}/backups` | | SiteBackups |
 | `PUT /api/sites/{name}/backups/settings` | `{ "schedule": …\|null, "destination": …\|null, "keep": …\|null, "includeStorage": true }` (`includeStorage` optional) | SiteBackups |
@@ -965,7 +965,7 @@ Whole-site backups (SPEC section 9, "Backups"). One file per site per run holds 
 | `POST /api/sites/{name}/restore` | `{ "file": "<name>" \| "path": "<full path>", "parts": ["database", "redis", "settings", "storage", "site"], "password": "…", "confirm": "<site name>" }` | 202 SiteBackups |
 
 - **A backup run**: the Redis snapshot (`BGSAVE`, waited for) and right after it `pg_dump` (custom format) into the local staging folder, `pg_restore --list` to check the dump, the settings encrypted with the backup password, the storage folder read file by file, then one file written in staging, completed and checksummed. Only then, for a network folder, a sign-in with the saved credentials, a copy under a temporary name that is flushed, renamed and read back against its SHA-256, retention, the disconnect, and the result recorded. The site keeps running. A run fails when a part the site has cannot be taken (`server_off`, `dump_failed`, `redis_failed`); unreadable storage files and links or junctions in the storage folder are left out and named in the file's manifest, with a warning on the run.
-- **Files** are named `wisp-<site>-<yyyyMMddTHHmmssZ>.nsbackup`: a zip (stored, not compressed again) holding `manifest.json` (format version, WISP version, site, creation time, the parts with their sizes and SHA-256 checksums, every storage file with its checksum, skipped files, the PostgreSQL and Redis versions and a non-secret key identifier of the backup password), `database.dump`, `redis.rdb`, `settings.nxsx` (the secrets-export format of section 13, sealed with the backup password), `storage/…` and `site.json`. Only files matching that name whose manifest names this site are listed, restored or deleted by retention; older `wisp-<database>-<…>.dump` backups of the site's database (with their `.json` sidecar) are listed, count towards `keep` and can be restored as before. Nothing else in the folder is touched.
+- **Files** are named `wisp-<site>-<yyyyMMddTHHmmssZ>.wispbak`: a zip (stored, not compressed again) holding `manifest.json` (format version, WISP version, site, creation time, the parts with their sizes and SHA-256 checksums, every storage file with its checksum, skipped files, the PostgreSQL and Redis versions and a non-secret key identifier of the backup password), `database.dump`, `redis.rdb`, `settings.nxsx` (the secrets-export format of section 13, sealed with the backup password), `storage/…` and `site.json`. Only files matching that name whose manifest names this site are listed, restored or deleted by retention; older `wisp-<database>-<…>.dump` backups of the site's database (with their `.json` sidecar) are listed, count towards `keep` and can be restored as before. Nothing else in the folder is touched.
 - **The backup password** is set once (`PUT /api/backups/password`) and kept encrypted on this PC like every other secret; scheduled backups use it unattended. It is never returned, logged or written into a backup. A new password applies to new backups only; each backup records a salted fingerprint of the password it was made with, so a restore can tell that a file was made with an earlier one and asks for it (`password`). Until a password is set, backups run without `settings` and say so. A lost password cannot be recovered: the settings in backups made with it cannot be opened.
 - **Sign-ins** are stored once per server, because Windows allows one username per server at a time. The password is kept encrypted and never returned or logged; `PUT` replaces it.
 - **Test destination** runs inside the service (the signed-in user often has access the service lacks): sign in, create the folder if needed, write, read back and delete a small file, disconnect. A failure says plainly why (`not_found`, `sign_in_missing`, `sign_in_refused`, `sign_in_conflict`, `no_permission`, `disk_full`).
@@ -977,7 +977,7 @@ Whole-site backups (SPEC section 9, "Backups"). One file per site per run holds 
   - `site`: the configuration is applied as a settings change (pending restart or rebuild); the source is not changed.
 
   The site is stopped only for the parts that need it, and started again if it was running. A part that fails leaves that part as it was (a database whose swap failed halfway is `missing`, and the message names the safety backup) and is reported in `partResults`; the other parts still run.
-- **Restore a site from a backup file** (another PC): `inspect` reads a file anywhere the service can reach (a full path to a `.nsbackup` file in a local or network folder; a network folder needs a saved sign-in) and returns its plan. `restore-site` creates a site named `name` (editable; 409 `name_taken` when a site of that name exists) from the file's `site` part without deploying it, then restores the chosen parts into it (a database is created for the site first when `database` is chosen; Redis is turned on when `redis` is chosen). The new site is left stopped: the next step is to deploy it. When its source is a local folder that does not exist on this PC, the site's page says so and the user changes the source in the site's settings before deploying. The Server Actions key is made anew.
+- **Restore a site from a backup file** (another PC): `inspect` reads a file anywhere the service can reach (a full path to a `.wispbak` file in a local or network folder; a network folder needs a saved sign-in) and returns its plan. `restore-site` creates a site named `name` (editable; 409 `name_taken` when a site of that name exists) from the file's `site` part without deploying it, then restores the chosen parts into it (a database is created for the site first when `database` is chosen; Redis is turned on when `redis` is chosen). The new site is left stopped: the next step is to deploy it. When its source is a local folder that does not exist on this PC, the site's page says so and the user changes the source in the site's settings before deploying. The Server Actions key is made anew.
 
 ### 10.4 A site's Redis: `/api/sites/{name}/redis`
 

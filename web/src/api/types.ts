@@ -914,7 +914,7 @@ export interface BackupFile {
   kind: BackupRunKind;
   createdAt: string;
   sizeBytes: number;
-  /** "site": a .nsbackup file; "database": an older .dump of the database. */
+  /** "site": a .wispbak file; "database": an older .dump of the database. */
   format: "site" | "database";
   parts: BackupPart[];
   /** How many warnings the backup recorded. */
